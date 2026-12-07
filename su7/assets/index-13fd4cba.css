@@ -366,3 +366,61 @@ body {
     color: #fff;
     box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55)
 }
+
+/* Mobile & Touch Ergonomics */
+html, body, #root, canvas {
+  touch-action: none;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+@media (max-width: 768px) {
+  .Header-container {
+    top: 1.1rem;
+  }
+  .Header-title {
+    font-size: 1.5rem;
+    letter-spacing: 0.16rem;
+  }
+  .Header-subtitle {
+    font-size: 0.78rem;
+  }
+  .Logo-container {
+    top: 0.75rem;
+    right: 0.75rem;
+    font-size: 0.75rem;
+  }
+  .Progress-container {
+    right: 0.55rem;
+    transform: scale(0.86);
+    transform-origin: right center;
+  }
+  .Menu-container {
+    bottom: 0.85rem;
+    max-width: 94vw;
+    padding: 0.3rem 0.45rem;
+    gap: 0.35rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .Menu-container::-webkit-scrollbar {
+    display: none;
+  }
+  .Menu-item {
+    width: 1.55rem;
+    height: 1.55rem;
+    flex-shrink: 0;
+  }
+  .police-controls {
+    bottom: 3.9rem;
+    right: 0.75rem;
+    padding: 0.28rem 0.42rem;
+    gap: 0.35rem;
+  }
+  .pc-btn {
+    font-size: 0.72rem;
+    padding: 0.32rem 0.58rem;
+  }
+}
