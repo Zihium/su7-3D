@@ -48,8 +48,8 @@
 ## 本地运行
 
 ```bash
-git clone https://github.com/Zihium/su7-police.git
-cd su7-police
+git clone https://github.com/Zihium/su7-3D.git
+cd su7-3D
 python -m http.server 8765
 ```
 
