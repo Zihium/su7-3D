@@ -1,12 +1,12 @@
-# Xiaomi SU7 3D 展示与警车涂装重构版
+# Xiaomi SU7 3D 展示页面
 
 基于 Three.js 构建的小米 SU7 网页端 3D 交互展示项目，在原版基础上重点重构了中国公安警车涂装、车顶警灯与光效、真实警笛音效，以及动画交互体验。
 
-> **项目参考与致谢**：本项目参考自 **Gamemcu** 大佬的开源/分享项目，原视频地址：[bilibili.com/video/BV18x4y1m7Km](https://www.bilibili.com/video/BV18x4y1m7Km/?spm_id_from=333.1387.upload.video_card.click)
+> **项目参考与致谢**：本项目基于 **Gamemcu** 团队的项目，原视频地址：[bilibili.com/video/BV18x4y1m7Km](https://www.bilibili.com/video/BV18x4y1m7Km/?spm_id_from=333.1387.upload.video_card.click)
 
 ---
 
-## 功能演示（以警车皮肤为例）
+## 功能演示（以全新设计的警车皮肤为例）
 
 ### 1. 警车涂装与车顶警灯
 - **定制警车涂装**：纯白底漆搭配藏蓝+明黄双色飘带、机盖 `警察 POLICE` 标语、两侧警徽与 `公安` 贴花，所有文字与徽章均贴合车身曲面且左右不镜像反转。
