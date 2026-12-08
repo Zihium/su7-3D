@@ -23,6 +23,51 @@
     var toastTimer = null;
 
     var BASE_CARPAINT_HEX = null;
+    var origSizeMap = null;
+    var ultraSizeMap = null;
+
+    function swapSizeDimensionTexture(modelId) {
+      try {
+        var sizeMat = Ne.sm_size && Ne.sm_size.meshData && Ne.sm_size.meshData.materials && Ne.sm_size.meshData.materials.size;
+        if (!sizeMat) return;
+        if (!origSizeMap) origSizeMap = sizeMat.map;
+        if (modelId === 'su7') {
+          if (origSizeMap) {
+            sizeMat.map = origSizeMap;
+            sizeMat.needsUpdate = true;
+          }
+          return;
+        }
+        if (ultraSizeMap) {
+          sizeMat.map = ultraSizeMap;
+          sizeMat.needsUpdate = true;
+          return;
+        }
+        var img = new Image();
+        img.onload = function () {
+          var src = origSizeMap;
+          var tex = new src.constructor(img);
+          if (typeof tex.onUploadCallback !== 'function') tex.onUploadCallback = function () {};
+          tex.image = img;
+          if (tex.source) tex.source.data = img;
+          tex.flipY = src.flipY;
+          if ('colorSpace' in src) tex.colorSpace = src.colorSpace;
+          if ('encoding' in src) tex.encoding = src.encoding;
+          tex.wrapS = src.wrapS;
+          tex.wrapT = src.wrapT;
+          tex.magFilter = src.magFilter;
+          tex.minFilter = src.minFilter;
+          tex.generateMipmaps = src.generateMipmaps;
+          tex.needsUpdate = true;
+          ultraSizeMap = tex;
+          if (activeModel === 'ultra') {
+            sizeMat.map = ultraSizeMap;
+            sizeMat.needsUpdate = true;
+          }
+        };
+        img.src = './1.0.1/texture/t_su7_ultra_size.png';
+      } catch (e) { console.warn('[ultra] size texture swap failed:', e); }
+    }
 
     function showToast(text) {
       var el = document.getElementById('su7-toast');
@@ -172,6 +217,7 @@
         activeModel = 'su7';
         if (ultraNode) ultraNode.visible = false;
         Ne.sm_car.visible = true;
+        swapSizeDimensionTexture('su7');
         Ct.emit('SWITCH_CAR_MODEL', 'su7');
         updateSidebarSelection();
         closeSidebar();
@@ -183,6 +229,7 @@
         activeModel = 'ultra';
         Ne.sm_car.visible = false;
         ultraNode.visible = true;
+        swapSizeDimensionTexture('ultra');
         Ct.emit('SWITCH_CAR_MODEL', 'ultra');
         updateSidebarSelection();
         closeSidebar();
@@ -203,6 +250,7 @@
         activeModel = 'ultra';
         Ne.sm_car.visible = false;
         ultraNode.visible = true;
+        swapSizeDimensionTexture('ultra');
         Ct.emit('SWITCH_CAR_MODEL', 'ultra');
         updateSidebarSelection();
         closeSidebar();
