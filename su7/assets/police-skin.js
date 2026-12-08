@@ -1979,10 +1979,14 @@
         sirenEngine: sirenEngine,
         setUltraPoliceActive: function (on) {
           ultraPoliceActive = !!on;
-          var host = (ultraPoliceActive && currentCarModel === 'ultra') ? (root.parent || root) : root;
+          var ultraTarget = window.__SU7_POLICE && window.__SU7_POLICE.ultraSilverNode;
+          var host = (ultraPoliceActive && currentCarModel === 'ultra' && ultraTarget) ? ultraTarget : root;
           if (lightBar && lightBar.parent !== host) host.add(lightBar);
           if (fxGroup && fxGroup.parent !== host) host.add(fxGroup);
-          if (lightBar) lightBar.visible = (currentCarModel === 'ultra') ? ultraPoliceActive : isPoliceActive;
+          if (lightBar) {
+            lightBar.visible = (currentCarModel === 'ultra') ? ultraPoliceActive : isPoliceActive;
+            lightBar.position.y = (ultraPoliceActive && currentCarModel === 'ultra') ? 0.025 : 0;
+          }
           if (fxGroup) fxGroup.visible = ((currentCarModel === 'ultra') ? ultraPoliceActive : isPoliceActive) && lightsOn;
           if (ultraPoliceActive && currentCarModel === 'ultra') {
             startLightBarAnim();
