@@ -11279,12 +11279,20 @@ void main() {
           '<span class="sb-fpv-text">切换第一视角</span>' +
           '<kbd class="sb-kbd">V</kbd>' +
         '</button>' +
+        '<button type="button" class="sb-action" id="sb-anim-btn">' +
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+            '<polygon points="6 3 20 12 6 21 6 3"/>' +
+          '</svg>' +
+          '<span class="sb-anim-text">进入动画</span>' +
+          '<kbd class="sb-kbd">空格/长按</kbd>' +
+        '</button>' +
         '<button type="button" class="sb-action" id="sb-photo-btn">' +
           '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
             '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>' +
             '<circle cx="12" cy="13" r="4"/>' +
           '</svg>' +
-          '<span>进入照相模式</span>' +
+          '<span class="sb-photo-text">进入照相模式</span>' +
+          '<kbd class="sb-kbd">P</kbd>' +
         '</button>' +
       '</div>';
 
@@ -11355,16 +11363,31 @@ void main() {
       });
     }
 
+    var animBtn = sidebar.querySelector('#sb-anim-btn');
+    var animBtnText = animBtn && animBtn.querySelector('.sb-anim-text');
+    if (animBtn) {
+      animBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if ((Ct.currentShowingState || 0) < 2) return;
+        closeSidebar();
+        Ct.emit(Ct.CLICKEFFECT, !Ct.isInClickEffect);
+      });
+    }
+
+    var photoBtn = sidebar.querySelector('#sb-photo-btn');
+    var photoBtnText = photoBtn && photoBtn.querySelector('.sb-photo-text');
     function setPhotoMode(on) {
       photoMode = !!on;
       document.body.classList.toggle('su7-photo-mode', photoMode);
+      if (photoBtn) photoBtn.classList.toggle('active', photoMode);
+      if (photoBtnText) photoBtnText.textContent = photoMode ? '退出照相模式' : '进入照相模式';
       if (photoMode) {
         closeSidebar();
-        showToast('已进入照相模式：自由拖动旋转与双指/滚轮缩放，点击底部按钮拍照');
+        showToast('已进入照相模式：自由拖动旋转与双指/滚轮缩放，点击底部按钮拍照（按 P 退出）');
       }
     }
 
-    sidebar.querySelector('#sb-photo-btn').addEventListener('click', function (e) {
+    photoBtn.addEventListener('click', function (e) {
       e.stopPropagation();
       setPhotoMode(true);
     });
@@ -11413,6 +11436,15 @@ void main() {
         if ((Ct.currentShowingState || 0) >= 2) {
           e.preventDefault();
           setFpvMode(!fpvMode);
+        }
+        return;
+      }
+      if (!e.repeat && (e.key === 'p' || e.key === 'P')) {
+        var ae2 = document.activeElement;
+        if (ae2 && (ae2.tagName === 'INPUT' || ae2.tagName === 'TEXTAREA' || ae2.tagName === 'SELECT')) return;
+        if ((Ct.currentShowingState || 0) >= 2) {
+          e.preventDefault();
+          setPhotoMode(!photoMode);
         }
       }
     });
@@ -11659,7 +11691,11 @@ void main() {
       menuBtn.style.pointerEvents = inFx ? 'none' : 'auto';
     }
     Ct.on(Ct.UPDATESHOWINGSTATE, function (st) { syncMenuVisibility(st); });
-    Ct.on(Ct.CLICKEFFECT, function (inFx) { syncMenuVisibility(undefined, !!inFx); });
+    Ct.on(Ct.CLICKEFFECT, function (inFx) {
+      syncMenuVisibility(undefined, !!inFx);
+      if (animBtn) animBtn.classList.toggle('active', !!inFx);
+      if (animBtnText) animBtnText.textContent = inFx ? '退出动画' : '进入动画';
+    });
     syncMenuVisibility();
     setTimeout(syncMenuVisibility, 300);
     setTimeout(syncMenuVisibility, 1200);
