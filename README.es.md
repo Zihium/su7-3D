@@ -147,9 +147,28 @@ python -m http.server 8765
 
 Abre `http://127.0.0.1:8765/su7/index.html` en el navegador. Debe servirse por HTTP local: si se abre directamente con `file://`, el navegador aplica sus restricciones de origen y los modelos `.glb` no cargan.
 
-### Como fondo de pantalla dinámico
+### Como fondo de pantalla dinámico (Wallpaper Engine)
 
-En Wallpaper Engine elige «Crear fondo» -> «Abrir fondo web» y apunta al `su7/index.html` local o directamente a `https://su7-3d.pages.dev/` para usarlo como fondo de escritorio interactivo.
+El proyecto ya incluye un proyecto completo de fondo web para Wallpaper Engine (`su7/project.json` y la imagen de vista previa `su7/preview.jpg`). En Wallpaper Engine elige «Abrir fondo» -> «Abrir fondo sin conexión», selecciona `su7/project.json` (o introduce la URL en línea `https://su7-3d.pages.dev/`) y queda listo para usar.
+
+Todo lo siguiente se ajusta en vivo desde el panel de propiedades de la derecha de Wallpaper Engine:
+
+| Propiedad | Tipo | Descripción |
+| :--- | :--- | :--- |
+| Modelo | Lista | Cambio instantáneo entre `XIAOMI SU7 2024` y `XIAOMI SU7 Ultra 2025` |
+| Pintura SU7 2024 | Lista | Bay Blue / Elegant Grey / Cambrian Rock Grey / Twilight Purple / Lava Orange / Lemon Yellow / librea policial / Classic White / Cat (solo se muestra con el modelo SU7 2024) |
+| Pintura SU7 Ultra | Lista | Lightning Yellow / Space Silver / librea policial (solo se muestra con el modelo SU7 Ultra 2025) |
+| Vista de exhibición | Lista | Portada general / Dimensiones de carrocería / Aerodinámica (resistencia) / Conducción inteligente (radar 3D) |
+| Vista en primera persona (`V`) | Interruptor | Coloca la cámara justo delante del volante del conductor |
+| Modo fondo limpio | Interruptor | Oculta todos los botones y textos, dejando solo el coche |
+| Órbita automática lenta en reposo | Interruptor | La cámara orbita lentamente el coche cuando no hay interacción |
+| Velocidad de órbita | Deslizador | `0.10` – `2.00`, solo ajustable con la órbita automática activada |
+| Reproducir animación de exhibición | Interruptor | Equivale a pulsar Espacio / mantener pulsada la imagen |
+| Luces del techo policiales | Interruptor | Solo se aplica con la librea policial |
+| Audio de la sirena | Interruptor | Solo se aplica con la librea policial |
+| Mostrar cursor de puntos | Interruptor | Desactivado por defecto, lo que oculta automáticamente el cursor de dos capas de la página |
+
+El fondo no se hace cargo del procesamiento de audio de la web; cuando otra aplicación se ejecuta a pantalla completa, Wallpaper Engine pausa y silencia el fondo automáticamente y lo reanuda al volver al escritorio.
 
 ---
 
