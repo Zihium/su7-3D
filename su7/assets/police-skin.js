@@ -1924,13 +1924,13 @@
 
     var currentCarModel = 'su7';
     var ultraPoliceActive = false;
-    function syncUI() {
+    function syncUI(fxOverride) {
       var ui = ensurePoliceUI();
       var stateOk = !Ct || (Ct.currentShowingState >= 2); // State1..State4
       var active = (currentCarModel === 'su7' && isPoliceActive) || (currentCarModel === 'ultra' && ultraPoliceActive);
       var show = active && stateOk;
       ui.wrap.style.display = show ? 'flex' : 'none';
-      var inFx = !!(Ct && Ct.isInClickEffect);
+      var inFx = (typeof fxOverride === 'boolean') ? fxOverride : !!(Ct && Ct.isInClickEffect);
       ui.wrap.style.opacity = inFx ? '0' : '1';
       ui.wrap.style.pointerEvents = inFx ? 'none' : 'auto';
 
@@ -2046,7 +2046,7 @@
             preFxSirenOn = null;
           }
         }
-        syncUI();
+        syncUI(!!inFx);
       });
     }
 

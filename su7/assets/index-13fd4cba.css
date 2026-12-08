@@ -627,6 +627,33 @@ html, body, #root, canvas {
   border-color: rgba(110, 168, 255, 0.68);
 }
 
+.sb-action.active {
+  background: linear-gradient(135deg, rgba(255, 141, 26, 0.28), rgba(255, 196, 38, 0.14));
+  border-color: rgba(255, 146, 69, 0.88);
+  color: #fff;
+}
+
+.sb-kbd {
+  margin-left: auto;
+  font-size: 0.68rem;
+  line-height: 1;
+  padding: 0.22rem 0.45rem;
+  border-radius: 0.35rem;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.78);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* First-Person Driver View: hide center texts & bottom/top-right HUD, keep only right 4 page items + menu btn */
+body.su7-fpv-mode .TopInfo-container,
+body.su7-fpv-mode .ColorBar-container,
+body.su7-fpv-mode .Logo-container,
+body.su7-fpv-mode .police-controls {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
 /* Reserved Color Slot for SU7 Ultra */
 .Bar-reserved {
   background: rgba(255, 255, 255, 0.08) !important;

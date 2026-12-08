@@ -10465,13 +10465,13 @@ void main() {
 
     var currentCarModel = 'su7';
     var ultraPoliceActive = false;
-    function syncUI() {
+    function syncUI(fxOverride) {
       var ui = ensurePoliceUI();
       var stateOk = !Ct || (Ct.currentShowingState >= 2); // State1..State4
       var active = (currentCarModel === 'su7' && isPoliceActive) || (currentCarModel === 'ultra' && ultraPoliceActive);
       var show = active && stateOk;
       ui.wrap.style.display = show ? 'flex' : 'none';
-      var inFx = !!(Ct && Ct.isInClickEffect);
+      var inFx = (typeof fxOverride === 'boolean') ? fxOverride : !!(Ct && Ct.isInClickEffect);
       ui.wrap.style.opacity = inFx ? '0' : '1';
       ui.wrap.style.pointerEvents = inFx ? 'none' : 'auto';
 
@@ -10587,7 +10587,7 @@ void main() {
             preFxSirenOn = null;
           }
         }
-        syncUI();
+        syncUI(!!inFx);
       });
     }
 
@@ -10622,8 +10622,6 @@ void main() {
     setTimeout(function () { waitHook(tries - 1); }, 100);
   })(150);
 })();
-
-/*__ULTRA_UI_INLINE__*/
 /* =============================================================================
  *  小米 SU7 左侧菜单栏 / 车型切换 (SU7 2024 & SU7 Ultra 2025) / 照相模式
  * ============================================================================= */
@@ -11270,6 +11268,17 @@ void main() {
       '</div>' +
       '<div class="sb-section">' +
         '<div class="sb-label">功能模式</div>' +
+        '<button type="button" class="sb-action" id="sb-fpv-btn">' +
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+            '<circle cx="12" cy="12" r="9"/>' +
+            '<circle cx="12" cy="12" r="2.2"/>' +
+            '<line x1="3.6" y1="9.5" x2="10" y2="11.2"/>' +
+            '<line x1="20.4" y1="9.5" x2="14" y2="11.2"/>' +
+            '<line x1="12" y1="14.2" x2="12" y2="21"/>' +
+          '</svg>' +
+          '<span class="sb-fpv-text">切换第一视角</span>' +
+          '<kbd class="sb-kbd">V</kbd>' +
+        '</button>' +
         '<button type="button" class="sb-action" id="sb-photo-btn">' +
           '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
             '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>' +
@@ -11395,19 +11404,262 @@ void main() {
       if (e.key === 'Escape') {
         if (sidebar.classList.contains('open')) closeSidebar();
         else if (photoMode) setPhotoMode(false);
+        else if (fpvMode) setFpvMode(false);
+        return;
+      }
+      if (!e.repeat && (e.key === 'v' || e.key === 'V')) {
+        var ae = document.activeElement;
+        if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT')) return;
+        if ((Ct.currentShowingState || 0) >= 2) {
+          e.preventDefault();
+          setFpvMode(!fpvMode);
+        }
       }
     });
 
-    function syncMenuVisibility(newState) {
+    /* ------------------------------------------- 第一视角（驾驶员座椅视角） */
+    var fpvMode = false;
+    var fpvBlend = 0;
+    var fpvYaw = 0, fpvPitch = -0.07, fpvFov = 64;
+    var fpvTargetYaw = 0, fpvTargetPitch = -0.07, fpvTargetFov = 64;
+    var fpvDragging = false, fpvLastX = 0, fpvLastY = 0, fpvPinchDist = 0, fpvTouchId = -1;
+    var savedExtFov = 33.4;
+    var fpvHooked = false;
+    var fpvBtn = sidebar.querySelector('#sb-fpv-btn');
+    var fpvBtnText = fpvBtn && fpvBtn.querySelector('.sb-fpv-text');
+
+    function clampFpv(val, mn, mx) {
+      return Math.max(mn, Math.min(mx, val));
+    }
+
+    function getDriverEye() {
+      if (activeModel === 'ultra') {
+        return { x: -0.08, y: 1.18, z: -0.39 };
+      }
+      return { x: -0.08, y: 1.15, z: -0.38 };
+    }
+
+    function ensureFpvCameraHook() {
+      if (fpvHooked) return;
+      var su = S.carSpeedUpdate;
+      var orbitCtr = su && su._springCameraOB;
+      var springCam = orbitCtr && orbitCtr._springCamera;
+      var cam = viewer && viewer.camera;
+      if (!orbitCtr || !springCam || !cam) return;
+      fpvHooked = true;
+
+      var V3 = cam.position.constructor;
+      var Quat = cam.quaternion.constructor;
+      var extPos = new V3();
+      var extQuat = new Quat();
+      var fpvPos = new V3();
+      var fpvQuat = new Quat();
+      var lookTarget = new V3();
+      var savedFov = cam.fov || 33.4;
+
+      var origOrbitUpdate = orbitCtr.update.bind(orbitCtr);
+      var origCamUpdate = springCam.update.bind(springCam);
+
+      springCam.update = function (dt) {
+        origCamUpdate(dt);
+        if (!fpvMode && fpvBlend <= 0.0005) return;
+        extPos.copy(cam.position);
+        extQuat.copy(cam.quaternion);
+      };
+
+      orbitCtr.update = function (dt) {
+        var safeDt = Math.min(0.05, Math.max(0.001, dt || 0.016));
+        if (fpvMode) {
+          orbitCtr.targetFov = savedExtFov;
+        }
+        origOrbitUpdate(dt);
+        if (!fpvMode && fpvBlend <= 0.0005) return;
+
+        savedFov = cam.fov;
+        var targetBlend = fpvMode ? 1 : 0;
+        fpvBlend += (targetBlend - fpvBlend) * Math.min(1, safeDt * 7.5);
+        if (!fpvMode && fpvBlend <= 0.001) {
+          fpvBlend = 0;
+          cam.fov = savedExtFov;
+          cam.updateProjectionMatrix();
+          return;
+        }
+
+        var sm = Math.min(1, safeDt * 12);
+        fpvYaw += (fpvTargetYaw - fpvYaw) * sm;
+        fpvPitch += (fpvTargetPitch - fpvPitch) * sm;
+        fpvFov += (fpvTargetFov - fpvFov) * sm;
+
+        var eye = getDriverEye();
+        var vib = 0;
+        if (su && Math.abs(su._currentVelocity || 0) > 0.05) {
+          var tNow = performance.now() * 0.001;
+          var vr = Math.min(1, Math.abs(su._currentVelocity) / 16);
+          vib = Math.sin(tNow * 29) * 0.0016 * vr;
+        }
+
+        var cp = Math.cos(fpvPitch), sp = Math.sin(fpvPitch);
+        var cy = Math.cos(fpvYaw), sy = Math.sin(fpvYaw);
+        var dx = cp * cy, dy = sp, dz = -cp * sy;
+
+        fpvPos.set(eye.x, eye.y + vib, eye.z);
+        lookTarget.set(fpvPos.x + dx, fpvPos.y + dy, fpvPos.z + dz);
+
+        cam.position.copy(fpvPos);
+        cam.up.set(0, 1, 0);
+        cam.lookAt(lookTarget);
+        fpvQuat.copy(cam.quaternion);
+
+        if (fpvBlend < 0.999) {
+          cam.position.copy(extPos).lerp(fpvPos, fpvBlend);
+          cam.quaternion.copy(extQuat).slerp(fpvQuat, fpvBlend);
+          cam.fov = savedFov + (fpvFov - savedFov) * fpvBlend;
+        } else {
+          cam.position.copy(fpvPos);
+          cam.quaternion.copy(fpvQuat);
+          cam.fov = fpvFov;
+        }
+        cam.updateProjectionMatrix();
+      };
+
+      var cvs = viewer.canvas || document.querySelector('#root canvas');
+      if (cvs) {
+        cvs.addEventListener('pointerdown', function (e) {
+          if (!fpvMode || e.pointerType === 'touch') return;
+          if (e.button === 0) {
+            fpvDragging = true;
+            fpvLastX = e.pageX;
+            fpvLastY = e.pageY;
+          }
+        });
+        window.addEventListener('pointermove', function (e) {
+          if (!fpvMode || !fpvDragging || e.pointerType === 'touch') return;
+          var ddx = e.pageX - fpvLastX;
+          var ddy = e.pageY - fpvLastY;
+          fpvLastX = e.pageX;
+          fpvLastY = e.pageY;
+          var sens = 0.0028 * (fpvFov / 64);
+          fpvTargetYaw = clampFpv(fpvTargetYaw + ddx * sens, -2.35, 2.35);
+          fpvTargetPitch = clampFpv(fpvTargetPitch + ddy * sens, -0.65, 0.85);
+        });
+        window.addEventListener('pointerup', function () {
+          fpvDragging = false;
+        });
+        cvs.addEventListener('wheel', function (e) {
+          if (!fpvMode) return;
+          e.preventDefault();
+          e.stopPropagation();
+          fpvTargetFov = clampFpv(fpvTargetFov + e.deltaY * 0.025, 38, 82);
+        }, { passive: false, capture: true });
+
+        cvs.addEventListener('touchstart', function (e) {
+          if (!fpvMode) return;
+          var ts = e.touches;
+          if (ts.length === 1) {
+            fpvPinchDist = 0;
+            fpvTouchId = ts[0].identifier;
+            fpvLastX = ts[0].pageX;
+            fpvLastY = ts[0].pageY;
+          } else if (ts.length >= 2) {
+            fpvTouchId = -1;
+            fpvPinchDist = Math.hypot(ts[0].pageX - ts[1].pageX, ts[0].pageY - ts[1].pageY);
+          }
+        }, { passive: true });
+        cvs.addEventListener('touchmove', function (e) {
+          if (!fpvMode) return;
+          var ts = e.touches;
+          if (ts.length === 1) {
+            if (fpvPinchDist || ts[0].identifier !== fpvTouchId) {
+              fpvPinchDist = 0;
+              fpvTouchId = ts[0].identifier;
+              fpvLastX = ts[0].pageX;
+              fpvLastY = ts[0].pageY;
+              return;
+            }
+            var ddx = ts[0].pageX - fpvLastX;
+            var ddy = ts[0].pageY - fpvLastY;
+            fpvLastX = ts[0].pageX;
+            fpvLastY = ts[0].pageY;
+            var sens = 0.0034 * (fpvFov / 64);
+            fpvTargetYaw = clampFpv(fpvTargetYaw + ddx * sens, -2.35, 2.35);
+            fpvTargetPitch = clampFpv(fpvTargetPitch + ddy * sens, -0.65, 0.85);
+          } else if (ts.length >= 2) {
+            fpvTouchId = -1;
+            var dist = Math.hypot(ts[0].pageX - ts[1].pageX, ts[0].pageY - ts[1].pageY);
+            if (!fpvPinchDist) { fpvPinchDist = dist; return; }
+            var delta = clampFpv(fpvPinchDist - dist, -35, 35);
+            fpvPinchDist = dist;
+            fpvTargetFov = clampFpv(fpvTargetFov + delta * 0.08, 38, 82);
+          }
+        }, { passive: true });
+      }
+    }
+
+    function setFpvMode(on) {
+      ensureFpvCameraHook();
+      var next = !!on;
+      if (next === fpvMode) {
+        closeSidebar();
+        return;
+      }
+      var su = S.carSpeedUpdate;
+      var orbitCtr = su && su._springCameraOB;
+      fpvMode = next;
+      document.body.classList.toggle('su7-fpv-mode', fpvMode);
+      if (fpvBtn) fpvBtn.classList.toggle('active', fpvMode);
+      if (fpvBtnText) fpvBtnText.textContent = fpvMode ? '退出第一视角' : '切换第一视角';
+
+      if (fpvMode) {
+        if (orbitCtr) {
+          savedExtFov = orbitCtr.targetFov || 33.4;
+          orbitCtr.enableControlCamera = false;
+        }
+        fpvTargetYaw = 0;
+        fpvTargetPitch = -0.07;
+        fpvTargetFov = 64;
+        fpvYaw = 0;
+        fpvPitch = -0.07;
+        fpvFov = 64;
+        fpvDragging = false;
+        closeSidebar();
+        showToast('已切换至第一视角（按 V 或在菜单中可切回）');
+      } else {
+        fpvDragging = false;
+        if (orbitCtr) {
+          var cam = viewer && viewer.camera;
+          var targetFov = Ct.isInClickEffect
+            ? (Ct.currentShowingState === 5 ? 25 : (Ct.currentShowingState === 3 ? 45 : 60))
+            : 33.4;
+          savedExtFov = targetFov;
+          if (cam) {
+            cam.fov = targetFov;
+            cam.updateProjectionMatrix();
+          }
+          orbitCtr.enableControlCamera = true;
+          orbitCtr.targetFov = targetFov;
+        }
+        closeSidebar();
+        showToast('已切回原视角');
+      }
+    }
+
+    if (fpvBtn) {
+      fpvBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        setFpvMode(!fpvMode);
+      });
+    }
+
+    function syncMenuVisibility(newState, fxOverride) {
       var cur = (typeof newState === 'number') ? newState : Ct.currentShowingState;
       var stateOk = (cur >= 2);
-      var inFx = !!Ct.isInClickEffect;
+      var inFx = (typeof fxOverride === 'boolean') ? fxOverride : !!Ct.isInClickEffect;
       menuBtn.style.display = stateOk ? 'flex' : 'none';
       menuBtn.style.opacity = inFx ? '0' : '1';
       menuBtn.style.pointerEvents = inFx ? 'none' : 'auto';
     }
-    Ct.on(Ct.UPDATESHOWINGSTATE, syncMenuVisibility);
-    Ct.on(Ct.CLICKEFFECT, function () { syncMenuVisibility(); });
+    Ct.on(Ct.UPDATESHOWINGSTATE, function (st) { syncMenuVisibility(st); });
+    Ct.on(Ct.CLICKEFFECT, function (inFx) { syncMenuVisibility(undefined, !!inFx); });
     syncMenuVisibility();
     setTimeout(syncMenuVisibility, 300);
     setTimeout(syncMenuVisibility, 1200);
