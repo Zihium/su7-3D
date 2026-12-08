@@ -10493,13 +10493,32 @@ void main() {
         dbg('CHANGE police=' + isP);
       });
       Ct.on(Ct.UPDATESHOWINGSTATE, function () { syncUI(); });
+      var preFxLightsOn = null, preFxSirenOn = null;
       Ct.on(Ct.CLICKEFFECT, function (inFx) {
-        // 进入动画时，若当前为警车皮肤则自动开启警灯与警笛（带渐变淡入）
-        if (inFx && isPoliceActive) {
-          lightsOn = true;
-          sirenOn = true;
-          sirenEngine.start();
-          startLightBarAnim();
+        // 进入动画前若未开启则自动开启、退出时自动关闭；若进入前已开启则保持开启
+        if (isPoliceActive) {
+          if (inFx) {
+            preFxLightsOn = lightsOn;
+            preFxSirenOn = sirenOn;
+            if (!lightsOn) {
+              lightsOn = true;
+              startLightBarAnim();
+            }
+            if (!sirenOn) {
+              sirenOn = true;
+              sirenEngine.start();
+            }
+          } else {
+            if (preFxLightsOn === false) {
+              lightsOn = false;
+            }
+            if (preFxSirenOn === false) {
+              sirenOn = false;
+              sirenEngine.stop();
+            }
+            preFxLightsOn = null;
+            preFxSirenOn = null;
+          }
         }
         syncUI();
       });
