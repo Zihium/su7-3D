@@ -303,14 +303,14 @@
         '<button type="button" class="sb-card active" data-model="su7">' +
           '<div class="sb-card-main">' +
             '<img class="sb-logo-img sb-logo-su7" src="./1.0.1/icon/xiaomi_su7.webp" alt="XIAOMI SU7 2024" />' +
-            '<div class="sb-card-sub">2024 款标准版 · 含警车涂装</div>' +
+            '<div class="sb-card-sub">2024 款标准版</div>' +
           '</div>' +
           '<span class="sb-badge">当前</span>' +
         '</button>' +
         '<button type="button" class="sb-card" data-model="ultra">' +
           '<div class="sb-card-main">' +
             '<img class="sb-logo-img sb-logo-ultra" src="./1.0.1/texture/t_su7_ultra_logo.png" alt="XIAOMI SU7 Ultra 2025" />' +
-            '<div class="sb-card-sub">2025 款赛道性能版 · 闪电黄</div>' +
+            '<div class="sb-card-sub">2025 款赛道性能版</div>' +
           '</div>' +
           '<span class="sb-badge">切换</span>' +
         '</button>' +
