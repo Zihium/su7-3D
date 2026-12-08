@@ -1,55 +1,131 @@
-# Xiaomi SU7 3D 展示与警车涂装重构版
+# Xiaomi SU7 / SU7 Ultra 3D 网页展厅（含警车涂装）
 
-基于 Three.js 构建的小米 SU7 网页端 3D 交互展示项目，在原版基础上重点重构了中国公安警车涂装、车顶警灯与光效、真实警笛音效，以及全新的动画交互体验。
+基于 Three.js 做的纯前端小米汽车 3D 展示页面。最早是在 [Gamemcu](https://www.bilibili.com/video/BV18x4y1m7Km/?spm_id_from=333.1387.upload.video_card.click) 开源版 SU7 基础上做了一套中国公安警车涂装，后来又陆陆续续把 **Xiaomi SU7 Ultra** 整车模型、三种车身涂装（闪电黄 / 太空银 / 警车版）、侧边车型切换、拍照模式和手机端手势操作都加了进来。
 
-- **在线体验**：https://su7-3d.pages.dev/
-- **Wallpaper Engine动态壁纸**：https://steamcommunity.com/sharedfiles/filedetails/?id=3852326714
-- **项目参考与致谢**：本项目源自 **Gamemcu** 团队的项目
-- 原视频地址：[bilibili.com/video/BV18x4y1m7Km](https://www.bilibili.com/video/BV18x4y1m7Km/?spm_id_from=333.1387.upload.video_card.click)
-- 原团队网站：[www.gamemcu.com)
+- **在线地址**：https://su7-3d.pages.dev/
+- **原作者参考**：[bilibili.com/video/BV18x4y1m7Km](https://www.bilibili.com/video/BV18x4y1m7Km/?spm_id_from=333.1387.upload.video_card.click)
 
 ---
 
-## 功能演示（以警车皮肤为例）
+## 更新内容一览
 
-### 1. 警车涂装与车顶警灯
-- **定制警车涂装**：纯白底漆搭配藏蓝+明黄双色飘带、机盖 `警察 POLICE` 标语、两侧警徽与 `公安` 贴花，所有文字与徽章均贴合车身曲面且左右不镜像反转。
-- **精细车顶警灯**：位于前排座椅正上方，包含红/白/蓝三段透明灯罩、内部 LED 发光模组与底座支架，支持红蓝爆闪及地面反光投射。
-- **独立控制栏**：切换到警车皮肤后，右下角出现 `警灯` 与 `警笛` 快捷开关；进入各模式动画时会自动开启警灯与警笛（警笛支持淡入淡出，并随视角拉近/拉远自动调整音量）。
-
-![警车外观与涂装](docs/screenshots/police-overview.png)
-
-### 2. 车身模式（Body）
-- 长按画面或按下 `空格键` 进入车身特征线与光影展示动画，再按一次 `空格键` 或再次长按退出。
-- 动画中支持**鼠标滚轮**自由调整视角远近，警灯闪烁与地面反射同步联动。
-
-![车身模式动画](docs/screenshots/police-body.png)
-
-### 3. 风阻模式（Aerodynamics）
-- 进入风阻流线动画后，车体与车顶警灯、光效会随车身一同平滑隐形，突出空气动力学流线轨迹，同样支持滚轮缩放视角。
-
-![风阻模式动画](docs/screenshots/police-aero.png)
-
-### 4. 雷达模式（3D Radar）
-- 打破原版纯 2D 俯视限制，进入雷达探测动画后可**拖动鼠标**自由旋转倾斜 3D 视角，并配合**鼠标滚轮**缩放观察周围车辆与斑马线探测环。
-
-![雷达模式 3D 视角](docs/screenshots/police-radar.png)
+1. **双车型即时切换**：左上角毛玻璃侧边栏支持在 `XIAOMI SU7 2024` 与 `XIAOMI SU7 Ultra 2025` 之间来回切换，不需要刷新页面。
+2. **SU7 Ultra 三款配色/涂装**：
+   - **闪电黄**（原型车套件，带碳纤维大尾翼、车门拉花与黄色卡钳）
+   - **太空银**（量产版车身，单独做了 GLB 轻量化压缩以便静态托管）
+   - **警车涂装**（基于太空银漆面按实车比例手工对齐 UV，避开双风道开孔，配可闪烁车顶警灯与警笛音频）
+3. **SU7 Ultra 专属文案与参数**：首页金色徽标、车身尺寸标尺（`1465mm / 3000mm / 5115mm / 1970mm`）、空气动力学展示（`285kg 最大下压力`）、Xiaomi HAD 智驾传感器界面均按 Ultra 参数单独做了替换，原版 SU7 文案保持原样。
+4. **拍照模式**：侧边栏一键隐藏所有 UI、标题和导航栏，只保留干净画面和底部快门/退出栏，点一下直接导出 PNG 原图。
+5. **雷达 3D 视角 & 滚轮缩放**：原版雷达界面只能死板俯视，改成了可拖拽旋转、可滚轮缩放的 3D 视角；车身和风阻动画里同样支持随时滚轮缩放。
+6. **移动端触控适配**：补全了双指捏合缩放与长按触发动画逻辑，手机竖屏/横屏或折叠屏也能正常看车。
 
 ---
 
-## 一键部署
+## 侧边栏与车型切换
 
-本项目为纯前端静态站点（入口位于 `su7/index.html`），可直接一键部署到常见静态托管平台：
+点击页面左上角的圆形菜单按钮，会展开和底部色盘风格一致的半透明毛玻璃侧边栏。里面放了 SU7 与 SU7 Ultra 的实车徽标卡片，点对应按钮就能切换模型，下方是拍照模式入口。
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/Zihium/su7-3D)
-[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/Zihium/su7-3D)
-[![Deploy to Cloudflare Pages](https://img.shields.io/badge/Deploy%20to-Cloudflare%20Pages-F38020?style=for-the-badge&logo=cloudflarepages&logoColor=white)](https://dash.cloudflare.com/?to=/:account/pages/new/provider/github)
-
-> 部署时若平台询问根目录（Root Directory），填写 `su7` 即可。
+![左上角侧边栏与双车型切换](docs/screenshots/01_sidebar_menu.png)
 
 ---
 
-## 本地运行
+## Xiaomi SU7 Ultra 2025 多配色展示
+
+底部色盘在 SU7 Ultra 模式下提供三套外观：**闪电黄**、**太空银** 和 **警车涂装**。
+
+### 1. 闪电黄（Lightning Yellow）
+
+保留了 Ultra 原型车经典的亮黄色车漆、前机盖贯穿式拉花、侧面 `Ultra` 标识、黄色刹车卡钳以及固定式碳纤维大尾翼，首页标题采用官方金色 `Ultra` 徽标并配合「巅峰性能 科技轿车」副标题。
+
+| 左前 45° 外观 | 尾部与碳纤维大尾翼 |
+| :---: | :---: |
+| ![SU7 Ultra 闪电黄左前视角](docs/screenshots/02_ultra_yellow_front.png) | ![SU7 Ultra 闪电黄车尾视角](docs/screenshots/03_ultra_yellow_rear.png) |
+
+### 2. 太空银（Space Silver）
+
+量产版太空银金属漆面在不同角度的棚拍光影下反光质感比较细腻，银灰底色搭配黑色下包围与大尾翼，切回该涂装时会自动收起警灯和警笛控制按钮。
+
+| 前侧视角 | 正侧身线条 | 车尾视角 |
+| :---: | :---: | :---: |
+| ![SU7 Ultra 太空银前侧](docs/screenshots/12_ultra_silver_front.png) | ![SU7 Ultra 太空银正侧](docs/screenshots/13_ultra_silver_side.png) | ![SU7 Ultra 太空银车尾](docs/screenshots/14_ultra_silver_rear.png) |
+
+### 3. SU7 Ultra 警车涂装
+
+以太空银漆面为底重新绘制的整车贴图：
+- **机盖**：`警察 POLICE` 字样居中放在前机盖下方平整区域，专门避开了 Ultra 前机盖的双风道开孔，不会文字变形或被切掉。
+- **车身侧面**：藏蓝斜向腰线包覆前翼子板与侧裙，车门放了警徽和 `公安` 字样，后翼子板配蓝黄双色延伸条纹；左右两侧分别映射，不会出现镜像反字。
+- **车顶警灯与声光控制**：复用了红/白/蓝三段透明灯罩与内部 LED 模组，切到警车涂装后右下角会出现 `警灯` 和 `警笛` 两个快捷按钮。警灯打开时会把红蓝光斑实时投射到车身和地面上；警笛采用真实警笛音频，支持淡入淡出和随镜头远近调节音量，进各个动画模式时会自动联动开启。
+
+| 前 45° 与机盖标识 | 正侧面警徽与腰线 |
+| :---: | :---: |
+| ![SU7 Ultra 警车涂装前侧](docs/screenshots/04_ultra_police_front.png) | ![SU7 Ultra 警车涂装侧面](docs/screenshots/05_ultra_police_side.png) |
+
+| 后 45° 与尾灯细节 | 高角度俯视顶灯与机盖 |
+| :---: | :---: |
+| ![SU7 Ultra 警车涂装车尾](docs/screenshots/06_ultra_police_rear.png) | ![SU7 Ultra 警车涂装俯视](docs/screenshots/07_ultra_police_top.png) |
+
+---
+
+## 核心交互模式（SU7 Ultra 示例）
+
+### 1. 车身尺寸标注（Body）
+
+切到「车身」标签后，点击「查看车身」或长按画面 / 按下空格键，镜头会拉到标准侧视并顺次打出光影扫描线和尺寸标尺：车长 `5115mm`（带大尾翼参数）、车宽 `1970mm`、车高 `1465mm`、轴距 `3000mm`。动画期间随时能滚轮放大看轮毂或尾翼细节。
+
+![SU7 Ultra 车身尺寸与特征线](docs/screenshots/08_ultra_body_size.png)
+
+### 2. 空气动力学与风阻（Aerodynamics）
+
+「风阻」板块改成了 SU7 Ultra 对应的大前铲 + U 型风刀介绍，核心数据换为 `285kg 最大下压力`。进入动画后车身材质会平滑半透隐去，突出车头到车尾的蓝色气流线轨迹；警车涂装模式下车顶警灯也会一起隐形，不遮挡流线。
+
+![SU7 Ultra 空气动力学流线](docs/screenshots/09_ultra_aero.png)
+
+### 3. 3D 雷达探测（3D Radar）
+
+「雷达」板块展示 Xiaomi HAD 端到端全场景智驾（双 Orin 508 TOPS、1 颗激光雷达、11 颗摄像头、3 颗毫米波雷达、12 颗超声波雷达）。进入演示动画后，可以用鼠标直接拖拽调整 3D 俯仰角度，也能滚轮缩放查看路面标线、周围车辆模型和地面扩散的扫描波纹。
+
+![SU7 Ultra 雷达 3D 探测视角](docs/screenshots/10_ultra_radar_3d.png)
+
+### 4. 拍照模式（Photo Mode）
+
+在侧边栏点击「进入照相模式」后，页面上的标题、右侧导航、右下角按钮以及底部色盘都会全部隐藏，此时可以自由旋转构图、双指或滚轮变焦、按空格看动画；下方只留下一个轻量控制条，点相机按钮直接保存当前 WebGL 画面为本地图片，点退出回到正常界面。
+
+![拍照模式无遮挡构图](docs/screenshots/11_photo_mode.png)
+
+---
+
+## Xiaomi SU7 2024（标准版与白底警车版）
+
+如果喜欢经典款 SU7 造型，可以在侧边栏切回 `XIAOMI SU7 2024`。里面保留了原版全部车身配色和一套纯白底漆版本的公安警车涂装（藏蓝+明黄腰线、无前盖风道开孔的纯白机盖），同样带有车顶警灯、警笛音效和完整四套交互视角。
+
+| 警车版总览 | 车身尺寸光影 |
+| :---: | :---: |
+| ![SU7 2024 警车总览](docs/screenshots/police-overview.png) | ![SU7 2024 车身动画](docs/screenshots/police-body.png) |
+
+| 隐身风阻流线 | 雷达 3D 拖拽视角 |
+| :---: | :---: |
+| ![SU7 2024 风阻流线](docs/screenshots/police-aero.png) | ![SU7 2024 雷达视角](docs/screenshots/police-radar.png) |
+
+---
+
+## 键鼠与触控操作
+
+| 操作 | 桌面端（鼠标 / 键盘） | 移动端（触摸屏） |
+| :--- | :--- | :--- |
+| **旋转视角** | 左键拖拽 | 单指滑动 |
+| **缩放镜头** | 鼠标滚轮（所有模式含动画均可） | 双指捏合缩放 |
+| **切换场景** | 右侧导航栏 `SU7 / 车身 / 风阻 / 雷达` 或滚动滚轮 | 点击右侧导航栏或上下滑动 |
+| **触发 / 退出展示动画** | 按 `Space`（空格键）或长按画面 | 长按屏幕或点击右下角动作按钮 |
+| **切换车型 / 拍照模式** | 左上角菜单按钮展开侧边栏 | 点击左上角菜单按钮 |
+| **切换漆面 / 警车皮肤** | 底部色盘图标（最右侧警徽图标为警车版） | 点击底部色盘图标 |
+
+---
+
+## 本地运行与 Wallpaper Engine
+
+项目是纯静态资源，入口在 `su7/index.html`，不需要额外安装 Node 依赖或跑打包命令。
+
+### 本地预览
 
 ```bash
 git clone https://github.com/Zihium/su7-3D.git
@@ -57,11 +133,20 @@ cd su7-3D
 python -m http.server 8765
 ```
 
-浏览器访问 `http://127.0.0.1:8765/su7/index.html` 即可体验。
+浏览器打开 `http://127.0.0.1:8765/su7/index.html` 即可（注意需通过本地 HTTP 服务打开，直接双击 `file://` 会受浏览器跨域策略限制无法加载 `.glb` 模型）。
 
-## 操作说明
+### 作为动态壁纸使用
 
-- **切换涂装**：点击底部色盘图标（第 8 个警徽图标为警车皮肤）
-- **切换场景**：点击右侧导航栏 `SU7 / 车身 / 风阻 / 雷达` 或滚动鼠标滚轮
-- **进入 / 退出动画**：长按屏幕或按 `Space`（空格键）
-- **动画内视角控制**：鼠标拖拽旋转视角（含雷达模式 3D 视角），鼠标滚轮调整焦距远近
+在 Wallpaper Engine 中选择「创建壁纸」->「打开网页壁纸」，指向本地 `su7/index.html` 或直接填在线地址 `https://su7-3d.pages.dev/` 即可当交互桌面壁纸使用。
+
+---
+
+## 一键部署
+
+所有模型资源已经压缩控制在单文件 25 MiB 以内，可直接部署到主流静态托管平台：
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/Zihium/su7-3D)
+[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/Zihium/su7-3D)
+[![Deploy to Cloudflare Pages](https://img.shields.io/badge/Deploy%20to-Cloudflare%20Pages-F38020?style=for-the-badge&logo=cloudflarepages&logoColor=white)](https://dash.cloudflare.com/?to=/:account/pages/new/provider/github)
+
+> 部署配置中如果要求填写根目录（Root Directory），填 `su7` 即可，构建命令留空。

@@ -10210,7 +10210,11 @@ void main() {
           ctx = new AC();
         }
         if (ctx.state === 'suspended') {
-          try { ctx.resume(); } catch (e) {}
+          try {
+            ctx.resume().then(function () {
+              if (wantPlaying && audioBuf && !srcNode) launchSource();
+            });
+          } catch (e) {}
         }
         return ctx;
       }
@@ -10301,6 +10305,7 @@ void main() {
           decodeAndMaybePlay();
         }
       }
+      prefetch();
 
       function stop() {
         wantPlaying = false;
@@ -10445,7 +10450,8 @@ void main() {
       btnSiren.addEventListener('click', function (e) {
         e.stopPropagation();
         sirenOn = !sirenOn;
-        if (sirenOn && isPoliceActive) sirenEngine.start();
+        var active = (currentCarModel === 'su7' && isPoliceActive) || (currentCarModel === 'ultra' && ultraPoliceActive);
+        if (sirenOn && active) sirenEngine.start();
         else sirenEngine.stop();
         syncUI();
       });
@@ -10498,11 +10504,22 @@ void main() {
       Ct.on(Ct.UPDATESHOWINGSTATE, function () { syncUI(); });
       Ct.on('SWITCH_CAR_MODEL', function (modelId) {
         currentCarModel = modelId || 'su7';
+        var ultraTarget = window.__SU7_POLICE && window.__SU7_POLICE.ultraSilverNode;
         var active = (currentCarModel === 'su7' && isPoliceActive) || (currentCarModel === 'ultra' && ultraPoliceActive);
+        var host = (currentCarModel === 'ultra' && ultraPoliceActive && ultraTarget) ? ultraTarget : root;
+        if (lightBar && lightBar.parent !== host && host && typeof host.add === 'function') host.add(lightBar);
+        if (fxGroup && fxGroup.parent !== host && host && typeof host.add === 'function') host.add(fxGroup);
+        if (lightBar) {
+          lightBar.visible = active;
+          lightBar.position.y = (currentCarModel === 'ultra' && ultraPoliceActive) ? 0.025 : 0;
+        }
+        if (fxGroup) fxGroup.visible = active && lightsOn;
         if (!active) {
+          stopLightBarAnim();
           sirenEngine.stop();
-        } else if (sirenOn) {
-          sirenEngine.start();
+        } else {
+          startLightBarAnim();
+          if (sirenOn) sirenEngine.start();
         }
         syncUI();
       });
@@ -10521,20 +10538,23 @@ void main() {
         setUltraPoliceActive: function (on) {
           ultraPoliceActive = !!on;
           var ultraTarget = window.__SU7_POLICE && window.__SU7_POLICE.ultraSilverNode;
-          var host = (ultraPoliceActive && currentCarModel === 'ultra' && ultraTarget) ? ultraTarget : root;
-          if (lightBar && lightBar.parent !== host) host.add(lightBar);
-          if (fxGroup && fxGroup.parent !== host) host.add(fxGroup);
+          var useUltra = ultraPoliceActive && currentCarModel === 'ultra' && ultraTarget;
+          var host = useUltra ? ultraTarget : root;
+          if (lightBar && lightBar.parent !== host && host && typeof host.add === 'function') host.add(lightBar);
+          if (fxGroup && fxGroup.parent !== host && host && typeof host.add === 'function') host.add(fxGroup);
+          var showBar = (currentCarModel === 'ultra') ? ultraPoliceActive : isPoliceActive;
           if (lightBar) {
-            lightBar.visible = (currentCarModel === 'ultra') ? ultraPoliceActive : isPoliceActive;
-            lightBar.position.y = (ultraPoliceActive && currentCarModel === 'ultra') ? 0.025 : 0;
+            lightBar.visible = showBar;
+            lightBar.position.y = useUltra ? 0.025 : 0;
           }
-          if (fxGroup) fxGroup.visible = ((currentCarModel === 'ultra') ? ultraPoliceActive : isPoliceActive) && lightsOn;
-          if (ultraPoliceActive && currentCarModel === 'ultra') {
+          if (fxGroup) fxGroup.visible = showBar && lightsOn;
+          if (showBar) {
             startLightBarAnim();
             if (sirenOn) sirenEngine.start();
-          } else if (currentCarModel === 'ultra') {
+          } else {
             stopLightBarAnim();
             sirenEngine.stop();
+            sirenOn = false;
           }
           syncUI();
         }
