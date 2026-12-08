@@ -17,17 +17,22 @@
     var activeModel = 'su7'; // 'su7' | 'ultra'
     var ultraNode = null;
     var ultraLoading = false;
+    var ultraSilverNode = null;
+    var ultraSilverLoading = false;
     var ultraWheels = [];
+    var ultraSilverWheels = [];
     var ultraCarPaintMats = [];
     var photoMode = false;
     var toastTimer = null;
 
     var BASE_CARPAINT_HEX = null;
     var BASE_CARPAINT_MAP = null;
+    var BASE_SILVER_PROPS = null;
+    var ultraSilverCarPaintMats = [];
+    var ultraSilverFlankMeshes = [];
     var ultraPoliceBuilt = false;
     var ultraPoliceTex = null;
     var ultraPoliceDecals = null;
-    var ultraLightBarAdded = false;
     var origSizeMap = null;
     var ultraSizeMap = null;
 
@@ -139,10 +144,15 @@
       var v = new V3();
       var wheels = [];
       var paintMats = [];
+      var flankMeshes = [];
+      var isSilver = !!rawAsset._isSilver;
 
       rawAsset.traverse(function (o) {
         if (/^Rim_[1-4]$/.test(o.name)) {
           wheels.push(o);
+        }
+        if (/carFlankLogo/i.test(o.name || '') && o.isMesh) {
+          flankMeshes.push(o);
         }
         if (!o.isMesh) return;
         if (Ne.PlaneReflectLayer !== undefined) o.layers.enable(Ne.PlaneReflectLayer);
@@ -153,10 +163,25 @@
           var m = mats[mi];
           if (!m) continue;
           if (m.name === 'CarPaint') {
-            if (!BASE_CARPAINT_HEX && m.color) BASE_CARPAINT_HEX = m.color.getHex();
-            if (!BASE_CARPAINT_MAP && m.map) BASE_CARPAINT_MAP = m.map;
-            if (paintMats.indexOf(m) === -1) paintMats.push(m);
-            m.envMapIntensity = 1.35;
+            if (isSilver) {
+              if (!BASE_SILVER_PROPS) {
+                BASE_SILVER_PROPS = {
+                  color: m.color ? m.color.getHex() : 0xffffff,
+                  map: m.map || null,
+                  aoMap: m.aoMap || null,
+                  aoMapIntensity: m.aoMapIntensity,
+                  metalness: m.metalness,
+                  roughness: m.roughness
+                };
+              }
+              if (paintMats.indexOf(m) === -1) paintMats.push(m);
+              m.envMapIntensity = 1.45;
+            } else {
+              if (!BASE_CARPAINT_HEX && m.color) BASE_CARPAINT_HEX = m.color.getHex();
+              if (!BASE_CARPAINT_MAP && m.map) BASE_CARPAINT_MAP = m.map;
+              if (paintMats.indexOf(m) === -1) paintMats.push(m);
+              m.envMapIntensity = 1.35;
+            }
           }
           if (m.name === 'Windows' || m.name === 'Roof_Glass' || m.name === 'D_Glass') {
             m.depthWrite = false;
@@ -187,8 +212,14 @@
       rawAsset.position.set(-cx, -minY, -cz);
 
       pivot.add(rawAsset);
-      ultraWheels = wheels;
-      ultraCarPaintMats = paintMats;
+      if (isSilver) {
+        ultraSilverWheels = wheels;
+        ultraSilverCarPaintMats = paintMats;
+        ultraSilverFlankMeshes = flankMeshes;
+      } else {
+        ultraWheels = wheels;
+        ultraCarPaintMats = paintMats;
+      }
       return pivot;
     }
 
@@ -197,13 +228,13 @@
       function tick(now) {
         var dt = Math.min(0.05, (now - lastT) * 0.001);
         lastT = now;
-        if (activeModel === 'ultra' && ultraNode && S.carSpeedUpdate) {
+        if (activeModel === 'ultra' && S.carSpeedUpdate) {
           var vel = S.carSpeedUpdate._currentVelocity || 0;
           if (Math.abs(vel) > 0.001) {
-            // 原模型旋转了 PI，车轮局部 Z 轴滚动方向同步
             var ang = vel * dt / (Math.PI * 0.72) * 2 * Math.PI;
-            for (var i = 0; i < ultraWheels.length; i++) {
-              ultraWheels[i].rotateZ(ang);
+            var wList = (ultraSilverNode && ultraSilverNode.visible) ? ultraSilverWheels : (ultraNode && ultraNode.visible ? ultraWheels : []);
+            for (var i = 0; i < wList.length; i++) {
+              wList[i].rotateZ(ang);
             }
           }
         }
@@ -214,6 +245,16 @@
     spinUltraWheelsLoop();
 
     /* ----------------------------------------------------- 车型切换逻辑 */
+    function addObjectToScene(obj) {
+      if (viewer && typeof viewer.addNode === 'function') {
+        viewer.addNode(obj);
+      } else if (Ne.sm_car.parent && typeof Ne.sm_car.parent.add === 'function') {
+        Ne.sm_car.parent.add(obj);
+      } else if (viewer && viewer.scene && typeof viewer.scene.add === 'function') {
+        viewer.scene.add(obj);
+      }
+    }
+
     function switchToModel(modelId) {
       if (modelId === activeModel) {
         closeSidebar();
@@ -222,6 +263,7 @@
       if (modelId === 'su7') {
         activeModel = 'su7';
         if (ultraNode) ultraNode.visible = false;
+        if (ultraSilverNode) ultraSilverNode.visible = false;
         Ne.sm_car.visible = true;
         swapSizeDimensionTexture('su7');
         Ct.emit('SWITCH_CAR_MODEL', 'su7');
@@ -251,8 +293,8 @@
       viewer.loadAsset({ url: url }).then(function (asset) {
         ultraLoading = false;
         ultraNode = alignUltraToStudio(asset);
-        var host = Ne.sm_car.parent || viewer.scene;
-        host.add(ultraNode);
+        S.ultraNode = ultraNode;
+        addObjectToScene(ultraNode);
         activeModel = 'ultra';
         Ne.sm_car.visible = false;
         ultraNode.visible = true;
@@ -271,21 +313,22 @@
 
     function buildUltraPolice() {
       var api = S.api;
-      if (!api || !ultraNode || ultraPoliceBuilt) return;
+      if (!api || !ultraSilverNode || ultraPoliceBuilt) return;
       ultraPoliceBuilt = true;
 
-      var V3 = ultraNode.position.constructor;
-      var M4 = ultraNode.matrixWorld.constructor;
-      ultraNode.updateMatrixWorld(true);
-      var rootInv = new M4().copy(ultraNode.matrixWorld).invert();
+      var V3 = ultraSilverNode.position.constructor;
+      var M4 = ultraSilverNode.matrixWorld.constructor;
+      ultraSilverNode.updateMatrixWorld(true);
+      var rootInv = new M4().copy(ultraSilverNode.matrixWorld).invert();
 
       var paintParts = [];
       var paintMeshes = [];
       var v = new V3();
       var mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
 
-      ultraNode.traverse(function (o) {
+      ultraSilverNode.traverse(function (o) {
         if (!o.isMesh || !o.geometry || !o.geometry.attributes.position || !o.geometry.attributes.uv) return;
+        if (/carFlankLogo/i.test(o.name || '')) return;
         var mats = Array.isArray(o.material) ? o.material : [o.material];
         var isPaint = mats.some(function (m) { return m && m.name === 'CarPaint'; });
         if (!isPaint) return;
@@ -306,18 +349,34 @@
           N[i * 3] = v.x; N[i * 3 + 1] = v.y; N[i * 3 + 2] = v.z;
           UV[i * 2] = aUv.getX(i); UV[i * 2 + 1] = aUv.getY(i);
         }
-        paintParts.push({ name: o.name || '', geo: geo, P: P, N: N, UV: UV, idx: aIdx, count: n, isMirror: /Mirror/i.test(o.name || '') });
+        var nm = o.name || '';
+        // 隔离机盖 (carPaint_3_2 / carPaint_9)、尾箱盖 (carPaint_2 / carPaint_8)、后视镜，保持纯粹太空银
+        var isProtectedPanel = /carPaint_(3_2|9|2|8)\b|Mirror/i.test(nm);
+        paintParts.push({ name: nm, geo: geo, P: P, N: N, UV: UV, idx: aIdx, count: n, isMirror: /Mirror/i.test(nm), isProtected: isProtectedPanel });
       });
 
       if (!paintParts.length) return;
       var lenL = mx[0] - mn[0], lenU = mx[1] - mn[1], lenW = mx[2] - mn[2];
       var cen = [(mn[0] + mx[0]) * 0.5, (mn[1] + mx[1]) * 0.5, (mn[2] + mx[2]) * 0.5];
-      var F = [1, 0, 0], U = [0, 1, 0], R = [0, 0, 1];
 
       var lm = { fwC: 0.205, fwR: 0.080, rwC: 0.808, rwR: 0.080, hlStart: 0.095, tlStart: 0.895, tlEnd: 0.965 };
       var SW = 2048, SH = Math.max(128, Math.round(SW * lenU / lenL));
       var sideCv = api.drawSideSymmetric(SW, SH, lm);
-      var sD = sideCv.getContext('2d').getImageData(0, 0, SW, SH).data;
+      // 为 SU7 Ultra 警车补充侧裙下方明黄细线与后轮眉下方侧裙（严格贴合参考图）
+      var sg = sideCv.getContext('2d');
+      var sx1 = (lm.fwC + lm.fwR * 0.72) * SW, sx2 = (lm.rwC - lm.rwR * 0.72) * SW;
+      sg.fillStyle = 'rgb(244,181,24)';
+      sg.fillRect(sx1, SH * (1 - 0.118), sx2 - sx1, Math.max(2, SH * 0.009));
+      var rbs1 = (lm.rwC + lm.rwR * 0.72) * SW, rbs2 = 0.945 * SW;
+      sg.fillStyle = 'rgb(19,29,58)';
+      sg.beginPath();
+      sg.moveTo(rbs1, SH);
+      sg.lineTo(rbs1, SH * (1 - 0.165));
+      sg.quadraticCurveTo((rbs1 + rbs2) * 0.5, SH * (1 - 0.172), rbs2, SH * (1 - 0.178));
+      sg.lineTo(rbs2, SH);
+      sg.closePath();
+      sg.fill();
+      var sD = sg.getImageData(0, 0, SW, SH).data;
 
       var T = 2048;
       var atlas = document.createElement('canvas');
@@ -325,11 +384,13 @@
       var actx = atlas.getContext('2d');
       var img = actx.createImageData(T, T);
       var pix = img.data;
-      for (var z = 0; z < pix.length; z += 4) { pix[z] = 255; pix[z + 1] = 255; pix[z + 2] = 255; pix[z + 3] = 255; }
+      var mask = new Uint8Array(T * T);
+      // 太空银金属底色
+      var SR = 218, SG = 224, SB = 232;
+      for (var z = 0; z < pix.length; z += 4) { pix[z] = SR; pix[z + 1] = SG; pix[z + 2] = SB; pix[z + 3] = 255; }
 
       for (var pi = 0; pi < paintParts.length; pi++) {
         var pt = paintParts[pi];
-        if (pt.isMirror) continue;
         var idx = pt.idx, cnt = idx ? idx.count : pt.count;
         var PU = pt.P, PN = pt.N, PUV = pt.UV;
         for (var t3 = 0; t3 < cnt; t3 += 3) {
@@ -355,42 +416,78 @@
               var w1 = ((u2 - fx) * (v0 - fy) - (u0 - fx) * (v2 - fy)) * inv;
               var w2 = 1 - w0 - w1;
               if (w0 < -0.02 || w1 < -0.02 || w2 < -0.02) continue;
-              var X = w0 * PU[ia * 3] + w1 * PU[ib * 3] + w2 * PU[ic * 3];
-              var Y = w0 * PU[ia * 3 + 1] + w1 * PU[ib * 3 + 1] + w2 * PU[ic * 3 + 1];
-              var Z = w0 * PU[ia * 3 + 2] + w1 * PU[ib * 3 + 2] + w2 * PU[ic * 3 + 2];
-              var NX = w0 * PN[ia * 3] + w1 * PN[ib * 3] + w2 * PN[ic * 3];
-              var NZ = w0 * PN[ia * 3 + 2] + w1 * PN[ib * 3 + 2] + w2 * PN[ic * 3 + 2];
-              var tt = 0.5 - (X - cen[0]) / lenL;
-              var hh = 0.5 + (Y - cen[1]) / lenU;
-              var aw = Math.abs(NZ);
-              var onFrontLip = (hh < 0.13 && Math.abs((Z - cen[2]) / (lenW * 0.5)) > 0.42 && tt < 0.14);
-              if ((aw > 0.24 && !(tt < 0.34 && aw < 0.45)) || onFrontLip) {
-                var sx = Math.max(0, Math.min(SW - 1, Math.round(tt * (SW - 1))));
-                var sy = Math.max(0, Math.min(SH - 1, Math.round((1 - hh) * (SH - 1))));
-                var so = (sy * SW + sx) * 4;
-                if (sD[so + 3] > 1) {
-                  var al = sD[so + 3] / 255;
-                  var o2 = (py * T + pxx) * 4;
-                  pix[o2] = Math.round(255 * (1 - al) + sD[so] * al);
-                  pix[o2 + 1] = Math.round(255 * (1 - al) + sD[so + 1] * al);
-                  pix[o2 + 2] = Math.round(255 * (1 - al) + sD[so + 2] * al);
+              var Rcol = SR, Gcol = SG, Bcol = SB;
+              if (pt.isMirror) {
+                Rcol = 19; Gcol = 29; Bcol = 58;
+              } else if (!pt.isProtected) {
+                var X = w0 * PU[ia * 3] + w1 * PU[ib * 3] + w2 * PU[ic * 3];
+                var Y = w0 * PU[ia * 3 + 1] + w1 * PU[ib * 3 + 1] + w2 * PU[ic * 3 + 1];
+                var Z = w0 * PU[ia * 3 + 2] + w1 * PU[ib * 3 + 2] + w2 * PU[ic * 3 + 2];
+                var NY = w0 * PN[ia * 3 + 1] + w1 * PN[ib * 3 + 1] + w2 * PN[ic * 3 + 1];
+                var NZ = w0 * PN[ia * 3 + 2] + w1 * PN[ib * 3 + 2] + w2 * PN[ic * 3 + 2];
+                var tt = 0.5 - (X - cen[0]) / lenL;
+                var hh = 0.5 + (Y - cen[1]) / lenU;
+                var absLat = Math.abs(Z - cen[2]) / (lenW * 0.5);
+                var aw = Math.abs(NZ);
+                var onHoodShoulder = (tt < 0.34 && (absLat < 0.74 && NY > 0.50 || aw < 0.45));
+                var inRearBumperMask = (tt > 0.89 && hh < 0.24 && aw < 0.55);
+                if (!onHoodShoulder && !inRearBumperMask && aw > 0.24) {
+                  var sx = Math.max(0, Math.min(SW - 1, Math.round(tt * (SW - 1))));
+                  var sy = Math.max(0, Math.min(SH - 1, Math.round((1 - hh) * (SH - 1))));
+                  var so = (sy * SW + sx) * 4;
+                  if (sD[so + 3] > 1) {
+                    var al = sD[so + 3] / 255;
+                    Rcol = Math.round(SR * (1 - al) + sD[so] * al);
+                    Gcol = Math.round(SG * (1 - al) + sD[so + 1] * al);
+                    Bcol = Math.round(SB * (1 - al) + sD[so + 2] * al);
+                  }
                 }
               }
+              var o2 = (py * T + pxx) * 4;
+              pix[o2] = Rcol; pix[o2 + 1] = Gcol; pix[o2 + 2] = Bcol; pix[o2 + 3] = 255;
+              mask[py * T + pxx] = 1;
             }
           }
         }
       }
+
+      // 6 轮 UV 边缘扩边膨胀，彻底杜绝接缝小黑点与锯齿
+      for (var it = 0; it < 6; it++) {
+        var snap = new Uint8ClampedArray(pix);
+        var grew = false;
+        for (var y2 = 1; y2 < T - 1; y2++) {
+          for (var x2 = 1; x2 < T - 1; x2++) {
+            var id = y2 * T + x2;
+            if (mask[id]) continue;
+            var srcId = -1;
+            if (mask[id - 1]) srcId = id - 1;
+            else if (mask[id + 1]) srcId = id + 1;
+            else if (mask[id - T]) srcId = id - T;
+            else if (mask[id + T]) srcId = id + T;
+            if (srcId < 0) continue;
+            var so2 = srcId * 4, dof = id * 4;
+            pix[dof] = snap[so2]; pix[dof + 1] = snap[so2 + 1]; pix[dof + 2] = snap[so2 + 2];
+            mask[id] = 2;
+            grew = true;
+          }
+        }
+        for (var k2 = 0; k2 < T * T; k2++) if (mask[k2] === 2) mask[k2] = 1;
+        if (!grew) break;
+      }
       actx.putImageData(img, 0, 0);
 
-      var srcTex = BASE_CARPAINT_MAP || Ne.ut_car_body_t_gm.value;
+      var srcTex = (BASE_SILVER_PROPS && BASE_SILVER_PROPS.map) || Ne.ut_car_body_t_gm.value;
       var tex = new srcTex.constructor(atlas);
       if (typeof tex.onUploadCallback !== 'function') tex.onUploadCallback = function () {};
       tex.image = atlas;
       if (tex.source) tex.source.data = atlas;
       tex.flipY = false;
+      if (tex.repeat) tex.repeat.set(1, 1);
+      if (tex.offset) tex.offset.set(0, 0);
       if ('colorSpace' in srcTex) tex.colorSpace = srcTex.colorSpace;
       if ('encoding' in srcTex) tex.encoding = srcTex.encoding;
       tex.wrapS = 1001; tex.wrapT = 1001;
+      tex.generateMipmaps = true;
       tex.needsUpdate = true;
       ultraPoliceTex = tex;
 
@@ -398,8 +495,8 @@
       var MeshCls = paintMeshes[0].constructor;
       var GeoCls = paintMeshes[0].geometry.constructor;
       var AttrCls = paintMeshes[0].geometry.attributes.position.constructor;
-      var MatCls = ultraCarPaintMats[0].constructor;
-      var GrpCls = ultraNode.constructor;
+      var MatCls = ultraSilverCarPaintMats[0].constructor;
+      var GrpCls = ultraSilverNode.constructor;
       var protoPos = paintMeshes[0].geometry.attributes.position;
       var protoNor = paintMeshes[0].geometry.attributes.normal || protoPos;
       var protoUv = paintMeshes[0].geometry.attributes.uv || protoPos;
@@ -428,38 +525,80 @@
         var mesh = api.buildSurfaceDecal(paintParts, m);
         if (mesh) ultraPoliceDecals.add(mesh);
       }
-      addUD({ name: 'uHood', O: carPos(0.172, 0.52, 0), U: [0, 0, -1], V: [-1, 0, 0], N: [0, 1, 0], halfW: 0.44, halfH: 0.44, maxD: 0.35, minDot: 0.45, offset: 0.0022, tex: api.createHoodTex(Ne.ut_car_body_t_gm.value) });
-      addUD({ name: 'uLBadge', O: carPos(0.452, 0.388, -0.88), U: [-1, 0, 0], V: [0, 1, 0], N: [0, 0, -1], halfW: 0.145, halfH: 0.195, maxD: 0.35, minDot: 0.35, offset: 0.0022, tex: api.createBadgeTex(Ne.ut_car_body_t_gm.value) });
-      addUD({ name: 'uLGongAn', O: carPos(0.640, 0.382, -0.88), U: [-1, 0, 0], V: [0, 1, 0], N: [0, 0, -1], halfW: 0.255, halfH: 0.130, maxD: 0.35, minDot: 0.35, offset: 0.0022, tex: api.createGongAnTex(Ne.ut_car_body_t_gm.value) });
-      addUD({ name: 'uRBadge', O: carPos(0.452, 0.388, 0.88), U: [1, 0, 0], V: [0, 1, 0], N: [0, 0, 1], halfW: 0.145, halfH: 0.195, maxD: 0.35, minDot: 0.35, offset: 0.0022, tex: api.createBadgeTex(Ne.ut_car_body_t_gm.value) });
-      addUD({ name: 'uRGongAn', O: carPos(0.640, 0.382, 0.88), U: [1, 0, 0], V: [0, 1, 0], N: [0, 0, 1], halfW: 0.255, halfH: 0.130, maxD: 0.35, minDot: 0.35, offset: 0.0022, tex: api.createGongAnTex(Ne.ut_car_body_t_gm.value) });
-      ultraNode.add(ultraPoliceDecals);
+      addUD({ name: 'uHood', O: carPos(0.182, 0.52, 0), U: [0, 0, -1], V: [-1, 0, 0], N: [0, 1, 0], halfW: 0.20, halfH: 0.18, maxD: 0.35, minDot: 0.45, offset: 0.0024, tex: api.createHoodTex(Ne.ut_car_body_t_gm.value) });
+      addUD({ name: 'uLBadge', O: carPos(0.452, 0.388, -0.88), U: [-1, 0, 0], V: [0, 1, 0], N: [0, 0, -1], halfW: 0.145, halfH: 0.195, maxD: 0.35, minDot: 0.35, offset: 0.0024, tex: api.createBadgeTex(Ne.ut_car_body_t_gm.value) });
+      addUD({ name: 'uLGongAn', O: carPos(0.640, 0.382, -0.88), U: [-1, 0, 0], V: [0, 1, 0], N: [0, 0, -1], halfW: 0.255, halfH: 0.130, maxD: 0.35, minDot: 0.35, offset: 0.0024, tex: api.createGongAnTex(Ne.ut_car_body_t_gm.value) });
+      addUD({ name: 'uRBadge', O: carPos(0.452, 0.388, 0.88), U: [1, 0, 0], V: [0, 1, 0], N: [0, 0, 1], halfW: 0.145, halfH: 0.195, maxD: 0.35, minDot: 0.35, offset: 0.0024, tex: api.createBadgeTex(Ne.ut_car_body_t_gm.value) });
+      addUD({ name: 'uRGongAn', O: carPos(0.640, 0.382, 0.88), U: [1, 0, 0], V: [0, 1, 0], N: [0, 0, 1], halfW: 0.255, halfH: 0.130, maxD: 0.35, minDot: 0.35, offset: 0.0024, tex: api.createGongAnTex(Ne.ut_car_body_t_gm.value) });
+      ultraSilverNode.add(ultraPoliceDecals);
+    }
+
+    function ensureSilverLoaded(cb) {
+      if (ultraSilverNode) {
+        cb();
+        return;
+      }
+      if (ultraSilverLoading) return;
+      ultraSilverLoading = true;
+      showToast('正在加载太空银基础模型...');
+      viewer.loadAsset({ url: './1.0.1/mesh/sm_car_ultra_silver.glb' }).then(function (asset) {
+        ultraSilverLoading = false;
+        asset._isSilver = true;
+        ultraSilverNode = alignUltraToStudio(asset);
+        S.ultraSilverNode = ultraSilverNode;
+        addObjectToScene(ultraSilverNode);
+        cb();
+      }).catch(function (err) {
+        ultraSilverLoading = false;
+        console.error('[ultra-silver] load failed:', err);
+        showToast('模型加载失败，请重试');
+      });
     }
 
     Ct.on('ULTRA_COLOR', function (colorKey) {
       if (colorKey === 'yellow') {
-        for (var i = 0; i < ultraCarPaintMats.length; i++) {
-          if (ultraCarPaintMats[i].color && BASE_CARPAINT_HEX !== null) {
-            ultraCarPaintMats[i].color.setHex(BASE_CARPAINT_HEX);
-          }
-          if (BASE_CARPAINT_MAP) {
-            ultraCarPaintMats[i].map = BASE_CARPAINT_MAP;
-            ultraCarPaintMats[i].needsUpdate = true;
-          }
-        }
+        if (ultraSilverNode) ultraSilverNode.visible = false;
+        if (ultraNode) ultraNode.visible = true;
         if (ultraPoliceDecals) ultraPoliceDecals.visible = false;
         if (S.api) S.api.setUltraPoliceActive(false);
-      } else if (colorKey === 'police') {
-        buildUltraPolice();
-        for (var j = 0; j < ultraCarPaintMats.length; j++) {
-          if (ultraCarPaintMats[j].color) ultraCarPaintMats[j].color.setHex(0xffffff);
-          if (ultraPoliceTex) {
-            ultraCarPaintMats[j].map = ultraPoliceTex;
-            ultraCarPaintMats[j].needsUpdate = true;
+      } else if (colorKey === 'silver') {
+        ensureSilverLoaded(function () {
+          if (ultraNode) ultraNode.visible = false;
+          ultraSilverNode.visible = true;
+          for (var j = 0; j < ultraSilverFlankMeshes.length; j++) ultraSilverFlankMeshes[j].visible = true;
+          for (var i = 0; i < ultraSilverCarPaintMats.length; i++) {
+            var m = ultraSilverCarPaintMats[i];
+            if (BASE_SILVER_PROPS) {
+              if (m.color) m.color.setHex(BASE_SILVER_PROPS.color);
+              m.map = BASE_SILVER_PROPS.map;
+              m.aoMap = BASE_SILVER_PROPS.aoMap;
+              m.aoMapIntensity = BASE_SILVER_PROPS.aoMapIntensity;
+              m.metalness = BASE_SILVER_PROPS.metalness;
+              m.roughness = BASE_SILVER_PROPS.roughness;
+              m.needsUpdate = true;
+            }
           }
-        }
-        if (ultraPoliceDecals) ultraPoliceDecals.visible = true;
-        if (S.api) S.api.setUltraPoliceActive(true);
+          if (ultraPoliceDecals) ultraPoliceDecals.visible = false;
+          if (S.api) S.api.setUltraPoliceActive(false);
+        });
+      } else if (colorKey === 'police') {
+        ensureSilverLoaded(function () {
+          if (ultraNode) ultraNode.visible = false;
+          ultraSilverNode.visible = true;
+          buildUltraPolice();
+          for (var j = 0; j < ultraSilverFlankMeshes.length; j++) ultraSilverFlankMeshes[j].visible = false;
+          for (var i = 0; i < ultraSilverCarPaintMats.length; i++) {
+            var m = ultraSilverCarPaintMats[i];
+            if (m.color) m.color.setHex(0xffffff);
+            if (ultraPoliceTex) m.map = ultraPoliceTex;
+            m.aoMap = null;
+            m.metalness = 0.72;
+            m.roughness = 0.14;
+            m.needsUpdate = true;
+          }
+          if (ultraPoliceDecals) ultraPoliceDecals.visible = true;
+          if (S.api) S.api.setUltraPoliceActive(true);
+        });
       }
     });
 
