@@ -426,3 +426,317 @@ html, body, #root, canvas {
     padding: 0.32rem 0.58rem;
   }
 }
+
+/* Left Hamburger Menu, Vehicle Switcher Sidebar & Photo Mode */
+#su7-menu-btn {
+  position: fixed;
+  top: 1.25rem;
+  left: 1.4rem;
+  z-index: 95;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.55rem;
+  height: 2.55rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(16, 19, 27, 0.68);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #f3f6fc;
+  cursor: pointer;
+  transition: opacity 0.25s ease, transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
+#su7-menu-btn:hover {
+  background: rgba(34, 40, 56, 0.88);
+  border-color: rgba(255, 146, 69, 0.72);
+  transform: scale(1.04);
+}
+
+#su7-sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+
+#su7-sidebar-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#su7-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 19.5rem;
+  max-width: 82vw;
+  z-index: 130;
+  background: rgba(14, 17, 24, 0.92);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 12px 0 40px rgba(0, 0, 0, 0.55);
+  padding: 1.4rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  transform: translateX(-104%);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  color: #eef2f8;
+  font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+}
+
+#su7-sidebar.open {
+  transform: translateX(0);
+}
+
+.sb-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.sb-brand {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.12rem;
+}
+
+.sb-brand span {
+  color: rgba(255, 141, 26, 1);
+}
+
+.sb-close {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #dce3ee;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+
+.sb-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.sb-label {
+  font-size: 0.75rem;
+  letter-spacing: 0.08rem;
+  color: rgba(255, 255, 255, 0.52);
+  text-transform: uppercase;
+}
+
+.sb-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.8rem 0.9rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.sb-card:hover {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.26);
+}
+
+.sb-card.active {
+  background: linear-gradient(135deg, rgba(255, 141, 26, 0.2), rgba(255, 196, 38, 0.08));
+  border-color: rgba(255, 146, 69, 0.85);
+}
+
+.sb-card-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.sb-card-sub {
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.58);
+  margin-top: 0.22rem;
+}
+
+.sb-badge {
+  font-size: 0.68rem;
+  padding: 0.22rem 0.52rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #e6ecf5;
+  flex-shrink: 0;
+}
+
+.sb-card.active .sb-badge {
+  background: rgba(255, 141, 26, 0.92);
+  color: #111;
+  font-weight: 600;
+}
+
+.sb-action {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.82rem 0.95rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(44, 118, 255, 0.16);
+  color: #eef4ff;
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.sb-action:hover {
+  background: rgba(44, 118, 255, 0.28);
+  border-color: rgba(110, 168, 255, 0.68);
+}
+
+/* Reserved Color Slot for SU7 Ultra */
+.Bar-reserved {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1.5px dashed rgba(255, 255, 255, 0.45) !important;
+  position: relative;
+}
+
+.Bar-reserved::after {
+  content: "+";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+/* Photo Mode */
+body.su7-photo-mode .TopInfo-container,
+body.su7-photo-mode .StateTable-container,
+body.su7-photo-mode .Header-container,
+body.su7-photo-mode .Progress-container,
+body.su7-photo-mode .ColorBar-container,
+body.su7-photo-mode .Logo-container,
+body.su7-photo-mode .police-controls,
+body.su7-photo-mode #su7-menu-btn,
+body.su7-photo-mode #su7-sidebar {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+#su7-photo-bar {
+  position: fixed;
+  bottom: 1.35rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(1rem);
+  z-index: 110;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.42rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(16, 19, 27, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+body.su7-photo-mode #su7-photo-bar {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+.pb-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.46rem 0.92rem;
+  border-radius: 999px;
+  border: none;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.14);
+  transition: background 0.2s ease;
+}
+
+.pb-btn.pb-shoot {
+  background: linear-gradient(135deg, #ff8d1a, #e26d00);
+}
+
+.pb-btn:hover {
+  filter: brightness(1.1);
+}
+
+#su7-shutter-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: #fff;
+  pointer-events: none;
+  animation: su7Flash 0.3s ease-out forwards;
+}
+
+@keyframes su7Flash {
+  0% { opacity: 0.75; }
+  100% { opacity: 0; }
+}
+
+#su7-toast {
+  position: fixed;
+  top: 1.4rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(-0.5rem);
+  z-index: 190;
+  padding: 0.5rem 1.05rem;
+  border-radius: 999px;
+  background: rgba(16, 19, 27, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #f4f7fc;
+  font-size: 0.8rem;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+#su7-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+@media (max-width: 768px) {
+  #su7-menu-btn {
+    top: 0.9rem;
+    left: 0.9rem;
+    width: 2.3rem;
+    height: 2.3rem;
+  }
+  .police-controls {
+    top: 0.9rem;
+    left: 3.7rem;
+  }
+}
