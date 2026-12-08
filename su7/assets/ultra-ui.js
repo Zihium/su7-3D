@@ -302,15 +302,15 @@
         '<div class="sb-label">切换车型</div>' +
         '<button type="button" class="sb-card active" data-model="su7">' +
           '<div class="sb-card-main">' +
-            '<div class="sb-card-title">XIAOMI SU7 2024</div>' +
-            '<div class="sb-card-sub">标准版 · 支持多款车身涂装与警车版</div>' +
+            '<img class="sb-logo-img sb-logo-su7" src="./1.0.1/icon/xiaomi_su7.webp" alt="XIAOMI SU7 2024" />' +
+            '<div class="sb-card-sub">2024 款标准版 · 含警车涂装</div>' +
           '</div>' +
           '<span class="sb-badge">当前</span>' +
         '</button>' +
         '<button type="button" class="sb-card" data-model="ultra">' +
           '<div class="sb-card-main">' +
-            '<div class="sb-card-title">XIAOMI SU7 Ultra 2025</div>' +
-            '<div class="sb-card-sub">赛道性能版 · 闪电黄原型车</div>' +
+            '<img class="sb-logo-img sb-logo-ultra" src="./1.0.1/texture/t_su7_ultra_logo.png" alt="XIAOMI SU7 Ultra 2025" />' +
+            '<div class="sb-card-sub">2025 款赛道性能版 · 闪电黄</div>' +
           '</div>' +
           '<span class="sb-badge">切换</span>' +
         '</button>' +
