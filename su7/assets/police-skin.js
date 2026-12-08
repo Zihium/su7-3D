@@ -1916,10 +1916,11 @@
       return uiRefs;
     }
 
+    var currentCarModel = 'su7';
     function syncUI() {
       var ui = ensurePoliceUI();
       var stateOk = !Ct || (Ct.currentShowingState >= 2); // State1..State4
-      var show = isPoliceActive && stateOk;
+      var show = isPoliceActive && stateOk && currentCarModel === 'su7';
       ui.wrap.style.display = show ? 'flex' : 'none';
       var inFx = !!(Ct && Ct.isInClickEffect);
       ui.wrap.style.opacity = inFx ? '0' : '1';
@@ -1952,6 +1953,15 @@
         dbg('CHANGE police=' + isP);
       });
       Ct.on(Ct.UPDATESHOWINGSTATE, function () { syncUI(); });
+      Ct.on('SWITCH_CAR_MODEL', function (modelId) {
+        currentCarModel = modelId || 'su7';
+        if (currentCarModel !== 'su7') {
+          sirenEngine.stop();
+        } else if (isPoliceActive && sirenOn) {
+          sirenEngine.start();
+        }
+        syncUI();
+      });
       var preFxLightsOn = null, preFxSirenOn = null;
       Ct.on(Ct.CLICKEFFECT, function (inFx) {
         // 进入动画前若未开启则自动开启、退出时自动关闭；若进入前已开启则保持开启
