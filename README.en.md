@@ -147,9 +147,28 @@ python -m http.server 8765
 
 Open `http://127.0.0.1:8765/su7/index.html` in a browser. It must be served over local HTTP — opening it directly via `file://` hits browser cross-origin restrictions and the `.glb` models fail to load.
 
-### Using it as a dynamic wallpaper
+### Using it as a dynamic wallpaper (Wallpaper Engine)
 
-In Wallpaper Engine choose "Create Wallpaper" -> "Open web wallpaper" and point it either at the local `su7/index.html` or directly at the online URL `https://su7-3d.pages.dev/` to use it as an interactive desktop wallpaper.
+The project ships with a complete Wallpaper Engine web wallpaper project (`su7/project.json` and the preview image `su7/preview.jpg`). In Wallpaper Engine choose "Open Wallpaper" -> "Open offline wallpaper", select `su7/project.json` (or enter the online URL `https://su7-3d.pages.dev/`), and it is ready to use.
+
+Everything below can be adjusted live in the properties panel on the right side of Wallpaper Engine:
+
+| Property | Type | Description |
+| :--- | :--- | :--- |
+| Car model | Dropdown | Switch instantly between `XIAOMI SU7 2024` and `XIAOMI SU7 Ultra 2025` |
+| SU7 2024 paint | Dropdown | Bay Blue / Elegant Grey / Cambrian Rock Grey / Twilight Purple / Lava Orange / Lemon Yellow / Police livery / Classic White / Cat livery (shown only when the model is SU7 2024) |
+| SU7 Ultra paint | Dropdown | Lightning Yellow / Space Silver / Police livery (shown only when the model is SU7 Ultra 2025) |
+| Showcase view | Dropdown | Home overview / Body dimensions / Aerodynamics (drag) / Intelligent driving (3D radar) |
+| First-person driver view (`V`) | Toggle | Puts the camera directly in front of the steering wheel |
+| Clean wallpaper mode | Toggle | Hides every button and text element, leaving only the car |
+| Idle slow auto-orbit | Toggle | The camera orbits the car slowly while idle |
+| Orbit speed | Slider | `0.10` – `2.00`, adjustable only while auto-orbit is on |
+| Play showcase animation | Toggle | Same effect as pressing Space / long-pressing the canvas |
+| Police roof light bar | Toggle | Applies only with the police livery |
+| Police siren audio | Toggle | Applies only with the police livery |
+| Show web dot cursor | Toggle | Off by default, which hides the page's two-layer dot cursor automatically |
+
+The wallpaper does not take over web audio processing; when another application runs fullscreen, Wallpaper Engine pauses and mutes the wallpaper automatically, then resumes it on returning to the desktop.
 
 ---
 
