@@ -1,6 +1,6 @@
 # Xiaomi SU7 / SU7 Ultra 3D 网页展厅（含警车涂装）
 
-[English](README.en.md) | **简体中文**
+[English](README.en.md) | [**简体中文**](README.md) | [繁體中文](README.zh-Hant.md) | [Русский](README.ru.md) | [Español](README.es.md) | [한국어](README.ko.md) | [日本語](README.ja.md)
 
 基于 Three.js 做的纯前端小米汽车 3D 展示页面。最早基于 [Gamemcu](https://www.bilibili.com/video/BV18x4y1m7Km/?spm_id_from=333.1387.upload.video_card.click) 版SU7 基础上重构了一套中国公安警车涂装，陆续新增了 **Xiaomi SU7 Ultra** 整车模型、三种车身涂装（闪电黄 / 太空银 / 警车版）、侧边车型切换、拍照模式和手机端手势操作等功能。
 
