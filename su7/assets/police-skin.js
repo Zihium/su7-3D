@@ -1917,10 +1917,12 @@
     }
 
     var currentCarModel = 'su7';
+    var ultraPoliceActive = false;
     function syncUI() {
       var ui = ensurePoliceUI();
       var stateOk = !Ct || (Ct.currentShowingState >= 2); // State1..State4
-      var show = isPoliceActive && stateOk && currentCarModel === 'su7';
+      var active = (currentCarModel === 'su7' && isPoliceActive) || (currentCarModel === 'ultra' && ultraPoliceActive);
+      var show = active && stateOk;
       ui.wrap.style.display = show ? 'flex' : 'none';
       var inFx = !!(Ct && Ct.isInClickEffect);
       ui.wrap.style.opacity = inFx ? '0' : '1';
@@ -1955,17 +1957,48 @@
       Ct.on(Ct.UPDATESHOWINGSTATE, function () { syncUI(); });
       Ct.on('SWITCH_CAR_MODEL', function (modelId) {
         currentCarModel = modelId || 'su7';
-        if (currentCarModel !== 'su7') {
+        var active = (currentCarModel === 'su7' && isPoliceActive) || (currentCarModel === 'ultra' && ultraPoliceActive);
+        if (!active) {
           sirenEngine.stop();
-        } else if (isPoliceActive && sirenOn) {
+        } else if (sirenOn) {
           sirenEngine.start();
         }
         syncUI();
       });
+
+      window.__SU7_POLICE.api = {
+        drawSideSymmetric: drawSideSymmetric,
+        buildSurfaceDecal: buildSurfaceDecal,
+        createHoodTex: createHoodTex,
+        createBadgeTex: createBadgeTex,
+        createGongAnTex: createGongAnTex,
+        applyCarDiscard: applyCarDiscard,
+        buildLightBar: buildLightBar,
+        startLightBarAnim: startLightBarAnim,
+        stopLightBarAnim: stopLightBarAnim,
+        sirenEngine: sirenEngine,
+        setUltraPoliceActive: function (on) {
+          ultraPoliceActive = !!on;
+          var host = (ultraPoliceActive && currentCarModel === 'ultra') ? (root.parent || root) : root;
+          if (lightBar && lightBar.parent !== host) host.add(lightBar);
+          if (fxGroup && fxGroup.parent !== host) host.add(fxGroup);
+          if (lightBar) lightBar.visible = (currentCarModel === 'ultra') ? ultraPoliceActive : isPoliceActive;
+          if (fxGroup) fxGroup.visible = ((currentCarModel === 'ultra') ? ultraPoliceActive : isPoliceActive) && lightsOn;
+          if (ultraPoliceActive && currentCarModel === 'ultra') {
+            startLightBarAnim();
+            if (sirenOn) sirenEngine.start();
+          } else if (currentCarModel === 'ultra') {
+            stopLightBarAnim();
+            sirenEngine.stop();
+          }
+          syncUI();
+        }
+      };
       var preFxLightsOn = null, preFxSirenOn = null;
       Ct.on(Ct.CLICKEFFECT, function (inFx) {
         // 进入动画前若未开启则自动开启、退出时自动关闭；若进入前已开启则保持开启
-        if (isPoliceActive) {
+        var active = (currentCarModel === 'su7' && isPoliceActive) || (currentCarModel === 'ultra' && ultraPoliceActive);
+        if (active) {
           if (inFx) {
             preFxLightsOn = lightsOn;
             preFxSirenOn = sirenOn;
