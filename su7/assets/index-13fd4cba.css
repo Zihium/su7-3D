@@ -479,11 +479,11 @@ html, body, #root, canvas {
   width: 19.5rem;
   max-width: 82vw;
   z-index: 130;
-  background: rgba(14, 17, 24, 0.92);
+  background: rgba(255, 255, 255, 0.10);
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
-  border-right: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 12px 0 40px rgba(0, 0, 0, 0.55);
+  border-right: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 12px 0 40px rgba(0, 0, 0, 0.35);
   padding: 1.4rem 1.2rem;
   display: flex;
   flex-direction: column;
@@ -545,19 +545,34 @@ html, body, #root, canvas {
   align-items: center;
   justify-content: space-between;
   gap: 0.65rem;
-  padding: 0.8rem 0.9rem;
-  border-radius: 0.75rem;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.04);
+  padding: 0.85rem 0.95rem;
+  border-radius: 0.95rem;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
   color: inherit;
   text-align: left;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
+.sb-logo-img {
+  display: block;
+  width: auto;
+  object-fit: contain;
+  margin-bottom: 0.25rem;
+}
+
+.sb-logo-su7 {
+  height: 0.95rem;
+}
+
+.sb-logo-ultra {
+  height: 1.6rem;
+}
+
 .sb-card:hover {
-  background: rgba(255, 255, 255, 0.09);
-  border-color: rgba(255, 255, 255, 0.26);
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.36);
 }
 
 .sb-card.active {
