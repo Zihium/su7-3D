@@ -1994,6 +1994,17 @@
         startLightBarAnim: startLightBarAnim,
         stopLightBarAnim: stopLightBarAnim,
         sirenEngine: sirenEngine,
+        setLights: function (on) {
+          lightsOn = !!on;
+          syncUI();
+        },
+        setSiren: function (on) {
+          sirenOn = !!on;
+          var active = (currentCarModel === 'su7' && isPoliceActive) || (currentCarModel === 'ultra' && ultraPoliceActive);
+          if (sirenOn && active) sirenEngine.start();
+          else sirenEngine.stop();
+          syncUI();
+        },
         setUltraPoliceActive: function (on) {
           ultraPoliceActive = !!on;
           var ultraTarget = window.__SU7_POLICE && window.__SU7_POLICE.ultraSilverNode;

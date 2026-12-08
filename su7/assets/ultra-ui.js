@@ -1075,6 +1075,135 @@
     syncMenuVisibility();
     setTimeout(syncMenuVisibility, 300);
     setTimeout(syncMenuVisibility, 1200);
+
+    /* ------------------------------------------- Wallpaper Engine 全面适配 */
+    window.__SU7_UI = {
+      switchToModel: switchToModel,
+      setFpvMode: setFpvMode,
+      setPhotoMode: setPhotoMode,
+      getActiveModel: function () { return activeModel; }
+    };
+
+    var weState = {
+      autoOrbit: false,
+      orbitSpeed: 0.45,
+      paused: false,
+      props: {}
+    };
+
+    function isWallpaperEngine() {
+      return !!(
+        window.wallpaperRegisterAudioListener ||
+        window.wallpaperRequestRandomFileForProperty ||
+        /WallpaperEngine/i.test(navigator.userAgent)
+      );
+    }
+    if (isWallpaperEngine()) {
+      document.body.classList.add('su7-we-nocursor');
+    }
+
+    function applyWeSceneProps() {
+      if ((Ct.currentShowingState || 0) < 2) return;
+      var p = weState.props;
+      if (p.carmodel !== undefined && p.carmodel !== activeModel) {
+        switchToModel(p.carmodel);
+      }
+      if (p.su7color !== undefined && activeModel === 'su7') {
+        var idx = parseInt(p.su7color, 10);
+        if (!isNaN(idx) && S.b4 && S.b4[idx]) {
+          Ct.emit(Ct.CHANGECOLOR, S.b4[idx].col, S.b4[idx].tcar);
+        }
+      }
+      if (p.ultracolor !== undefined && activeModel === 'ultra') {
+        Ct.emit('ULTRA_COLOR', p.ultracolor);
+      }
+      if (p.viewstate !== undefined) {
+        var st = parseInt(p.viewstate, 10);
+        if (st >= 2 && st <= 5 && st !== Ct.currentShowingState) {
+          Ct.emit(Ct.UPDATESHOWINGSTATE, st);
+        }
+      }
+      if (p.fpvmode !== undefined && !!p.fpvmode !== fpvMode) {
+        setFpvMode(!!p.fpvmode);
+      }
+      if (p.playanim !== undefined && !!p.playanim !== !!Ct.isInClickEffect) {
+        Ct.emit(Ct.CLICKEFFECT, !!p.playanim);
+      }
+      if (p.policelights !== undefined && S.api && S.api.setLights) {
+        S.api.setLights(!!p.policelights);
+      }
+      if (p.policesiren !== undefined && S.api && S.api.setSiren) {
+        S.api.setSiren(!!p.policesiren);
+      }
+    }
+
+    Ct.on(Ct.UPDATESHOWINGSTATE, function (st) {
+      if (st >= 2) applyWeSceneProps();
+    });
+
+    (function startWeOrbitLoop() {
+      var last = performance.now();
+      function tick(now) {
+        var dt = Math.min(0.05, (now - last) * 0.001);
+        last = now;
+        if (!weState.paused && weState.autoOrbit && !fpvMode && (Ct.currentShowingState || 0) >= 2) {
+          var su = S.carSpeedUpdate;
+          var orbitCtr = su && su._springCameraOB;
+          if (orbitCtr && orbitCtr._button === -1 && orbitCtr._deltaRotation) {
+            orbitCtr._deltaRotation.y += dt * 0.18 * weState.orbitSpeed;
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
+
+    var weBridge = window.__SU7_WE_BRIDGE || {};
+    weBridge.onProperties = function (properties) {
+      if (!properties) return;
+      if (properties.carmodel) weState.props.carmodel = properties.carmodel.value;
+      if (properties.su7color) weState.props.su7color = properties.su7color.value;
+      if (properties.ultracolor) weState.props.ultracolor = properties.ultracolor.value;
+      if (properties.viewstate) weState.props.viewstate = properties.viewstate.value;
+      if (properties.fpvmode) weState.props.fpvmode = properties.fpvmode.value;
+      if (properties.playanim) weState.props.playanim = properties.playanim.value;
+      if (properties.policelights) weState.props.policelights = properties.policelights.value;
+      if (properties.policesiren) weState.props.policesiren = properties.policesiren.value;
+      if (properties.autoorbit) weState.autoOrbit = !!properties.autoorbit.value;
+      if (properties.orbitspeed) weState.orbitSpeed = Number(properties.orbitspeed.value) || 0.45;
+      if (properties.hideui !== undefined) {
+        document.body.classList.toggle('su7-we-hideui', !!properties.hideui.value);
+      }
+      if (properties.showcursor !== undefined) {
+        document.body.classList.toggle('su7-we-nocursor', !properties.showcursor.value);
+      }
+      applyWeSceneProps();
+    };
+    weBridge.onPaused = function (isPaused) {
+      weState.paused = !!isPaused;
+      if (isPaused && S.api && S.api.sirenEngine) {
+        S.api.sirenEngine.stop();
+      }
+    };
+    window.__SU7_WE_BRIDGE = weBridge;
+    if (weBridge.queuedProps) {
+      weBridge.onProperties(weBridge.queuedProps);
+      weBridge.queuedProps = null;
+    }
+  }
+
+  if (!window.wallpaperPropertyListener) {
+    window.wallpaperPropertyListener = {
+      applyUserProperties: function (properties) {
+        var b = window.__SU7_WE_BRIDGE = window.__SU7_WE_BRIDGE || {};
+        if (b.onProperties) b.onProperties(properties);
+        else b.queuedProps = Object.assign(b.queuedProps || {}, properties);
+      },
+      setPaused: function (isPaused) {
+        var b = window.__SU7_WE_BRIDGE = window.__SU7_WE_BRIDGE || {};
+        if (b.onPaused) b.onPaused(isPaused);
+      }
+    };
   }
 
   initUltraUI();

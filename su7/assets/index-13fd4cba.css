@@ -662,6 +662,27 @@ body.su7-fpv-mode .police-controls {
   pointer-events: none !important;
 }
 
+/* Wallpaper Engine Pure Mode & Native Cursor */
+body.su7-we-hideui .TopInfo-container,
+body.su7-we-hideui .StateTable-container,
+body.su7-we-hideui .ColorBar-container,
+body.su7-we-hideui .Logo-container,
+body.su7-we-hideui .police-controls,
+body.su7-we-hideui #su7-menu-btn,
+body.su7-we-hideui #su7-sidebar {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+body.su7-we-nocursor,
+body.su7-we-nocursor * {
+  cursor: auto !important;
+}
+
+body.su7-we-nocursor #custom-cursor {
+  display: none !important;
+}
+
 /* Reserved Color Slot for SU7 Ultra */
 .Bar-reserved {
   background: rgba(255, 255, 255, 0.08) !important;

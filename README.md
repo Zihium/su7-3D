@@ -1,13 +1,14 @@
 # Xiaomi SU7 / SU7 Ultra 3D 网页展厅（含警车涂装）
 
-[English](README.en.md) | [**简体中文**](README.md) | [繁體中文](README.zh-Hant.md) | [Русский](README.ru.md) | [Español](README.es.md) | [한국어](README.ko.md) | [日本語](README.ja.md)
-
-基于 Three.js 做的纯前端小米汽车 3D 展示页面。最早基于 [Gamemcu](https://www.bilibili.com/video/BV18x4y1m7Km/?spm_id_from=333.1387.upload.video_card.click) 版SU7 基础上重构了一套中国公安警车涂装，陆续新增了 **Xiaomi SU7 Ultra** 整车模型、三种车身涂装（闪电黄 / 太空银 / 警车版）、侧边车型切换、拍照模式和手机端手势操作等功能。
+基于 Three.js 做的纯前端小米汽车 3D 展示页面。最早是在 [Gamemcu](https://www.bilibili.com/video/BV18x4y1m7Km/?spm_id_from=333.1387.upload.video_card.click) 版SU7 基础上重构了一套中国公安警车涂装，后来又陆陆续续把 **Xiaomi SU7 Ultra** 整车模型、三种车身涂装（闪电黄 / 太空银 / 警车版）、侧边车型切换、拍照模式和手机端手势操作都加了进来。
 
 **在线体验**：https://su7-3d.pages.dev/
-
-**Wallpaper Engine动态壁纸**：https://steamcommunity.com/sharedfiles/filedetails/?id=3852326714
-
+- **Wallpaper Engine动态壁纸**：
+  https://steamcommunity.com/sharedfiles/filedetails/?id=3852326714
+- **项目参考与致谢**：
+- 本项目源自 **Gamemcu** 团队的项目
+- 原视频地址：[bilibili.com/video/BV18x4y1m7Km](https://www.bilibili.com/video/BV18x4y1m7Km/?spm_id_from=333.1387.upload.video_card.click)
+- 原团队网站：[www.gamemcu.com)
 ---
 
 ## Xiaomi SU7 Ultra 2025 多配色展示
@@ -145,9 +146,13 @@ python -m http.server 8765
 
 浏览器打开 `http://127.0.0.1:8765/su7/index.html` 即可（注意需通过本地 HTTP 服务打开，直接双击 `file://` 会受浏览器跨域策略限制无法加载 `.glb` 模型）。
 
-### 作为动态壁纸使用
+### 作为动态壁纸使用（Wallpaper Engine）
 
-在 Wallpaper Engine 中选择「创建壁纸」->「打开网页壁纸」，指向本地 `su7/index.html` 或直接填在线地址 `https://su7-3d.pages.dev/` 即可当交互桌面壁纸使用。
+项目已内置完整的 Wallpaper Engine 网页壁纸工程配置（[su7/project.json](su7/project.json) 与预览图 [su7/preview.jpg](su7/preview.jpg)），在 Wallpaper Engine 中选择「打开壁纸」->「打开离线壁纸」并选中 `su7/project.json`（或填写在线地址 `https://su7-3d.pages.dev/`）即可使用，支持在 Wallpaper Engine 右侧属性栏实时调节：
+- 车型选择（`SU7 2024` / `SU7 Ultra 2025`）与对应全部车漆/警车涂装
+- 展示视角（总览 / 车身 / 风阻 / 雷达）与第一人称驾驶员视角开关
+- **纯净壁纸模式**（隐藏全部界面按钮与文字）、**待机自动缓慢环绕**与环绕速度
+- 展示动画开关、警车车顶警灯/警笛开关、自动隐藏网页双层圆点光标及全屏应用自动暂停静音
 
 ---
 
@@ -163,8 +168,9 @@ python -m http.server 8765
 
 ---
 
-
 ## 模型来源与轻量化压缩实现
+
+- **SU7 Ultra 3D 模型来源**：感谢 Sketchfab 创作者 **ddiaz-design** 提供的模型资产，主页地址：[https://sketchfab.com/ddiaz-design](https://sketchfab.com/ddiaz-design)。
 - **模型压缩与轻量化方案**：
   - 原始 GLB 资产中超过 21–23 MB 为未压缩的 `Float32` 几何顶点与拓扑缓冲数据。本项目在保留全部原有材质节点（含 `KHR_materials_clearcoat`、`KHR_materials_transmission`、`KHR_materials_specular`）及 `EXT_texture_webp` 纹理编码的基础上，对全部三角网格图元（Primitive）实施了基于 **`KHR_draco_mesh_compression`** 的高精度有损量化编码：
     - 顶点位置（`POSITION`）：**14-bit** 量化精度
@@ -173,12 +179,3 @@ python -m http.server 8765
   - 同时重构 GLB 二进制块（Binary Chunk）与 `accessor` / `bufferView` 索引映射，剔除冗余未压缩几何缓冲，使浏览器端通过 WebAssembly Draco 解码器实时还原高精度曲面细节：
     - `sm_car_ultra.glb`：**23.64 MB → 3.68 MB**（体积缩减 **84.5%**）
     - `sm_car_ultra_silver.glb`：**24.85 MB → 3.15 MB**（体积缩减 **87.3%**）
-    
----
-
-## 项目参考与致谢
-- 本项目源自 **Gamemcu** 团队项目
-- 原视频地址：[bilibili.com/video/BV18x4y1m7Km](https://www.bilibili.com/video/BV18x4y1m7Km/?spm_id_from=333.1387.upload.video_card.click)
-- 原团队网站：[www.gamemcu.com)
-- **SU7 Ultra 3D 模型来源**：感谢 Sketchfab 创作者 **ddiaz-design** 提供的模型资产
-- 主页地址：[https://sketchfab.com/ddiaz-design](https://sketchfab.com/ddiaz-design)。
