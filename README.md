@@ -8,7 +8,7 @@
 - **项目参考与致谢**：
 - 本项目源自 **Gamemcu** 团队的项目
 - 原视频地址：[bilibili.com/video/BV18x4y1m7Km](https://www.bilibili.com/video/BV18x4y1m7Km/?spm_id_from=333.1387.upload.video_card.click)
-- 原团队网站：[www.gamemcu.com)
+- 原团队网站：[www.gamemcu.com](https://www.gamemcu.com)
 ---
 
 ## Xiaomi SU7 Ultra 2025 多配色展示
@@ -183,9 +183,8 @@ python -m http.server 8765
 
 ---
 
-## 模型来源与轻量化压缩实现
+## 模型来源与轻量化压缩
 
-- **SU7 Ultra 3D 模型来源**：感谢 Sketchfab 创作者 **ddiaz-design** 提供的模型资产，主页地址：[https://sketchfab.com/ddiaz-design](https://sketchfab.com/ddiaz-design)。
 - **模型压缩与轻量化方案**：
   - 原始 GLB 资产中超过 21–23 MB 为未压缩的 `Float32` 几何顶点与拓扑缓冲数据。本项目在保留全部原有材质节点（含 `KHR_materials_clearcoat`、`KHR_materials_transmission`、`KHR_materials_specular`）及 `EXT_texture_webp` 纹理编码的基础上，对全部三角网格图元（Primitive）实施了基于 **`KHR_draco_mesh_compression`** 的高精度有损量化编码：
     - 顶点位置（`POSITION`）：**14-bit** 量化精度
@@ -194,3 +193,15 @@ python -m http.server 8765
   - 同时重构 GLB 二进制块（Binary Chunk）与 `accessor` / `bufferView` 索引映射，剔除冗余未压缩几何缓冲，使浏览器端通过 WebAssembly Draco 解码器实时还原高精度曲面细节：
     - `sm_car_ultra.glb`：**23.64 MB → 3.68 MB**（体积缩减 **84.5%**）
     - `sm_car_ultra_silver.glb`：**24.85 MB → 3.15 MB**（体积缩减 **87.3%**）
+
+---
+
+---
+
+## 项目参考与致谢
+
+- 本项目源自 **Gamemcu** 团队项目
+- 原视频地址：[bilibili.com/video/BV18x4y1m7Km](https://www.bilibili.com/video/BV18x4y1m7Km/?spm_id_from=333.1387.upload.video_card.click)
+- 原团队网站：[www.gamemcu.com](https://www.gamemcu.com)
+- **SU7 Ultra 3D 模型来源**：感谢 Sketchfab 创作者 **ddiaz-design** 提供的模型资产
+- 主页地址：[https://sketchfab.com/ddiaz-design](https://sketchfab.com/ddiaz-design)
