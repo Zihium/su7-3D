@@ -1,0 +1,181 @@
+# Xiaomi SU7 / SU7 Ultra 3D Web Showroom (with Police Livery)
+
+A pure front-end 3D showcase of Xiaomi vehicles built with Three.js. It started as a rebuild of the [Gamemcu](https://www.bilibili.com/video/BV18x4y1m7Km/?spm_id_from=333.1387.upload.video_card.click) SU7 demo with a Chinese public-security police livery on top, and has since grown to include the full **Xiaomi SU7 Ultra** model, three body liveries (Lightning Yellow / Space Silver / Police), a side-panel model switcher, a photo mode, and mobile gesture controls.
+
+**Live demo**: https://su7-3d.pages.dev/
+
+- **Wallpaper Engine dynamic wallpaper**:
+  https://steamcommunity.com/sharedfiles/filedetails/?id=3852326714
+- **Credits & references**:
+  - This project is derived from the **Gamemcu** team's project
+  - Original video: [bilibili.com/video/BV18x4y1m7Km](https://www.bilibili.com/video/BV18x4y1m7Km/?spm_id_from=333.1387.upload.video_card.click)
+  - Original team site: [www.gamemcu.com](https://www.gamemcu.com)
+
+---
+
+## Xiaomi SU7 Ultra 2025 — Multi-Livery Showcase
+
+The color wheel at the bottom offers three appearances in SU7 Ultra mode: **Lightning Yellow**, **Space Silver**, and the **Police livery**.
+
+### 1. Lightning Yellow
+
+Keeps the prototype's signature bright-yellow paint, the full-length hood stripe, the `Ultra` badge on the side, yellow brake calipers, and the fixed carbon-fiber rear wing. The homepage title uses the official gold `Ultra` badge together with the tagline "Peak Performance, Tech Sedan".
+
+| Front-left 45° | Rear with carbon-fiber wing |
+| :---: | :---: |
+| ![SU7 Ultra Lightning Yellow, front-left view](docs/screenshots/02_ultra_yellow_front.png) | ![SU7 Ultra Lightning Yellow, rear view](docs/screenshots/03_ultra_yellow_rear.png) |
+
+### 2. Space Silver
+
+The production-spec Space Silver metallic paint reflects soft studio lighting with fine grain at different angles; the silver-grey base pairs with the black lower skirt and the large rear wing. Switching back to this livery automatically folds away the roof light bar and the siren control buttons.
+
+| Front-side view | Full side profile | Rear view |
+| :---: | :---: | :---: |
+| ![SU7 Ultra Space Silver, front-side](docs/screenshots/12_ultra_silver_front.png) | ![SU7 Ultra Space Silver, side](docs/screenshots/13_ultra_silver_side.png) | ![SU7 Ultra Space Silver, rear](docs/screenshots/14_ultra_silver_rear.png) |
+
+### 3. SU7 Ultra Police Livery
+
+A full-body texture repainted on top of the Space Silver paint:
+
+- **Hood**: the `POLICE` wording sits centered on the flat area below the front hood, deliberately avoiding the Ultra's dual hood vents so the text is neither distorted nor clipped.
+- **Body sides**: a navy diagonal waistline wraps the front fender and side skirt; the doors carry the police emblem and the characters `公安` (public security); the rear fenders get blue-and-yellow twin stripes. Left and right sides are mapped independently, so no mirrored or reversed text appears.
+- **Roof light bar & sound/light control**: reuses the red/white/blue three-segment transparent lens with internal LED modules. After switching to the police livery, two shortcut buttons — `警灯` (light bar) and `警笛` (siren) — appear in the bottom-right corner. With the light bar on, red and blue light patches are projected onto the body and the ground in real time; the siren uses a real siren audio clip with fade-in/fade-out and distance-based volume, and switches on automatically when entering each animation mode.
+
+| Front 45° with hood marking | Side profile with emblem and waistline |
+| :---: | :---: |
+| ![SU7 Ultra police livery, front](docs/screenshots/04_ultra_police_front.png) | ![SU7 Ultra police livery, side](docs/screenshots/05_ultra_police_side.png) |
+
+| Rear 45° with taillight detail | High-angle top view of light bar and hood |
+| :---: | :---: |
+| ![SU7 Ultra police livery, rear](docs/screenshots/06_ultra_police_rear.png) | ![SU7 Ultra police livery, top view](docs/screenshots/07_ultra_police_top.png) |
+
+---
+
+## Core Interaction Modes (SU7 Ultra examples)
+
+### 1. Body Dimensions (Body)
+
+After switching to the `Body` tab, click "View body" or long-press the canvas / press the space bar. The camera pulls out to a standard side view and plays a light-scan line with dimension rulers in sequence: length `5115 mm` (with the large rear wing), width `1970 mm`, height `1465 mm`, wheelbase `3000 mm`. During the animation you can zoom in with the scroll wheel at any time to inspect the wheels or the rear wing.
+
+![SU7 Ultra body dimensions and feature lines](docs/screenshots/08_ultra_body_size.png)
+
+### 2. Aerodynamics & Drag (Aerodynamics)
+
+The `Aero` section is rewritten for the SU7 Ultra's large front splitter and U-shaped air blades, with the headline figure changed to `285 kg maximum downforce`. Entering the animation smoothly fades the body material to semi-transparent, highlighting the blue airflow streamlines from nose to tail; in police livery mode the roof light bar also becomes invisible so it does not block the streamlines.
+
+![SU7 Ultra aerodynamics streamlines](docs/screenshots/09_ultra_aero.png)
+
+### 3. 3D Radar Detection (3D Radar)
+
+The `Radar` section showcases Xiaomi HAD end-to-end full-scenario intelligent driving (dual Orin at 508 TOPS, 1 lidar, 11 cameras, 3 millimeter-wave radars, 12 ultrasonic radars). Once the demo animation starts, you can drag with the mouse to adjust the 3D pitch angle and use the scroll wheel to zoom in on road markings, surrounding vehicle models, and the scanning ripples spreading across the ground.
+
+![SU7 Ultra 3D radar detection view](docs/screenshots/10_ultra_radar_3d.png)
+
+### 4. Photo Mode
+
+Click "Enter photo mode" in the sidebar and every piece of UI disappears — title, right-side navigation, bottom-right buttons, and the bottom color wheel. You can freely rotate the composition, zoom with two fingers or the scroll wheel, and press space to play animations. Only a lightweight control bar remains at the bottom: the camera button saves the current WebGL frame as a local image, and the exit button returns to the normal interface.
+
+![Photo mode, unobstructed composition](docs/screenshots/11_photo_mode.png)
+
+### 5. First-Person Driver View (shortcut `V`)
+
+Click "Switch to first-person view" in the sidebar, or just press `V`. The camera smoothly moves to directly in front of the steering wheel on the driver's seat (supported on both `SU7 2024` and `SU7 Ultra 2025`). Once inside, the center-screen title text, the bottom color wheel and the corner badges are hidden, leaving only the four page-switch buttons `SU7 / Body / Aero / Radar` on the right and the menu button in the top-left corner. Drag to look around the steering wheel, the center console and the view outside the windows; use the scroll wheel or a two-finger pinch to adjust the cockpit field of view (FOV). Click the button again or press `V` to return to the previous view.
+
+| SU7 2024, driver's view forward | SU7 2024, looking at console and passenger side | SU7 Ultra 2025, carbon-fiber steering wheel |
+| :---: | :---: | :---: |
+| ![SU7 first-person driver view](docs/screenshots/15_fpv_su7_driver.png) | ![SU7 first-person console view](docs/screenshots/16_fpv_su7_console.png) | ![SU7 Ultra first-person driver seat](docs/screenshots/17_fpv_ultra_driver.png) |
+
+---
+
+## Sidebar & Model Switching
+
+Click the round menu button in the top-left corner to expand a translucent frosted-glass sidebar that matches the style of the bottom color wheel. It holds real-car badge cards for the SU7 and the SU7 Ultra — click either button to switch models — with the photo mode entry below.
+
+![Top-left sidebar with two-model switching](docs/screenshots/01_sidebar_menu.png)
+
+## Xiaomi SU7 2024 (Standard & White Police Version)
+
+If you prefer the classic SU7 shape, switch back to `XIAOMI SU7 2024` in the sidebar. It keeps every original body color plus a pure white base-coat version of the public-security police livery (navy + bright yellow waistline, pure white hood with no vents), and likewise includes the roof light bar, siren audio, and all four interaction views.
+
+| Police version overview | Body dimensions with lighting |
+| :---: | :---: |
+| ![SU7 2024 police overview](docs/screenshots/police-overview.png) | ![SU7 2024 body animation](docs/screenshots/police-body.png) |
+
+| Ghosted aero streamlines | Radar 3D drag view |
+| :---: | :---: |
+| ![SU7 2024 aero streamlines](docs/screenshots/police-aero.png) | ![SU7 2024 radar view](docs/screenshots/police-radar.png) |
+
+---
+
+## Mouse, Keyboard & Touch Controls
+
+| Action | Desktop (mouse / keyboard) | Mobile (touchscreen) |
+| :--- | :--- | :--- |
+| **Rotate view** | Left-button drag | One-finger swipe |
+| **Zoom camera** | Scroll wheel (in every mode, including during animations) | Two-finger pinch |
+| **Switch scene** | Right-side nav `SU7 / Body / Aero / Radar`, or scroll the wheel | Tap the right-side nav, or swipe up/down |
+| **Trigger / exit a showcase animation** | Press `Space` or long-press the canvas | Long-press the screen or tap the action button in the bottom-right corner |
+| **Switch model / photo mode / first-person view** | Top-left menu button to expand the sidebar (press `V` to toggle first-person view) | Tap the top-left menu button |
+| **Look around / zoom inside first-person view** | Left-button drag to look around the cockpit, scroll wheel to adjust FOV | One-finger drag to look around, two-finger pinch to adjust FOV |
+| **Switch paint / police skin** | Color wheel icons at the bottom (the rightmost police-emblem icon is the police version) | Tap the color wheel icons at the bottom |
+
+---
+
+## Change Log at a Glance
+
+1. **Instant dual-model switching**: the frosted-glass sidebar in the top-left corner switches between `XIAOMI SU7 2024` and `XIAOMI SU7 Ultra 2025` without a page reload.
+2. **Three SU7 Ultra liveries**:
+   - **Lightning Yellow** (prototype package with carbon-fiber rear wing, door decals and yellow calipers)
+   - **Space Silver** (production body; compressed as a separate lightweight GLB for static hosting)
+   - **Police livery** (hand-aligned UVs based on the Space Silver paint, scaled to the real car proportions, avoiding the dual hood vents; comes with a flashing roof light bar and siren audio)
+3. **SU7 Ultra-specific copy and specs**: the gold homepage badge, the body dimension rulers (`1465 mm / 3000 mm / 5115 mm / 1970 mm`), the aerodynamics display (`285 kg maximum downforce`) and the Xiaomi HAD sensor interface are all replaced with Ultra figures, while the original SU7 copy stays as is.
+4. **Photo mode**: one click in the sidebar hides all UI, titles and navigation, leaving only a clean frame plus the bottom shutter/exit bar; one tap exports a full-resolution PNG.
+5. **Radar 3D view & scroll zoom**: the original radar screen was locked to a rigid top-down angle; it is now a 3D view you can drag to rotate and zoom with the wheel. The body and aero animations likewise support scroll zoom at any time.
+6. **Mobile touch adaptation**: two-finger pinch zoom and long-press animation triggers are fully implemented, so the car displays correctly in portrait, landscape and on foldables.
+7. **First-person driver view (shortcut `V`)**: a new "Switch to first-person view" button in the sidebar (also toggleable with `V`) puts the camera directly in front of the steering wheel, hides the center-screen text, keeps only the four page-switch buttons on the right, and supports dragging to look around the cockpit plus wheel/pinch FOV adjustment.
+
+---
+
+## Running Locally & Wallpaper Engine
+
+The project is purely static: the entry point is `su7/index.html`, and no Node dependencies or build step are required.
+
+### Local preview
+
+```bash
+git clone https://github.com/Zihium/su7-3D.git
+cd su7-3D
+python -m http.server 8765
+```
+
+Open `http://127.0.0.1:8765/su7/index.html` in a browser. Note that it must be served over local HTTP — opening it directly via `file://` will hit browser cross-origin restrictions and the `.glb` models will fail to load.
+
+### Using it as a dynamic wallpaper
+
+In Wallpaper Engine choose "Create Wallpaper" -> "Open web wallpaper" and point it either at the local `su7/index.html` or directly at the online URL `https://su7-3d.pages.dev/` to use it as an interactive desktop wallpaper.
+
+---
+
+## One-Click Deploy
+
+All model assets are compressed to under 25 MiB per file, so the project can be deployed directly to mainstream static hosting platforms:
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/Zihium/su7-3D)
+[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/Zihium/su7-3D)
+[![Deploy to Cloudflare Pages](https://img.shields.io/badge/Deploy%20to-Cloudflare%20Pages-F38020?style=for-the-badge&logo=cloudflarepages&logoColor=white)](https://dash.cloudflare.com/?to=/:account/pages/new/provider/github)
+
+> If the deploy configuration asks for a root directory, set it to `su7` and leave the build command empty.
+
+---
+
+## Model Source & Lightweight Compression
+
+- **SU7 Ultra 3D model source**: thanks to Sketchfab creator **ddiaz-design** for providing the model assets — profile: [https://sketchfab.com/ddiaz-design](https://sketchfab.com/ddiaz-design).
+- **Compression and lightweighting approach**:
+  - More than 21–23 MB of the original GLB assets consisted of uncompressed `Float32` geometry vertex and topology buffers. While retaining every original material node (including `KHR_materials_clearcoat`, `KHR_materials_transmission` and `KHR_materials_specular`) and the `EXT_texture_webp` texture encoding, the project applies high-precision lossy quantization based on **`KHR_draco_mesh_compression`** to all triangle mesh primitives:
+    - Vertex positions (`POSITION`): **14-bit** quantization
+    - Vertex normals (`NORMAL`): **10-bit** quantization
+    - Texture coordinates (`TEXCOORD_0`): **12-bit** quantization
+  - The GLB binary chunk and the `accessor` / `bufferView` index mapping were rebuilt at the same time, removing redundant uncompressed geometry buffers, so the browser can restore high-precision surface detail in real time through the WebAssembly Draco decoder:
+    - `sm_car_ultra.glb`: **23.64 MB → 3.68 MB** (a **84.5%** reduction)
+    - `sm_car_ultra_silver.glb`: **24.85 MB → 3.15 MB** (a **87.3%** reduction)
