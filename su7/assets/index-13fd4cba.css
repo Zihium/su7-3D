@@ -567,7 +567,8 @@ html, body, #root, canvas {
 }
 
 .sb-logo-ultra {
-  height: 1.6rem;
+  height: 2.85rem;
+  margin: -0.55rem 0 -0.3rem 0;
 }
 
 .sb-card:hover {
