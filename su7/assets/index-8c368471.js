@@ -8537,7 +8537,7 @@ void main() {
             top: ${L}px !important;
             left: ${k}px !important;
           }
-        `),()=>{document.head.removeChild(X)}},[i]),ht.createElement(u4,{isPresent:i,childRef:o,sizeRef:p},ht.cloneElement(t,{ref:o}))}const ox=({children:t,initial:i,isPresent:r,onExitComplete:o,custom:p,presenceAffectsLayout:y,mode:d})=>{const E=cR(d4),L=ht.useId(),k=ht.useMemo(()=>({id:L,initial:i,isPresent:r,custom:p,onExitComplete:X=>{E.set(X,!0);for(const $ of E.values())if(!$)return;o&&o()},register:X=>(E.set(X,!1),()=>E.delete(X))}),y?void 0:[r]);return ht.useMemo(()=>{E.forEach((X,$)=>E.set($,!1))},[r]),ht.useEffect(()=>{!r&&!E.size&&o&&o()},[r]),d==="popLayout"&&(t=ht.createElement(h4,{isPresent:r},t)),ht.createElement(d0.Provider,{value:k},t)};function d4(){return new Map}function f4(t){return ht.useEffect(()=>()=>t(),[])}const rh=t=>t.key||"";function p4(t,i){t.forEach(r=>{const o=rh(r);i.set(o,r)})}function m4(t){const i=[];return ht.Children.forEach(t,r=>{ht.isValidElement(r)&&i.push(r)}),i}const um=({children:t,custom:i,initial:r=!0,onExitComplete:o,exitBeforeEnter:p,presenceAffectsLayout:y=!0,mode:d="sync"})=>{const E=ht.useContext(xw).forceRender||c4()[0],L=f2(),k=m4(t);let X=k;const $=ht.useRef(new Map).current,Z=ht.useRef(X),ge=ht.useRef(new Map).current,be=ht.useRef(!0);if(mw(()=>{be.current=!1,p4(k,ge),Z.current=X}),f4(()=>{be.current=!0,ge.clear(),$.clear()}),be.current)return ht.createElement(ht.Fragment,null,X.map(ie=>ht.createElement(ox,{key:rh(ie),isPresent:!0,initial:r?void 0:!1,presenceAffectsLayout:y,mode:d},ie)));X=[...X];const ye=Z.current.map(rh),$e=k.map(rh),ce=ye.length;for(let ie=0;ie<ce;ie++){const U=ye[ie];$e.indexOf(U)===-1&&!$.has(U)&&$.set(U,void 0)}return d==="wait"&&$.size&&(X=[]),$.forEach((ie,U)=>{if($e.indexOf(U)!==-1)return;const re=ge.get(U);if(!re)return;const ve=ye.indexOf(U);let Be=ie;if(!Be){const Ge=()=>{$.delete(U);const Ie=Array.from(ge.keys()).filter(Pt=>!$e.includes(Pt));if(Ie.forEach(Pt=>ge.delete(Pt)),Z.current=k.filter(Pt=>{const vt=rh(Pt);return vt===U||Ie.includes(vt)}),!$.size){if(L.current===!1)return;E(),o&&o()}};Be=ht.createElement(ox,{key:rh(re),isPresent:!1,onExitComplete:Ge,custom:i,presenceAffectsLayout:y,mode:d},re),$.set(U,Be)}X.splice(ve,0,Be)}),X=X.map(ie=>{const U=ie.key;return $.has(U)?ie:ht.createElement(ox,{key:rh(ie),isPresent:!0,presenceAffectsLayout:y,mode:d},ie)}),ht.createElement(ht.Fragment,null,$.size?X:X.map(ie=>ht.cloneElement(ie)))},g4=[Sn.State1,Sn.State2,Sn.State3,Sn.State4],v4=["SU7","车身","风阻","雷达"];let Jg={value:!0};function y4(){const[t,i]=ht.useState(Sn.Loading),[r,o]=ht.useState(!1);return ht.useEffect(()=>{const p=d=>{i(d)},y=d=>{o(d)};return Ct.on(Ct.UPDATESHOWINGSTATE,p),Ct.on(Ct.CLICKEFFECT,y),()=>{Ct.off(Ct.UPDATESHOWINGSTATE,p),Ct.off(Ct.CLICKEFFECT,y)}},[]),je.jsx(je.Fragment,{children:je.jsx("div",{className:"StateTable-container",style:{opacity:r?0:1,transition:"all,0.5s"},children:je.jsx(um,{mode:"popLayout",children:t!=Sn.BeginAnim&&t!=Sn.Loading&&je.jsxs(fa.div,{className:"StateTable-content",initial:{x:10,opacity:0},animate:{x:0,opacity:1},exit:{x:-10,opacity:0},transition:{duration:.5},children:[je.jsx("div",{className:"backgroundLine"}),g4.map((p,y)=>je.jsxs("div",{className:"item",style:{backgroundColor:p==t?"rgb(255, 146, 69)":""},onClick:()=>{!Ct.isInClickEffect&&p!=t&&Jg.value&&(Ct.emit(Ct.UPDATESHOWINGSTATE,p),Jg.value=!1,qt.TweenManager.Timeline(Jg).delay(.3).call(()=>{Jg.value=!0}).start())},children:[p==t&&je.jsx("div",{className:"item-Line"}),je.jsx("div",{className:"tableName",children:je.jsx("div",{style:{color:p==t?"#fff":"",fontSize:p==t?"0.9rem":""},children:v4[y]})}),je.jsx("div",{className:"clickBox"})]},y))]})})})})}function _4(){const t=ht.useRef(null),[i,r]=ht.useState(0);return ht.useEffect(()=>{let o=0,p=!1;const y=setInterval(()=>{o=NP.damp(o,Ct.loading,.016,1),o>=.99&&(o=1),r(o),p&&o>=1&&(p=!1,t.current.style.transition="opacity 600ms cubic-bezier(0,0,.58,1)",t.current.style.opacity="0",setTimeout(()=>t.current.style.display="none",600))}),d=()=>{p=!0};return Ct.reset(),Ct.on(Ct.PRELOADED,d),()=>{clearInterval(y),Ct.clear()}},[]),je.jsxs("aside",{id:"preloader",ref:t,children:[je.jsx("div",{className:"progress-bar",children:je.jsxs("svg",{className:"progress-bar-svg",viewBox:"0 0 1709.0400390625 323.0625",fill:"none",children:[je.jsx("path",{className:"speed-line",id:"process",d:"M2.30809 318.07Q21.0208 316.441 50.1395 311.552Q108.449 301.761 160.401 285.447Q187.503 276.937 211.151 264.212Q225.389 256.551 250.01 240.238Q275.87 223.104 291.318 214.863Q317.146 201.086 347.378 191.695Q407.665 172.97 460.721 167.081Q495.936 163.173 558.47 163.173Q585.817 163.173 628.557 141.714Q654.353 128.763 708.923 94.4123Q742.671 73.1683 758.993 63.6874Q786.229 47.8662 806.111 39.6039Q862.305 16.252 914.714 7.87042Q961.797 0.340553 1040.78 0.0125411Q1117.18 -0.304734 1171.71 7.40653Q1227.48 15.2934 1289.78 35.6259Q1321.15 45.8667 1370.62 65.0861Q1407.99 79.6092 1425.84 85.4202Q1454.72 94.8298 1481 99.0339Q1520.17 105.3 1617.15 102.785Q1665.69 101.526 1706.36 99.0087C1706.42 99.0046 1706.48 99.0025 1706.54 99.0025C1707.92 99.0025 1709.04 100.122 1709.04 101.503C1709.04 102.838 1707.99 103.928 1706.68 103.999Q1665.91 106.522 1617.28 107.783Q1519.84 110.31 1480.22 103.971Q1453.55 99.7051 1424.29 90.1744Q1406.31 84.3207 1368.81 69.7466Q1319.47 50.5771 1288.22 40.3791Q1226.35 20.1827 1171.01 12.3573Q1116.83 4.69672 1040.8 5.0125Q962.205 5.3389 915.504 12.8077Q863.678 21.0959 808.029 44.2211Q788.454 52.356 761.504 68.0109Q745.26 77.4469 711.586 98.6438Q656.812 133.123 630.801 146.182Q587.002 168.173 558.47 168.173Q496.212 168.173 461.273 172.051Q408.69 177.886 348.862 196.47Q319.081 205.72 293.672 219.274Q278.433 227.403 252.771 244.406Q227.96 260.845 213.52 268.615Q189.453 281.565 161.899 290.218Q109.617 306.635 50.9674 316.483Q21.6568 321.404 2.74708 323.05C2.6658 323.058 2.58338 323.063 2.5 323.063C1.11929 323.063 0 321.943 0 320.563C0 319.246 1.01704 318.168 2.30809 318.07Z"}),je.jsx("defs",{children:je.jsxs("linearGradient",{xmlns:"http://www.w3.org/2000/svg",id:"linear_0",x1:"0.14628095304966532%",y1:"50%",x2:"99.85371904695035%",y2:"50%",gradientUnits:"objectBoundingBox",children:[je.jsx("stop",{offset:"0",stopColor:"#000000",stopOpacity:"0"}),je.jsx("stop",{offset:.2341*i,stopColor:"#FFFFFF",stopOpacity:"0.44"}),je.jsx("stop",{offset:.5278*i,stopColor:"#FFFFFF",stopOpacity:"1"}),je.jsx("stop",{offset:.7698*i,stopColor:"#FFFFFF",stopOpacity:"0.49"}),je.jsx("stop",{offset:1*i,stopColor:"#000000",stopOpacity:"0"})]})})]})}),je.jsx("div",{className:"progress-num",children:je.jsxs("p",{children:[Math.floor(i*100),"%"]})}),je.jsx("div",{className:"version",children:vi.VERSION})]})}function x4(){const[t,i]=ht.useState(Sn.Loading),[r,o]=ht.useState(!1),[m,sm]=ht.useState("su7");const U=m==="ultra";return ht.useEffect(()=>{const p=d=>{i(d)},y=d=>{o(d)},k=d=>{sm(d||"su7")};return Ct.on(Ct.UPDATESHOWINGSTATE,p),Ct.on(Ct.CLICKEFFECT,y),Ct.on("SWITCH_CAR_MODEL",k),()=>{Ct.off(Ct.UPDATESHOWINGSTATE,p),Ct.off(Ct.CLICKEFFECT,y),Ct.off("SWITCH_CAR_MODEL",k)}},[]),je.jsx(je.Fragment,{children:hw()?je.jsx("div",{className:"TopInfo-container",style:{opacity:r?0:1},children:je.jsxs(um,{mode:"popLayout",children:[t==Sn.State1&&je.jsxs(fa.div,{className:"TopInfo-content",initial:{y:10,opacity:0},animate:{y:0,opacity:1},exit:{y:-10,opacity:0},transition:{duration:.2},children:[U?je.jsx("img",{src:"./1.0.1/texture/t_su7_ultra_logo.png",alt:"XIAOMI SU7 Ultra",style:{width:"66vmin",height:"auto",objectFit:"contain",marginTop:"4.8vmin"}}):je.jsx("img",{src:`${vi.autoURL("res/icon/xiaomi_su7.webp")}`,alt:"",style:{width:"50vmin",marginTop:"10vmin"}}),je.jsx("div",{style:{marginTop:U?"-4.2vmin":"2vmin",color:"#fffb",fontSize:"3vmin"},children:U?"巅峰性能 科技轿车":"C级高性能 生态科技轿车"})]},"s1"),t==Sn.State2&&je.jsxs(fa.div,{className:"TopInfo-content",initial:{y:10,opacity:0},animate:{y:0,opacity:1},exit:{y:-10,opacity:0},transition:{duration:.2},children:[je.jsx("div",{style:{marginTop:"6vmin",color:"rgba(240, 198, 159, 1)",fontSize:"3vmin"},children:"「外观设计」"}),je.jsx("div",{style:{marginTop:"2vmin",color:"#fff",fontSize:"3vmin"},children:U?"重新定义运动与豪华":"优雅与速度感并存经得起时间考验的设计"}),je.jsx("div",{style:{marginTop:"2vmin",color:"#aaa",fontSize:"2.5vmin"},children:U?"Xiaomi SU7 Ultra 充满张力的车身舒展流畅，将速度与优雅展现的淋漓尽致，为运动与豪华设立新标准。":"遵循「符合直觉」的美学设计理念，造就Xiaomi SU7 经典的流畅车身线条。"}),je.jsx("div",{style:{marginTop:"2vmin",color:"#aaa",fontSize:"2.5vmin"},children:U?"全车空气动力学组件设计，在极速行驶时可提供最高285kg 的下压力，确保更稳定的高速驾驶体验。":"富有力量的车身线条与自然舒展的车身比例，让优雅与速度相得益彰。"})]},"s2"),t==Sn.State3&&je.jsxs(fa.div,{className:"TopInfo-content",initial:{y:10,opacity:0},animate:{y:0,opacity:1},exit:{y:-10,opacity:0},transition:{duration:.2},children:[je.jsx("div",{style:{marginTop:"2vmin",color:"#fff",fontSize:"2.5vmin"},children:U?"高性能空气动力学组件":"出色的超低风阻系数"}),je.jsx("div",{style:{marginTop:"1.2vmin",color:"rgba(240, 198, 159, 1)",fontSize:"5vmin"},children:U?je.jsxs(je.Fragment,{children:[je.jsx("div",{style:{lineHeight:1},children:"285kg"}),je.jsx("div",{style:{fontSize:"2.0vmin",letterSpacing:"0.25em",marginTop:"0.5vmin",color:"rgba(240, 198, 159, 0.88)"},children:"最大下压力"})]}):"Cd 0.195"}),je.jsx("div",{style:{marginTop:"1.2vmin",color:"#fff",fontSize:"2.5vmin"},children:U?"U 型风刀 + 大前铲设计":"风，就是最好的设计师。"}),je.jsx("div",{style:{marginTop:"1.2vmin",color:"#fff",fontSize:"2.5vmin"},children:U?"全车空气动力学组件设计，在极速行驶时可提供最高285kg 的下压力，确保更稳定的高速驾驶体验。":"经过 1000 次以上仿真实验和超过 300次油泥模型调整，不断寻找风道、车身曲线的最优解。"}),je.jsx("div",{style:{marginTop:"1.2vmin",color:"#fff",fontSize:"2.5vmin"},children:U?"超大前铲和气坝套件配合U 型风刀，增加前部下压力，提升散热性能。":"最终达成 Cd0.195 超低风阻系数，带来难以想象的低能耗和出色续航表现。"})]},"s3"),t==Sn.State4&&je.jsxs(fa.div,{className:"TopInfo-content",initial:{y:10,opacity:0},animate:{y:0,opacity:1},exit:{y:-10,opacity:0},transition:{duration:.2},children:[je.jsx("div",{style:{marginTop:"0vmin",color:"rgba(240, 198, 159, 1)",fontSize:"3vmin"},children:"「智能驾驶」"}),je.jsx("div",{style:{marginTop:"2vmin",color:"#fff",fontSize:"3vmin"},children:U?"Xiaomi HAD 小米端到端全场景智驾":"隆重介绍XiaomiPilot更聪明、更安全的智能驾驶系统"}),je.jsx("div",{style:{marginTop:"2vmin",color:"#aaa",fontSize:"2.5vmin"},children:U?"搭载两颗 NVIDIA DRIVE Orin 芯片，综合算力高达 508 TOPS，全系标配 1 颗激光雷达及端到端全场景智驾系统；":"搭载两颗 NVIDIA DRIVE Orin 芯片，综合算力高达 508 TOPS，感知硬件具备罕见的大范围探测能力；"}),je.jsx("div",{style:{marginTop:"2vmin",color:"#aaa",fontSize:"2.5vmin"},children:U?"小米全栈自研辅助驾驶技术，坚持长期投入，AI 全面赋能，实现从行车到泊车的全场景智能辅助驾驶。":"在此之上，以领先行业的智能驾驶算法深度赋能小米全栈自研的全场景智能辅助驾驶。"}),je.jsxs("div",{className:"addon",children:[je.jsxs("div",{style:{marginTop:"10vmin"},children:[je.jsx("div",{children:"激光雷达"}),je.jsx("div",{style:{color:"rgba(255, 146, 69, 1)"},children:"x1"})]}),je.jsxs("div",{children:[je.jsx("div",{children:"高清摄像头"}),je.jsx("div",{style:{color:"rgba(255, 146, 69, 1)"},children:"x11"})]}),je.jsxs("div",{children:[je.jsx("div",{children:"毫米波雷达"}),je.jsx("div",{style:{color:"rgba(255, 146, 69, 1)"},children:"x3"})]}),je.jsxs("div",{children:[je.jsx("div",{children:"超声波雷达"}),je.jsx("div",{style:{color:"rgba(255, 146, 69, 1)"},children:"x12"})]})]})]},"s4")]})},"t1"):je.jsx("div",{className:"TopInfo-container",style:{opacity:r?0:1},children:je.jsxs(um,{mode:"popLayout",children:[t==Sn.State1&&je.jsxs(fa.div,{className:"TopInfo-content",initial:{y:10,opacity:0},animate:{y:0,opacity:1},exit:{y:-10,opacity:0},transition:{duration:.2},children:[U?je.jsx("img",{src:"./1.0.1/texture/t_su7_ultra_logo.png",alt:"XIAOMI SU7 Ultra",style:{width:"54vmin",height:"auto",objectFit:"contain",marginTop:"4.6vmin"}}):je.jsx("img",{src:`${vi.autoURL("res/icon/xiaomi_su7.webp")}`,alt:"",style:{width:"40vmin",marginTop:"10vmin"}}),je.jsx("div",{style:{marginTop:U?"-3.8vmin":"2vmin",color:"#fffb",fontSize:"2vmin"},children:U?"巅峰性能 科技轿车":"C级高性能 生态科技轿车"})]},"s1"),t==Sn.State2&&je.jsxs(fa.div,{className:"TopInfo-content",initial:{y:10,opacity:0},animate:{y:0,opacity:1},exit:{y:-10,opacity:0},transition:{duration:.2},children:[je.jsx("div",{style:{marginTop:"6vmin",color:"rgba(240, 198, 159, 1)",fontSize:"2vmin"},children:"「外观设计」"}),je.jsx("div",{style:{marginTop:"2vmin",color:"#fff",fontSize:"2vmin"},children:U?"重新定义运动与豪华":"优雅与速度感并存经得起时间考验的设计"}),je.jsx("div",{style:{marginTop:"2vmin",color:"#aaa",fontSize:"1.4vmin"},children:U?"Xiaomi SU7 Ultra 充满张力的车身舒展流畅，将速度与优雅展现的淋漓尽致，为运动与豪华设立新标准。":"遵循「符合直觉」的美学设计理念，造就Xiaomi SU7 经典的流畅车身线条。"}),je.jsx("div",{style:{marginTop:"2vmin",color:"#aaa",fontSize:"1.4vmin"},children:U?"全车空气动力学组件设计，在极速行驶时可提供最高285kg 的下压力，确保更稳定的高速驾驶体验。":"富有力量的车身线条与自然舒展的车身比例，让优雅与速度相得益彰。"})]},"s2"),t==Sn.State3&&je.jsxs(fa.div,{className:"TopInfo-content",initial:{y:10,opacity:0},animate:{y:0,opacity:1},exit:{y:-10,opacity:0},transition:{duration:.2},children:[je.jsx("div",{style:{marginTop:"4vmin",color:"#fff",fontSize:"1.6vmin"},children:U?"高性能空气动力学组件":"出色的超低风阻系数"}),je.jsx("div",{style:{marginTop:"1.2vmin",color:"rgba(240, 198, 159, 1)",fontSize:"4vmin"},children:U?je.jsxs(je.Fragment,{children:[je.jsx("div",{style:{lineHeight:1},children:"285kg"}),je.jsx("div",{style:{fontSize:"1.35vmin",letterSpacing:"0.25em",marginTop:"0.45vmin",color:"rgba(240, 198, 159, 0.88)"},children:"最大下压力"})]}):"Cd 0.195"}),je.jsx("div",{style:{marginTop:"1.2vmin",color:"#fff",fontSize:"1.6vmin"},children:U?"U 型风刀 + 大前铲设计":"风，就是最好的设计师。"}),je.jsx("div",{style:{marginTop:"1.2vmin",color:"#fff",fontSize:"1.6vmin"},children:U?"全车空气动力学组件设计，在极速行驶时可提供最高285kg 的下压力，确保更稳定的高速驾驶体验。":"经过 1000 次以上仿真实验和超过 300次油泥模型调整，不断寻找风道、车身曲线的最优解。"}),je.jsx("div",{style:{marginTop:"1.2vmin",color:"#fff",fontSize:"1.6vmin"},children:U?"超大前铲和气坝套件配合U 型风刀，增加前部下压力，提升散热性能。":"最终达成 Cd0.195 超低风阻系数，带来难以想象的低能耗和出色续航表现。"})]},"s3"),t==Sn.State4&&je.jsxs(fa.div,{className:"TopInfo-content",initial:{y:10,opacity:0},animate:{y:0,opacity:1},exit:{y:-10,opacity:0},transition:{duration:.2},children:[je.jsx("div",{style:{marginTop:"4vmin",color:"rgba(240, 198, 159, 1)",fontSize:"1.8vmin"},children:"「智能驾驶」"}),je.jsx("div",{style:{marginTop:"2vmin",color:"#fff",fontSize:"2vmin"},children:U?"Xiaomi HAD 小米端到端全场景智驾":"隆重介绍XiaomiPilot更聪明、更安全的智能驾驶系统"}),je.jsx("div",{style:{marginTop:"2vmin",color:"#aaa",fontSize:"1.4vmin"},children:U?"搭载两颗 NVIDIA DRIVE Orin 芯片，综合算力高达 508 TOPS，全系标配 1 颗激光雷达及端到端全场景智驾系统；":"搭载两颗 NVIDIA DRIVE Orin 芯片，综合算力高达 508 TOPS，感知硬件具备罕见的大范围探测能力；"}),je.jsx("div",{style:{marginTop:"2vmin",color:"#aaa",fontSize:"1.4vmin"},children:U?"小米全栈自研辅助驾驶技术，坚持长期投入，AI 全面赋能，实现从行车到泊车的全场景智能辅助驾驶。":"在此之上，以领先行业的智能驾驶算法深度赋能小米全栈自研的全场景智能辅助驾驶。"}),je.jsxs("div",{className:"addon",style:{fontSize:"2vmin"},children:[je.jsxs("div",{style:{marginTop:"10vmin"},children:[je.jsx("div",{children:"激光雷达"}),je.jsx("div",{style:{color:"rgba(255, 146, 69, 1)"},children:"x1"})]}),je.jsxs("div",{children:[je.jsx("div",{children:"高清摄像头"}),je.jsx("div",{style:{color:"rgba(255, 146, 69, 1)"},children:"x11"})]}),je.jsxs("div",{children:[je.jsx("div",{children:"毫米波雷达"}),je.jsx("div",{style:{color:"rgba(255, 146, 69, 1)"},children:"x3"})]}),je.jsxs("div",{children:[je.jsx("div",{children:"超声波雷达"}),je.jsx("div",{style:{color:"rgba(255, 146, 69, 1)"},children:"x12"})]})]})]},"s4")]})},"t2")})}const b4=[{col:new bi("#25d6e9").convertSRGBToLinear(),bgUrl:"c1.png"},{col:new bi("#7c8670").convertSRGBToLinear(),bgUrl:"c2.png"},{col:new bi("#bababa").convertSRGBToLinear(),bgUrl:"c3.png"},{col:new bi("#645A64").convertSRGBToLinear(),bgUrl:"c4.png"},{col:new bi("#B3A0AC").convertSRGBToLinear(),bgUrl:"c5.png"},{col:new bi("#FF8E42").convertSRGBToLinear(),bgUrl:"c6.png"},{col:new bi("#CF9C33").convertSRGBToLinear(),bgUrl:"c7.png"},{col:new bi("#FFFFFF").convertSRGBToLinear(),bgUrl:"c8.png",tcar:Ne.ut_car_body_t_gm},{col:new bi("#FFFFFF").convertSRGBToLinear(),bgUrl:"c9.png",tcar:Ne.ut_car_body_t_cat}];window.__SU7_POLICE={Ne:Ne,Ct:Ct,b4:b4,PointLight:N.cek,ref:{_v:null,get value(){return this._v||Ne.ut_car_body_t_gm.value},set value(v){this._v=v}}};b4.splice(7,0,{col:new bi("#FFFFFF").convertSRGBToLinear(),bgUrl:"police.png?v=3",tcar:window.__SU7_POLICE.ref});function w4(){const[t,i]=ht.useState(Sn.Loading),[r,o]=ht.useState(!1),[p,y]=ht.useState("0"),[m,sm]=ht.useState("su7"),[up,sup]=ht.useState("0");return ht.useEffect(()=>{const d=L=>{i(L)},E=L=>{o(L)},k=L=>{sm(L||"su7")};return Ct.on(Ct.UPDATESHOWINGSTATE,d),Ct.on(Ct.CLICKEFFECT,E),Ct.on("SWITCH_CAR_MODEL",k),()=>{Ct.off(Ct.UPDATESHOWINGSTATE,d),Ct.off(Ct.CLICKEFFECT,E),Ct.off("SWITCH_CAR_MODEL",k)}},[]),je.jsx(je.Fragment,{children:je.jsx("div",{style:{opacity:r?0:1,transition:"all 0.3s"},children:je.jsx(um,{mode:"popLayout",children:t!=Sn.BeginAnim&&t!=Sn.Loading&&je.jsx(fa.div,{className:"ColorBar-container",initial:{y:10,opacity:0},animate:{y:0,opacity:1},exit:{y:-10,opacity:0},transition:{duration:.5},children:je.jsx("div",{className:"ColorBar-content",children:m==="ultra"?[je.jsx("div",{className:"Bar",title:"闪电黄",style:{background:"radial-gradient(circle at 32% 30%, #ffe853, #d99b08)"},onClick:()=>{sup("0"),Ct.emit("ULTRA_COLOR","yellow")},children:up==="0"&&je.jsx("div",{className:"Bar-Line"})},"u0"),je.jsx("div",{className:"Bar",title:"警车涂装",style:{backgroundImage:`url(${vi.autoURL("res/icon/police.png?v=3")})`},onClick:()=>{sup("1"),Ct.emit("ULTRA_COLOR","police")},children:up==="1"&&je.jsx("div",{className:"Bar-Line"})},"u1")]:b4.map((d,E)=>je.jsx("div",{className:"Bar",style:{backgroundImage:`url(${vi.autoURL("res/icon/"+d.bgUrl)})`},onClick:()=>{Ct.emit(Ct.CHANGECOLOR,d.col,d.tcar),y(E.toString())},children:p==E.toString()&&je.jsx("div",{className:"Bar-Line"})},E))})})})})})}function A4(){return ht.useEffect(()=>{const t=document.getElementById("custom-cursor"),i=document.getElementById("custom-cursor-inner"),r=document.getElementById("custom-cursor-outer"),o=d=>{t.style.display="flex",fk()?(t.style.top=window.innerWidth-d.clientX+"px",t.style.left=d.clientY+"px"):(t.style.left=d.clientX+"px",t.style.top=d.clientY+"px")},p=()=>{i.style.width="1rem",i.style.height="1rem",i.style.backgroundColor="rgb(255, 146, 69)",r.style.boxShadow="0 0 0 0.5px rgb(255, 146, 69)",r.style.width=1.8+"rem",r.style.height=1.8+"rem"},y=()=>{i.style.width="4px",i.style.height="4px",i.style.backgroundColor="#fff",r.style.boxShadow="0 0 0 0.5px #fff",r.style.width="2rem",r.style.height="2rem"};return document.addEventListener("pointermove",o),document.addEventListener("pointerdown",p),document.addEventListener("pointerup",y),()=>{document.removeEventListener("pointermove",o),document.addEventListener("pointerdown",p),document.addEventListener("pointerup",y)}},[]),je.jsxs("div",{id:"custom-cursor",children:[je.jsx("div",{id:"custom-cursor-outer"}),je.jsx("div",{id:"custom-cursor-inner"})]})}function S4(){return je.jsx("div",{className:"Logo-container",onPointerDown:t=>t.stopPropagation(),onPointerUp:t=>t.stopPropagation(),onClick:t=>{t.stopPropagation(),window.open("https://github.com/Zihium","_blank")},children:je.jsxs("div",{className:"Logo-content",children:[je.jsx("p",{style:{marginRight:"0.4rem",fontWeight:"300"},children:"Made by"}),je.jsx("p",{style:{color:"rgba(255, 141, 26, 1)",fontWeight:"600"},children:"Zihium"})]})})}function M4(){return je.jsxs(je.Fragment,{children:[je.jsx(_4,{}),je.jsx($k,{}),je.jsx(y4,{}),je.jsx(x4,{}),je.jsx(w4,{}),!hw()&&je.jsx(A4,{}),je.jsx(S4,{})]})}ax.createRoot(document.getElementById("root")).render(je.jsx(xb.StrictMode,{children:je.jsx(M4,{})}));
+        `),()=>{document.head.removeChild(X)}},[i]),ht.createElement(u4,{isPresent:i,childRef:o,sizeRef:p},ht.cloneElement(t,{ref:o}))}const ox=({children:t,initial:i,isPresent:r,onExitComplete:o,custom:p,presenceAffectsLayout:y,mode:d})=>{const E=cR(d4),L=ht.useId(),k=ht.useMemo(()=>({id:L,initial:i,isPresent:r,custom:p,onExitComplete:X=>{E.set(X,!0);for(const $ of E.values())if(!$)return;o&&o()},register:X=>(E.set(X,!1),()=>E.delete(X))}),y?void 0:[r]);return ht.useMemo(()=>{E.forEach((X,$)=>E.set($,!1))},[r]),ht.useEffect(()=>{!r&&!E.size&&o&&o()},[r]),d==="popLayout"&&(t=ht.createElement(h4,{isPresent:r},t)),ht.createElement(d0.Provider,{value:k},t)};function d4(){return new Map}function f4(t){return ht.useEffect(()=>()=>t(),[])}const rh=t=>t.key||"";function p4(t,i){t.forEach(r=>{const o=rh(r);i.set(o,r)})}function m4(t){const i=[];return ht.Children.forEach(t,r=>{ht.isValidElement(r)&&i.push(r)}),i}const um=({children:t,custom:i,initial:r=!0,onExitComplete:o,exitBeforeEnter:p,presenceAffectsLayout:y=!0,mode:d="sync"})=>{const E=ht.useContext(xw).forceRender||c4()[0],L=f2(),k=m4(t);let X=k;const $=ht.useRef(new Map).current,Z=ht.useRef(X),ge=ht.useRef(new Map).current,be=ht.useRef(!0);if(mw(()=>{be.current=!1,p4(k,ge),Z.current=X}),f4(()=>{be.current=!0,ge.clear(),$.clear()}),be.current)return ht.createElement(ht.Fragment,null,X.map(ie=>ht.createElement(ox,{key:rh(ie),isPresent:!0,initial:r?void 0:!1,presenceAffectsLayout:y,mode:d},ie)));X=[...X];const ye=Z.current.map(rh),$e=k.map(rh),ce=ye.length;for(let ie=0;ie<ce;ie++){const U=ye[ie];$e.indexOf(U)===-1&&!$.has(U)&&$.set(U,void 0)}return d==="wait"&&$.size&&(X=[]),$.forEach((ie,U)=>{if($e.indexOf(U)!==-1)return;const re=ge.get(U);if(!re)return;const ve=ye.indexOf(U);let Be=ie;if(!Be){const Ge=()=>{$.delete(U);const Ie=Array.from(ge.keys()).filter(Pt=>!$e.includes(Pt));if(Ie.forEach(Pt=>ge.delete(Pt)),Z.current=k.filter(Pt=>{const vt=rh(Pt);return vt===U||Ie.includes(vt)}),!$.size){if(L.current===!1)return;E(),o&&o()}};Be=ht.createElement(ox,{key:rh(re),isPresent:!1,onExitComplete:Ge,custom:i,presenceAffectsLayout:y,mode:d},re),$.set(U,Be)}X.splice(ve,0,Be)}),X=X.map(ie=>{const U=ie.key;return $.has(U)?ie:ht.createElement(ox,{key:rh(ie),isPresent:!0,presenceAffectsLayout:y,mode:d},ie)}),ht.createElement(ht.Fragment,null,$.size?X:X.map(ie=>ht.cloneElement(ie)))},g4=[Sn.State1,Sn.State2,Sn.State3,Sn.State4],v4=["SU7","车身","风阻","雷达"];let Jg={value:!0};function y4(){const[t,i]=ht.useState(Sn.Loading),[r,o]=ht.useState(!1);return ht.useEffect(()=>{const p=d=>{i(d)},y=d=>{o(d)};return Ct.on(Ct.UPDATESHOWINGSTATE,p),Ct.on(Ct.CLICKEFFECT,y),()=>{Ct.off(Ct.UPDATESHOWINGSTATE,p),Ct.off(Ct.CLICKEFFECT,y)}},[]),je.jsx(je.Fragment,{children:je.jsx("div",{className:"StateTable-container",style:{opacity:r?0:1,transition:"all,0.5s"},children:je.jsx(um,{mode:"popLayout",children:t!=Sn.BeginAnim&&t!=Sn.Loading&&je.jsxs(fa.div,{className:"StateTable-content",initial:{x:10,opacity:0},animate:{x:0,opacity:1},exit:{x:-10,opacity:0},transition:{duration:.5},children:[je.jsx("div",{className:"backgroundLine"}),g4.map((p,y)=>je.jsxs("div",{className:"item",style:{backgroundColor:p==t?"rgb(255, 146, 69)":""},onClick:()=>{!Ct.isInClickEffect&&p!=t&&Jg.value&&(Ct.emit(Ct.UPDATESHOWINGSTATE,p),Jg.value=!1,qt.TweenManager.Timeline(Jg).delay(.3).call(()=>{Jg.value=!0}).start())},children:[p==t&&je.jsx("div",{className:"item-Line"}),je.jsx("div",{className:"tableName",children:je.jsx("div",{style:{color:p==t?"#fff":"",fontSize:p==t?"0.9rem":""},children:v4[y]})}),je.jsx("div",{className:"clickBox"})]},y))]})})})})}function _4(){const t=ht.useRef(null),[i,r]=ht.useState(0);return ht.useEffect(()=>{let o=0,p=!1;const y=setInterval(()=>{o=NP.damp(o,Ct.loading,.016,1),o>=.99&&(o=1),r(o),p&&o>=1&&(p=!1,t.current.style.transition="opacity 600ms cubic-bezier(0,0,.58,1)",t.current.style.opacity="0",setTimeout(()=>t.current.style.display="none",600))}),d=()=>{p=!0};return Ct.reset(),Ct.on(Ct.PRELOADED,d),()=>{clearInterval(y),Ct.clear()}},[]),je.jsxs("aside",{id:"preloader",ref:t,children:[je.jsx("div",{className:"progress-bar",children:je.jsxs("svg",{className:"progress-bar-svg",viewBox:"0 0 1709.0400390625 323.0625",fill:"none",children:[je.jsx("path",{className:"speed-line",id:"process",d:"M2.30809 318.07Q21.0208 316.441 50.1395 311.552Q108.449 301.761 160.401 285.447Q187.503 276.937 211.151 264.212Q225.389 256.551 250.01 240.238Q275.87 223.104 291.318 214.863Q317.146 201.086 347.378 191.695Q407.665 172.97 460.721 167.081Q495.936 163.173 558.47 163.173Q585.817 163.173 628.557 141.714Q654.353 128.763 708.923 94.4123Q742.671 73.1683 758.993 63.6874Q786.229 47.8662 806.111 39.6039Q862.305 16.252 914.714 7.87042Q961.797 0.340553 1040.78 0.0125411Q1117.18 -0.304734 1171.71 7.40653Q1227.48 15.2934 1289.78 35.6259Q1321.15 45.8667 1370.62 65.0861Q1407.99 79.6092 1425.84 85.4202Q1454.72 94.8298 1481 99.0339Q1520.17 105.3 1617.15 102.785Q1665.69 101.526 1706.36 99.0087C1706.42 99.0046 1706.48 99.0025 1706.54 99.0025C1707.92 99.0025 1709.04 100.122 1709.04 101.503C1709.04 102.838 1707.99 103.928 1706.68 103.999Q1665.91 106.522 1617.28 107.783Q1519.84 110.31 1480.22 103.971Q1453.55 99.7051 1424.29 90.1744Q1406.31 84.3207 1368.81 69.7466Q1319.47 50.5771 1288.22 40.3791Q1226.35 20.1827 1171.01 12.3573Q1116.83 4.69672 1040.8 5.0125Q962.205 5.3389 915.504 12.8077Q863.678 21.0959 808.029 44.2211Q788.454 52.356 761.504 68.0109Q745.26 77.4469 711.586 98.6438Q656.812 133.123 630.801 146.182Q587.002 168.173 558.47 168.173Q496.212 168.173 461.273 172.051Q408.69 177.886 348.862 196.47Q319.081 205.72 293.672 219.274Q278.433 227.403 252.771 244.406Q227.96 260.845 213.52 268.615Q189.453 281.565 161.899 290.218Q109.617 306.635 50.9674 316.483Q21.6568 321.404 2.74708 323.05C2.6658 323.058 2.58338 323.063 2.5 323.063C1.11929 323.063 0 321.943 0 320.563C0 319.246 1.01704 318.168 2.30809 318.07Z"}),je.jsx("defs",{children:je.jsxs("linearGradient",{xmlns:"http://www.w3.org/2000/svg",id:"linear_0",x1:"0.14628095304966532%",y1:"50%",x2:"99.85371904695035%",y2:"50%",gradientUnits:"objectBoundingBox",children:[je.jsx("stop",{offset:"0",stopColor:"#000000",stopOpacity:"0"}),je.jsx("stop",{offset:.2341*i,stopColor:"#FFFFFF",stopOpacity:"0.44"}),je.jsx("stop",{offset:.5278*i,stopColor:"#FFFFFF",stopOpacity:"1"}),je.jsx("stop",{offset:.7698*i,stopColor:"#FFFFFF",stopOpacity:"0.49"}),je.jsx("stop",{offset:1*i,stopColor:"#000000",stopOpacity:"0"})]})})]})}),je.jsx("div",{className:"progress-num",children:je.jsxs("p",{children:[Math.floor(i*100),"%"]})}),je.jsx("div",{className:"version",children:vi.VERSION})]})}function x4(){const[t,i]=ht.useState(Sn.Loading),[r,o]=ht.useState(!1),[m,sm]=ht.useState("su7");const U=m==="ultra";return ht.useEffect(()=>{const p=d=>{i(d)},y=d=>{o(d)},k=d=>{sm(d||"su7")};return Ct.on(Ct.UPDATESHOWINGSTATE,p),Ct.on(Ct.CLICKEFFECT,y),Ct.on("SWITCH_CAR_MODEL",k),()=>{Ct.off(Ct.UPDATESHOWINGSTATE,p),Ct.off(Ct.CLICKEFFECT,y),Ct.off("SWITCH_CAR_MODEL",k)}},[]),je.jsx(je.Fragment,{children:hw()?je.jsx("div",{className:"TopInfo-container",style:{opacity:r?0:1},children:je.jsxs(um,{mode:"popLayout",children:[t==Sn.State1&&je.jsxs(fa.div,{className:"TopInfo-content",initial:{y:10,opacity:0},animate:{y:0,opacity:1},exit:{y:-10,opacity:0},transition:{duration:.2},children:[U?je.jsx("img",{src:"./1.0.1/texture/t_su7_ultra_logo.png",alt:"XIAOMI SU7 Ultra",style:{width:"66vmin",height:"auto",objectFit:"contain",marginTop:"4.8vmin"}}):je.jsx("img",{src:`${vi.autoURL("res/icon/xiaomi_su7.webp")}`,alt:"",style:{width:"50vmin",marginTop:"10vmin"}}),je.jsx("div",{style:{marginTop:U?"-4.2vmin":"2vmin",color:"#fffb",fontSize:"3vmin"},children:U?"巅峰性能 科技轿车":"C级高性能 生态科技轿车"})]},"s1"),t==Sn.State2&&je.jsxs(fa.div,{className:"TopInfo-content",initial:{y:10,opacity:0},animate:{y:0,opacity:1},exit:{y:-10,opacity:0},transition:{duration:.2},children:[je.jsx("div",{style:{marginTop:"6vmin",color:"rgba(240, 198, 159, 1)",fontSize:"3vmin"},children:"「外观设计」"}),je.jsx("div",{style:{marginTop:"2vmin",color:"#fff",fontSize:"3vmin"},children:U?"重新定义运动与豪华":"优雅与速度感并存经得起时间考验的设计"}),je.jsx("div",{style:{marginTop:"2vmin",color:"#aaa",fontSize:"2.5vmin"},children:U?"Xiaomi SU7 Ultra 充满张力的车身舒展流畅，将速度与优雅展现的淋漓尽致，为运动与豪华设立新标准。":"遵循「符合直觉」的美学设计理念，造就Xiaomi SU7 经典的流畅车身线条。"}),je.jsx("div",{style:{marginTop:"2vmin",color:"#aaa",fontSize:"2.5vmin"},children:U?"全车空气动力学组件设计，在极速行驶时可提供最高285kg 的下压力，确保更稳定的高速驾驶体验。":"富有力量的车身线条与自然舒展的车身比例，让优雅与速度相得益彰。"})]},"s2"),t==Sn.State3&&je.jsxs(fa.div,{className:"TopInfo-content",initial:{y:10,opacity:0},animate:{y:0,opacity:1},exit:{y:-10,opacity:0},transition:{duration:.2},children:[je.jsx("div",{style:{marginTop:"2vmin",color:"#fff",fontSize:"2.5vmin"},children:U?"高性能空气动力学组件":"出色的超低风阻系数"}),je.jsx("div",{style:{marginTop:"1.2vmin",color:"rgba(240, 198, 159, 1)",fontSize:"5vmin"},children:U?je.jsxs(je.Fragment,{children:[je.jsx("div",{style:{lineHeight:1},children:"285kg"}),je.jsx("div",{style:{fontSize:"2.0vmin",letterSpacing:"0.25em",marginTop:"0.5vmin",color:"rgba(240, 198, 159, 0.88)"},children:"最大下压力"})]}):"Cd 0.195"}),je.jsx("div",{style:{marginTop:"1.2vmin",color:"#fff",fontSize:"2.5vmin"},children:U?"U 型风刀 + 大前铲设计":"风，就是最好的设计师。"}),je.jsx("div",{style:{marginTop:"1.2vmin",color:"#fff",fontSize:"2.5vmin"},children:U?"全车空气动力学组件设计，在极速行驶时可提供最高285kg 的下压力，确保更稳定的高速驾驶体验。":"经过 1000 次以上仿真实验和超过 300次油泥模型调整，不断寻找风道、车身曲线的最优解。"}),je.jsx("div",{style:{marginTop:"1.2vmin",color:"#fff",fontSize:"2.5vmin"},children:U?"超大前铲和气坝套件配合U 型风刀，增加前部下压力，提升散热性能。":"最终达成 Cd0.195 超低风阻系数，带来难以想象的低能耗和出色续航表现。"})]},"s3"),t==Sn.State4&&je.jsxs(fa.div,{className:"TopInfo-content",initial:{y:10,opacity:0},animate:{y:0,opacity:1},exit:{y:-10,opacity:0},transition:{duration:.2},children:[je.jsx("div",{style:{marginTop:"0vmin",color:"rgba(240, 198, 159, 1)",fontSize:"3vmin"},children:"「智能驾驶」"}),je.jsx("div",{style:{marginTop:"2vmin",color:"#fff",fontSize:"3vmin"},children:U?"Xiaomi HAD 小米端到端全场景智驾":"隆重介绍XiaomiPilot更聪明、更安全的智能驾驶系统"}),je.jsx("div",{style:{marginTop:"2vmin",color:"#aaa",fontSize:"2.5vmin"},children:U?"搭载两颗 NVIDIA DRIVE Orin 芯片，综合算力高达 508 TOPS，全系标配 1 颗激光雷达及端到端全场景智驾系统；":"搭载两颗 NVIDIA DRIVE Orin 芯片，综合算力高达 508 TOPS，感知硬件具备罕见的大范围探测能力；"}),je.jsx("div",{style:{marginTop:"2vmin",color:"#aaa",fontSize:"2.5vmin"},children:U?"小米全栈自研辅助驾驶技术，坚持长期投入，AI 全面赋能，实现从行车到泊车的全场景智能辅助驾驶。":"在此之上，以领先行业的智能驾驶算法深度赋能小米全栈自研的全场景智能辅助驾驶。"}),je.jsxs("div",{className:"addon",children:[je.jsxs("div",{style:{marginTop:"10vmin"},children:[je.jsx("div",{children:"激光雷达"}),je.jsx("div",{style:{color:"rgba(255, 146, 69, 1)"},children:"x1"})]}),je.jsxs("div",{children:[je.jsx("div",{children:"高清摄像头"}),je.jsx("div",{style:{color:"rgba(255, 146, 69, 1)"},children:"x11"})]}),je.jsxs("div",{children:[je.jsx("div",{children:"毫米波雷达"}),je.jsx("div",{style:{color:"rgba(255, 146, 69, 1)"},children:"x3"})]}),je.jsxs("div",{children:[je.jsx("div",{children:"超声波雷达"}),je.jsx("div",{style:{color:"rgba(255, 146, 69, 1)"},children:"x12"})]})]})]},"s4")]})},"t1"):je.jsx("div",{className:"TopInfo-container",style:{opacity:r?0:1},children:je.jsxs(um,{mode:"popLayout",children:[t==Sn.State1&&je.jsxs(fa.div,{className:"TopInfo-content",initial:{y:10,opacity:0},animate:{y:0,opacity:1},exit:{y:-10,opacity:0},transition:{duration:.2},children:[U?je.jsx("img",{src:"./1.0.1/texture/t_su7_ultra_logo.png",alt:"XIAOMI SU7 Ultra",style:{width:"54vmin",height:"auto",objectFit:"contain",marginTop:"4.6vmin"}}):je.jsx("img",{src:`${vi.autoURL("res/icon/xiaomi_su7.webp")}`,alt:"",style:{width:"40vmin",marginTop:"10vmin"}}),je.jsx("div",{style:{marginTop:U?"-3.8vmin":"2vmin",color:"#fffb",fontSize:"2vmin"},children:U?"巅峰性能 科技轿车":"C级高性能 生态科技轿车"})]},"s1"),t==Sn.State2&&je.jsxs(fa.div,{className:"TopInfo-content",initial:{y:10,opacity:0},animate:{y:0,opacity:1},exit:{y:-10,opacity:0},transition:{duration:.2},children:[je.jsx("div",{style:{marginTop:"6vmin",color:"rgba(240, 198, 159, 1)",fontSize:"2vmin"},children:"「外观设计」"}),je.jsx("div",{style:{marginTop:"2vmin",color:"#fff",fontSize:"2vmin"},children:U?"重新定义运动与豪华":"优雅与速度感并存经得起时间考验的设计"}),je.jsx("div",{style:{marginTop:"2vmin",color:"#aaa",fontSize:"1.4vmin"},children:U?"Xiaomi SU7 Ultra 充满张力的车身舒展流畅，将速度与优雅展现的淋漓尽致，为运动与豪华设立新标准。":"遵循「符合直觉」的美学设计理念，造就Xiaomi SU7 经典的流畅车身线条。"}),je.jsx("div",{style:{marginTop:"2vmin",color:"#aaa",fontSize:"1.4vmin"},children:U?"全车空气动力学组件设计，在极速行驶时可提供最高285kg 的下压力，确保更稳定的高速驾驶体验。":"富有力量的车身线条与自然舒展的车身比例，让优雅与速度相得益彰。"})]},"s2"),t==Sn.State3&&je.jsxs(fa.div,{className:"TopInfo-content",initial:{y:10,opacity:0},animate:{y:0,opacity:1},exit:{y:-10,opacity:0},transition:{duration:.2},children:[je.jsx("div",{style:{marginTop:"4vmin",color:"#fff",fontSize:"1.6vmin"},children:U?"高性能空气动力学组件":"出色的超低风阻系数"}),je.jsx("div",{style:{marginTop:"1.2vmin",color:"rgba(240, 198, 159, 1)",fontSize:"4vmin"},children:U?je.jsxs(je.Fragment,{children:[je.jsx("div",{style:{lineHeight:1},children:"285kg"}),je.jsx("div",{style:{fontSize:"1.35vmin",letterSpacing:"0.25em",marginTop:"0.45vmin",color:"rgba(240, 198, 159, 0.88)"},children:"最大下压力"})]}):"Cd 0.195"}),je.jsx("div",{style:{marginTop:"1.2vmin",color:"#fff",fontSize:"1.6vmin"},children:U?"U 型风刀 + 大前铲设计":"风，就是最好的设计师。"}),je.jsx("div",{style:{marginTop:"1.2vmin",color:"#fff",fontSize:"1.6vmin"},children:U?"全车空气动力学组件设计，在极速行驶时可提供最高285kg 的下压力，确保更稳定的高速驾驶体验。":"经过 1000 次以上仿真实验和超过 300次油泥模型调整，不断寻找风道、车身曲线的最优解。"}),je.jsx("div",{style:{marginTop:"1.2vmin",color:"#fff",fontSize:"1.6vmin"},children:U?"超大前铲和气坝套件配合U 型风刀，增加前部下压力，提升散热性能。":"最终达成 Cd0.195 超低风阻系数，带来难以想象的低能耗和出色续航表现。"})]},"s3"),t==Sn.State4&&je.jsxs(fa.div,{className:"TopInfo-content",initial:{y:10,opacity:0},animate:{y:0,opacity:1},exit:{y:-10,opacity:0},transition:{duration:.2},children:[je.jsx("div",{style:{marginTop:"4vmin",color:"rgba(240, 198, 159, 1)",fontSize:"1.8vmin"},children:"「智能驾驶」"}),je.jsx("div",{style:{marginTop:"2vmin",color:"#fff",fontSize:"2vmin"},children:U?"Xiaomi HAD 小米端到端全场景智驾":"隆重介绍XiaomiPilot更聪明、更安全的智能驾驶系统"}),je.jsx("div",{style:{marginTop:"2vmin",color:"#aaa",fontSize:"1.4vmin"},children:U?"搭载两颗 NVIDIA DRIVE Orin 芯片，综合算力高达 508 TOPS，全系标配 1 颗激光雷达及端到端全场景智驾系统；":"搭载两颗 NVIDIA DRIVE Orin 芯片，综合算力高达 508 TOPS，感知硬件具备罕见的大范围探测能力；"}),je.jsx("div",{style:{marginTop:"2vmin",color:"#aaa",fontSize:"1.4vmin"},children:U?"小米全栈自研辅助驾驶技术，坚持长期投入，AI 全面赋能，实现从行车到泊车的全场景智能辅助驾驶。":"在此之上，以领先行业的智能驾驶算法深度赋能小米全栈自研的全场景智能辅助驾驶。"}),je.jsxs("div",{className:"addon",style:{fontSize:"2vmin"},children:[je.jsxs("div",{style:{marginTop:"10vmin"},children:[je.jsx("div",{children:"激光雷达"}),je.jsx("div",{style:{color:"rgba(255, 146, 69, 1)"},children:"x1"})]}),je.jsxs("div",{children:[je.jsx("div",{children:"高清摄像头"}),je.jsx("div",{style:{color:"rgba(255, 146, 69, 1)"},children:"x11"})]}),je.jsxs("div",{children:[je.jsx("div",{children:"毫米波雷达"}),je.jsx("div",{style:{color:"rgba(255, 146, 69, 1)"},children:"x3"})]}),je.jsxs("div",{children:[je.jsx("div",{children:"超声波雷达"}),je.jsx("div",{style:{color:"rgba(255, 146, 69, 1)"},children:"x12"})]})]})]},"s4")]})},"t2")})}const b4=[{col:new bi("#25d6e9").convertSRGBToLinear(),bgUrl:"c1.png"},{col:new bi("#7c8670").convertSRGBToLinear(),bgUrl:"c2.png"},{col:new bi("#bababa").convertSRGBToLinear(),bgUrl:"c3.png"},{col:new bi("#645A64").convertSRGBToLinear(),bgUrl:"c4.png"},{col:new bi("#B3A0AC").convertSRGBToLinear(),bgUrl:"c5.png"},{col:new bi("#FF8E42").convertSRGBToLinear(),bgUrl:"c6.png"},{col:new bi("#CF9C33").convertSRGBToLinear(),bgUrl:"c7.png"},{col:new bi("#FFFFFF").convertSRGBToLinear(),bgUrl:"c8.png",tcar:Ne.ut_car_body_t_gm},{col:new bi("#FFFFFF").convertSRGBToLinear(),bgUrl:"c9.png",tcar:Ne.ut_car_body_t_cat}];window.__SU7_POLICE={Ne:Ne,Ct:Ct,b4:b4,PointLight:N.cek,ref:{_v:null,get value(){return this._v||Ne.ut_car_body_t_gm.value},set value(v){this._v=v}}};b4.splice(7,0,{col:new bi("#FFFFFF").convertSRGBToLinear(),bgUrl:"police.png?v=3",tcar:window.__SU7_POLICE.ref});function w4(){const[t,i]=ht.useState(Sn.Loading),[r,o]=ht.useState(!1),[p,y]=ht.useState("0"),[m,sm]=ht.useState("su7"),[up,sup]=ht.useState("0");return ht.useEffect(()=>{const d=L=>{i(L)},E=L=>{o(L)},k=L=>{sm(L||"su7")};return Ct.on(Ct.UPDATESHOWINGSTATE,d),Ct.on(Ct.CLICKEFFECT,E),Ct.on("SWITCH_CAR_MODEL",k),()=>{Ct.off(Ct.UPDATESHOWINGSTATE,d),Ct.off(Ct.CLICKEFFECT,E),Ct.off("SWITCH_CAR_MODEL",k)}},[]),je.jsx(je.Fragment,{children:je.jsx("div",{style:{opacity:r?0:1,transition:"all 0.3s"},children:je.jsx(um,{mode:"popLayout",children:t!=Sn.BeginAnim&&t!=Sn.Loading&&je.jsx(fa.div,{className:"ColorBar-container",initial:{y:10,opacity:0},animate:{y:0,opacity:1},exit:{y:-10,opacity:0},transition:{duration:.5},children:je.jsx("div",{className:"ColorBar-content",children:m==="ultra"?[je.jsx("div",{className:"Bar",title:"闪电黄",style:{background:"radial-gradient(circle at 32% 30%, #ffe853, #d99b08)"},onClick:()=>{sup("0"),Ct.emit("ULTRA_COLOR","yellow")},children:up==="0"&&je.jsx("div",{className:"Bar-Line"})},"u0"),je.jsx("div",{className:"Bar",title:"太空银",style:{background:"radial-gradient(circle at 32% 30%, #eef2f6, #8f98a6)"},onClick:()=>{sup("1"),Ct.emit("ULTRA_COLOR","silver")},children:up==="1"&&je.jsx("div",{className:"Bar-Line"})},"u1"),je.jsx("div",{className:"Bar",title:"警车涂装",style:{backgroundImage:`url(${vi.autoURL("res/icon/police.png?v=3")})`},onClick:()=>{sup("2"),Ct.emit("ULTRA_COLOR","police")},children:up==="2"&&je.jsx("div",{className:"Bar-Line"})},"u2")]:b4.map((d,E)=>je.jsx("div",{className:"Bar",style:{backgroundImage:`url(${vi.autoURL("res/icon/"+d.bgUrl)})`},onClick:()=>{Ct.emit(Ct.CHANGECOLOR,d.col,d.tcar),y(E.toString())},children:p==E.toString()&&je.jsx("div",{className:"Bar-Line"})},E))})})})})})}function A4(){return ht.useEffect(()=>{const t=document.getElementById("custom-cursor"),i=document.getElementById("custom-cursor-inner"),r=document.getElementById("custom-cursor-outer"),o=d=>{t.style.display="flex",fk()?(t.style.top=window.innerWidth-d.clientX+"px",t.style.left=d.clientY+"px"):(t.style.left=d.clientX+"px",t.style.top=d.clientY+"px")},p=()=>{i.style.width="1rem",i.style.height="1rem",i.style.backgroundColor="rgb(255, 146, 69)",r.style.boxShadow="0 0 0 0.5px rgb(255, 146, 69)",r.style.width=1.8+"rem",r.style.height=1.8+"rem"},y=()=>{i.style.width="4px",i.style.height="4px",i.style.backgroundColor="#fff",r.style.boxShadow="0 0 0 0.5px #fff",r.style.width="2rem",r.style.height="2rem"};return document.addEventListener("pointermove",o),document.addEventListener("pointerdown",p),document.addEventListener("pointerup",y),()=>{document.removeEventListener("pointermove",o),document.addEventListener("pointerdown",p),document.addEventListener("pointerup",y)}},[]),je.jsxs("div",{id:"custom-cursor",children:[je.jsx("div",{id:"custom-cursor-outer"}),je.jsx("div",{id:"custom-cursor-inner"})]})}function S4(){return je.jsx("div",{className:"Logo-container",onPointerDown:t=>t.stopPropagation(),onPointerUp:t=>t.stopPropagation(),onClick:t=>{t.stopPropagation(),window.open("https://github.com/Zihium","_blank")},children:je.jsxs("div",{className:"Logo-content",children:[je.jsx("p",{style:{marginRight:"0.4rem",fontWeight:"300"},children:"Made by"}),je.jsx("p",{style:{color:"rgba(255, 141, 26, 1)",fontWeight:"600"},children:"Zihium"})]})})}function M4(){return je.jsxs(je.Fragment,{children:[je.jsx(_4,{}),je.jsx($k,{}),je.jsx(y4,{}),je.jsx(x4,{}),je.jsx(w4,{}),!hw()&&je.jsx(A4,{}),je.jsx(S4,{})]})}ax.createRoot(document.getElementById("root")).render(je.jsx(xb.StrictMode,{children:je.jsx(M4,{})}));
 /*__POLICE_INLINE__*/
 /* =============================================================================
  *  小米 SU7 警车皮肤 —— 精细重构版
@@ -10520,10 +10520,14 @@ void main() {
         sirenEngine: sirenEngine,
         setUltraPoliceActive: function (on) {
           ultraPoliceActive = !!on;
-          var host = (ultraPoliceActive && currentCarModel === 'ultra') ? (root.parent || root) : root;
+          var ultraTarget = window.__SU7_POLICE && window.__SU7_POLICE.ultraSilverNode;
+          var host = (ultraPoliceActive && currentCarModel === 'ultra' && ultraTarget) ? ultraTarget : root;
           if (lightBar && lightBar.parent !== host) host.add(lightBar);
           if (fxGroup && fxGroup.parent !== host) host.add(fxGroup);
-          if (lightBar) lightBar.visible = (currentCarModel === 'ultra') ? ultraPoliceActive : isPoliceActive;
+          if (lightBar) {
+            lightBar.visible = (currentCarModel === 'ultra') ? ultraPoliceActive : isPoliceActive;
+            lightBar.position.y = (ultraPoliceActive && currentCarModel === 'ultra') ? 0.025 : 0;
+          }
           if (fxGroup) fxGroup.visible = ((currentCarModel === 'ultra') ? ultraPoliceActive : isPoliceActive) && lightsOn;
           if (ultraPoliceActive && currentCarModel === 'ultra') {
             startLightBarAnim();
@@ -10619,17 +10623,22 @@ void main() {
     var activeModel = 'su7'; // 'su7' | 'ultra'
     var ultraNode = null;
     var ultraLoading = false;
+    var ultraSilverNode = null;
+    var ultraSilverLoading = false;
     var ultraWheels = [];
+    var ultraSilverWheels = [];
     var ultraCarPaintMats = [];
     var photoMode = false;
     var toastTimer = null;
 
     var BASE_CARPAINT_HEX = null;
     var BASE_CARPAINT_MAP = null;
+    var BASE_SILVER_PROPS = null;
+    var ultraSilverCarPaintMats = [];
+    var ultraSilverFlankMeshes = [];
     var ultraPoliceBuilt = false;
     var ultraPoliceTex = null;
     var ultraPoliceDecals = null;
-    var ultraLightBarAdded = false;
     var origSizeMap = null;
     var ultraSizeMap = null;
 
@@ -10741,10 +10750,15 @@ void main() {
       var v = new V3();
       var wheels = [];
       var paintMats = [];
+      var flankMeshes = [];
+      var isSilver = !!rawAsset._isSilver;
 
       rawAsset.traverse(function (o) {
         if (/^Rim_[1-4]$/.test(o.name)) {
           wheels.push(o);
+        }
+        if (/carFlankLogo/i.test(o.name || '') && o.isMesh) {
+          flankMeshes.push(o);
         }
         if (!o.isMesh) return;
         if (Ne.PlaneReflectLayer !== undefined) o.layers.enable(Ne.PlaneReflectLayer);
@@ -10755,10 +10769,25 @@ void main() {
           var m = mats[mi];
           if (!m) continue;
           if (m.name === 'CarPaint') {
-            if (!BASE_CARPAINT_HEX && m.color) BASE_CARPAINT_HEX = m.color.getHex();
-            if (!BASE_CARPAINT_MAP && m.map) BASE_CARPAINT_MAP = m.map;
-            if (paintMats.indexOf(m) === -1) paintMats.push(m);
-            m.envMapIntensity = 1.35;
+            if (isSilver) {
+              if (!BASE_SILVER_PROPS) {
+                BASE_SILVER_PROPS = {
+                  color: m.color ? m.color.getHex() : 0xffffff,
+                  map: m.map || null,
+                  aoMap: m.aoMap || null,
+                  aoMapIntensity: m.aoMapIntensity,
+                  metalness: m.metalness,
+                  roughness: m.roughness
+                };
+              }
+              if (paintMats.indexOf(m) === -1) paintMats.push(m);
+              m.envMapIntensity = 1.45;
+            } else {
+              if (!BASE_CARPAINT_HEX && m.color) BASE_CARPAINT_HEX = m.color.getHex();
+              if (!BASE_CARPAINT_MAP && m.map) BASE_CARPAINT_MAP = m.map;
+              if (paintMats.indexOf(m) === -1) paintMats.push(m);
+              m.envMapIntensity = 1.35;
+            }
           }
           if (m.name === 'Windows' || m.name === 'Roof_Glass' || m.name === 'D_Glass') {
             m.depthWrite = false;
@@ -10789,8 +10818,14 @@ void main() {
       rawAsset.position.set(-cx, -minY, -cz);
 
       pivot.add(rawAsset);
-      ultraWheels = wheels;
-      ultraCarPaintMats = paintMats;
+      if (isSilver) {
+        ultraSilverWheels = wheels;
+        ultraSilverCarPaintMats = paintMats;
+        ultraSilverFlankMeshes = flankMeshes;
+      } else {
+        ultraWheels = wheels;
+        ultraCarPaintMats = paintMats;
+      }
       return pivot;
     }
 
@@ -10799,13 +10834,13 @@ void main() {
       function tick(now) {
         var dt = Math.min(0.05, (now - lastT) * 0.001);
         lastT = now;
-        if (activeModel === 'ultra' && ultraNode && S.carSpeedUpdate) {
+        if (activeModel === 'ultra' && S.carSpeedUpdate) {
           var vel = S.carSpeedUpdate._currentVelocity || 0;
           if (Math.abs(vel) > 0.001) {
-            // 原模型旋转了 PI，车轮局部 Z 轴滚动方向同步
             var ang = vel * dt / (Math.PI * 0.72) * 2 * Math.PI;
-            for (var i = 0; i < ultraWheels.length; i++) {
-              ultraWheels[i].rotateZ(ang);
+            var wList = (ultraSilverNode && ultraSilverNode.visible) ? ultraSilverWheels : (ultraNode && ultraNode.visible ? ultraWheels : []);
+            for (var i = 0; i < wList.length; i++) {
+              wList[i].rotateZ(ang);
             }
           }
         }
@@ -10816,6 +10851,16 @@ void main() {
     spinUltraWheelsLoop();
 
     /* ----------------------------------------------------- 车型切换逻辑 */
+    function addObjectToScene(obj) {
+      if (viewer && typeof viewer.addNode === 'function') {
+        viewer.addNode(obj);
+      } else if (Ne.sm_car.parent && typeof Ne.sm_car.parent.add === 'function') {
+        Ne.sm_car.parent.add(obj);
+      } else if (viewer && viewer.scene && typeof viewer.scene.add === 'function') {
+        viewer.scene.add(obj);
+      }
+    }
+
     function switchToModel(modelId) {
       if (modelId === activeModel) {
         closeSidebar();
@@ -10824,6 +10869,7 @@ void main() {
       if (modelId === 'su7') {
         activeModel = 'su7';
         if (ultraNode) ultraNode.visible = false;
+        if (ultraSilverNode) ultraSilverNode.visible = false;
         Ne.sm_car.visible = true;
         swapSizeDimensionTexture('su7');
         Ct.emit('SWITCH_CAR_MODEL', 'su7');
@@ -10853,8 +10899,8 @@ void main() {
       viewer.loadAsset({ url: url }).then(function (asset) {
         ultraLoading = false;
         ultraNode = alignUltraToStudio(asset);
-        var host = Ne.sm_car.parent || viewer.scene;
-        host.add(ultraNode);
+        S.ultraNode = ultraNode;
+        addObjectToScene(ultraNode);
         activeModel = 'ultra';
         Ne.sm_car.visible = false;
         ultraNode.visible = true;
@@ -10873,21 +10919,22 @@ void main() {
 
     function buildUltraPolice() {
       var api = S.api;
-      if (!api || !ultraNode || ultraPoliceBuilt) return;
+      if (!api || !ultraSilverNode || ultraPoliceBuilt) return;
       ultraPoliceBuilt = true;
 
-      var V3 = ultraNode.position.constructor;
-      var M4 = ultraNode.matrixWorld.constructor;
-      ultraNode.updateMatrixWorld(true);
-      var rootInv = new M4().copy(ultraNode.matrixWorld).invert();
+      var V3 = ultraSilverNode.position.constructor;
+      var M4 = ultraSilverNode.matrixWorld.constructor;
+      ultraSilverNode.updateMatrixWorld(true);
+      var rootInv = new M4().copy(ultraSilverNode.matrixWorld).invert();
 
       var paintParts = [];
       var paintMeshes = [];
       var v = new V3();
       var mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
 
-      ultraNode.traverse(function (o) {
+      ultraSilverNode.traverse(function (o) {
         if (!o.isMesh || !o.geometry || !o.geometry.attributes.position || !o.geometry.attributes.uv) return;
+        if (/carFlankLogo/i.test(o.name || '')) return;
         var mats = Array.isArray(o.material) ? o.material : [o.material];
         var isPaint = mats.some(function (m) { return m && m.name === 'CarPaint'; });
         if (!isPaint) return;
@@ -10908,18 +10955,34 @@ void main() {
           N[i * 3] = v.x; N[i * 3 + 1] = v.y; N[i * 3 + 2] = v.z;
           UV[i * 2] = aUv.getX(i); UV[i * 2 + 1] = aUv.getY(i);
         }
-        paintParts.push({ name: o.name || '', geo: geo, P: P, N: N, UV: UV, idx: aIdx, count: n, isMirror: /Mirror/i.test(o.name || '') });
+        var nm = o.name || '';
+        // 隔离机盖 (carPaint_3_2 / carPaint_9)、尾箱盖 (carPaint_2 / carPaint_8)、后视镜，保持纯粹太空银
+        var isProtectedPanel = /carPaint_(3_2|9|2|8)\b|Mirror/i.test(nm);
+        paintParts.push({ name: nm, geo: geo, P: P, N: N, UV: UV, idx: aIdx, count: n, isMirror: /Mirror/i.test(nm), isProtected: isProtectedPanel });
       });
 
       if (!paintParts.length) return;
       var lenL = mx[0] - mn[0], lenU = mx[1] - mn[1], lenW = mx[2] - mn[2];
       var cen = [(mn[0] + mx[0]) * 0.5, (mn[1] + mx[1]) * 0.5, (mn[2] + mx[2]) * 0.5];
-      var F = [1, 0, 0], U = [0, 1, 0], R = [0, 0, 1];
 
       var lm = { fwC: 0.205, fwR: 0.080, rwC: 0.808, rwR: 0.080, hlStart: 0.095, tlStart: 0.895, tlEnd: 0.965 };
       var SW = 2048, SH = Math.max(128, Math.round(SW * lenU / lenL));
       var sideCv = api.drawSideSymmetric(SW, SH, lm);
-      var sD = sideCv.getContext('2d').getImageData(0, 0, SW, SH).data;
+      // 为 SU7 Ultra 警车补充侧裙下方明黄细线与后轮眉下方侧裙（严格贴合参考图）
+      var sg = sideCv.getContext('2d');
+      var sx1 = (lm.fwC + lm.fwR * 0.72) * SW, sx2 = (lm.rwC - lm.rwR * 0.72) * SW;
+      sg.fillStyle = 'rgb(244,181,24)';
+      sg.fillRect(sx1, SH * (1 - 0.118), sx2 - sx1, Math.max(2, SH * 0.009));
+      var rbs1 = (lm.rwC + lm.rwR * 0.72) * SW, rbs2 = 0.945 * SW;
+      sg.fillStyle = 'rgb(19,29,58)';
+      sg.beginPath();
+      sg.moveTo(rbs1, SH);
+      sg.lineTo(rbs1, SH * (1 - 0.165));
+      sg.quadraticCurveTo((rbs1 + rbs2) * 0.5, SH * (1 - 0.172), rbs2, SH * (1 - 0.178));
+      sg.lineTo(rbs2, SH);
+      sg.closePath();
+      sg.fill();
+      var sD = sg.getImageData(0, 0, SW, SH).data;
 
       var T = 2048;
       var atlas = document.createElement('canvas');
@@ -10927,11 +10990,13 @@ void main() {
       var actx = atlas.getContext('2d');
       var img = actx.createImageData(T, T);
       var pix = img.data;
-      for (var z = 0; z < pix.length; z += 4) { pix[z] = 255; pix[z + 1] = 255; pix[z + 2] = 255; pix[z + 3] = 255; }
+      var mask = new Uint8Array(T * T);
+      // 太空银金属底色
+      var SR = 218, SG = 224, SB = 232;
+      for (var z = 0; z < pix.length; z += 4) { pix[z] = SR; pix[z + 1] = SG; pix[z + 2] = SB; pix[z + 3] = 255; }
 
       for (var pi = 0; pi < paintParts.length; pi++) {
         var pt = paintParts[pi];
-        if (pt.isMirror) continue;
         var idx = pt.idx, cnt = idx ? idx.count : pt.count;
         var PU = pt.P, PN = pt.N, PUV = pt.UV;
         for (var t3 = 0; t3 < cnt; t3 += 3) {
@@ -10957,42 +11022,78 @@ void main() {
               var w1 = ((u2 - fx) * (v0 - fy) - (u0 - fx) * (v2 - fy)) * inv;
               var w2 = 1 - w0 - w1;
               if (w0 < -0.02 || w1 < -0.02 || w2 < -0.02) continue;
-              var X = w0 * PU[ia * 3] + w1 * PU[ib * 3] + w2 * PU[ic * 3];
-              var Y = w0 * PU[ia * 3 + 1] + w1 * PU[ib * 3 + 1] + w2 * PU[ic * 3 + 1];
-              var Z = w0 * PU[ia * 3 + 2] + w1 * PU[ib * 3 + 2] + w2 * PU[ic * 3 + 2];
-              var NX = w0 * PN[ia * 3] + w1 * PN[ib * 3] + w2 * PN[ic * 3];
-              var NZ = w0 * PN[ia * 3 + 2] + w1 * PN[ib * 3 + 2] + w2 * PN[ic * 3 + 2];
-              var tt = 0.5 - (X - cen[0]) / lenL;
-              var hh = 0.5 + (Y - cen[1]) / lenU;
-              var aw = Math.abs(NZ);
-              var onFrontLip = (hh < 0.13 && Math.abs((Z - cen[2]) / (lenW * 0.5)) > 0.42 && tt < 0.14);
-              if ((aw > 0.24 && !(tt < 0.34 && aw < 0.45)) || onFrontLip) {
-                var sx = Math.max(0, Math.min(SW - 1, Math.round(tt * (SW - 1))));
-                var sy = Math.max(0, Math.min(SH - 1, Math.round((1 - hh) * (SH - 1))));
-                var so = (sy * SW + sx) * 4;
-                if (sD[so + 3] > 1) {
-                  var al = sD[so + 3] / 255;
-                  var o2 = (py * T + pxx) * 4;
-                  pix[o2] = Math.round(255 * (1 - al) + sD[so] * al);
-                  pix[o2 + 1] = Math.round(255 * (1 - al) + sD[so + 1] * al);
-                  pix[o2 + 2] = Math.round(255 * (1 - al) + sD[so + 2] * al);
+              var Rcol = SR, Gcol = SG, Bcol = SB;
+              if (pt.isMirror) {
+                Rcol = 19; Gcol = 29; Bcol = 58;
+              } else if (!pt.isProtected) {
+                var X = w0 * PU[ia * 3] + w1 * PU[ib * 3] + w2 * PU[ic * 3];
+                var Y = w0 * PU[ia * 3 + 1] + w1 * PU[ib * 3 + 1] + w2 * PU[ic * 3 + 1];
+                var Z = w0 * PU[ia * 3 + 2] + w1 * PU[ib * 3 + 2] + w2 * PU[ic * 3 + 2];
+                var NY = w0 * PN[ia * 3 + 1] + w1 * PN[ib * 3 + 1] + w2 * PN[ic * 3 + 1];
+                var NZ = w0 * PN[ia * 3 + 2] + w1 * PN[ib * 3 + 2] + w2 * PN[ic * 3 + 2];
+                var tt = 0.5 - (X - cen[0]) / lenL;
+                var hh = 0.5 + (Y - cen[1]) / lenU;
+                var absLat = Math.abs(Z - cen[2]) / (lenW * 0.5);
+                var aw = Math.abs(NZ);
+                var onHoodShoulder = (tt < 0.34 && (absLat < 0.74 && NY > 0.50 || aw < 0.45));
+                var inRearBumperMask = (tt > 0.89 && hh < 0.24 && aw < 0.55);
+                if (!onHoodShoulder && !inRearBumperMask && aw > 0.24) {
+                  var sx = Math.max(0, Math.min(SW - 1, Math.round(tt * (SW - 1))));
+                  var sy = Math.max(0, Math.min(SH - 1, Math.round((1 - hh) * (SH - 1))));
+                  var so = (sy * SW + sx) * 4;
+                  if (sD[so + 3] > 1) {
+                    var al = sD[so + 3] / 255;
+                    Rcol = Math.round(SR * (1 - al) + sD[so] * al);
+                    Gcol = Math.round(SG * (1 - al) + sD[so + 1] * al);
+                    Bcol = Math.round(SB * (1 - al) + sD[so + 2] * al);
+                  }
                 }
               }
+              var o2 = (py * T + pxx) * 4;
+              pix[o2] = Rcol; pix[o2 + 1] = Gcol; pix[o2 + 2] = Bcol; pix[o2 + 3] = 255;
+              mask[py * T + pxx] = 1;
             }
           }
         }
       }
+
+      // 6 轮 UV 边缘扩边膨胀，彻底杜绝接缝小黑点与锯齿
+      for (var it = 0; it < 6; it++) {
+        var snap = new Uint8ClampedArray(pix);
+        var grew = false;
+        for (var y2 = 1; y2 < T - 1; y2++) {
+          for (var x2 = 1; x2 < T - 1; x2++) {
+            var id = y2 * T + x2;
+            if (mask[id]) continue;
+            var srcId = -1;
+            if (mask[id - 1]) srcId = id - 1;
+            else if (mask[id + 1]) srcId = id + 1;
+            else if (mask[id - T]) srcId = id - T;
+            else if (mask[id + T]) srcId = id + T;
+            if (srcId < 0) continue;
+            var so2 = srcId * 4, dof = id * 4;
+            pix[dof] = snap[so2]; pix[dof + 1] = snap[so2 + 1]; pix[dof + 2] = snap[so2 + 2];
+            mask[id] = 2;
+            grew = true;
+          }
+        }
+        for (var k2 = 0; k2 < T * T; k2++) if (mask[k2] === 2) mask[k2] = 1;
+        if (!grew) break;
+      }
       actx.putImageData(img, 0, 0);
 
-      var srcTex = BASE_CARPAINT_MAP || Ne.ut_car_body_t_gm.value;
+      var srcTex = (BASE_SILVER_PROPS && BASE_SILVER_PROPS.map) || Ne.ut_car_body_t_gm.value;
       var tex = new srcTex.constructor(atlas);
       if (typeof tex.onUploadCallback !== 'function') tex.onUploadCallback = function () {};
       tex.image = atlas;
       if (tex.source) tex.source.data = atlas;
       tex.flipY = false;
+      if (tex.repeat) tex.repeat.set(1, 1);
+      if (tex.offset) tex.offset.set(0, 0);
       if ('colorSpace' in srcTex) tex.colorSpace = srcTex.colorSpace;
       if ('encoding' in srcTex) tex.encoding = srcTex.encoding;
       tex.wrapS = 1001; tex.wrapT = 1001;
+      tex.generateMipmaps = true;
       tex.needsUpdate = true;
       ultraPoliceTex = tex;
 
@@ -11000,8 +11101,8 @@ void main() {
       var MeshCls = paintMeshes[0].constructor;
       var GeoCls = paintMeshes[0].geometry.constructor;
       var AttrCls = paintMeshes[0].geometry.attributes.position.constructor;
-      var MatCls = ultraCarPaintMats[0].constructor;
-      var GrpCls = ultraNode.constructor;
+      var MatCls = ultraSilverCarPaintMats[0].constructor;
+      var GrpCls = ultraSilverNode.constructor;
       var protoPos = paintMeshes[0].geometry.attributes.position;
       var protoNor = paintMeshes[0].geometry.attributes.normal || protoPos;
       var protoUv = paintMeshes[0].geometry.attributes.uv || protoPos;
@@ -11030,38 +11131,80 @@ void main() {
         var mesh = api.buildSurfaceDecal(paintParts, m);
         if (mesh) ultraPoliceDecals.add(mesh);
       }
-      addUD({ name: 'uHood', O: carPos(0.172, 0.52, 0), U: [0, 0, -1], V: [-1, 0, 0], N: [0, 1, 0], halfW: 0.44, halfH: 0.44, maxD: 0.35, minDot: 0.45, offset: 0.0022, tex: api.createHoodTex(Ne.ut_car_body_t_gm.value) });
-      addUD({ name: 'uLBadge', O: carPos(0.452, 0.388, -0.88), U: [-1, 0, 0], V: [0, 1, 0], N: [0, 0, -1], halfW: 0.145, halfH: 0.195, maxD: 0.35, minDot: 0.35, offset: 0.0022, tex: api.createBadgeTex(Ne.ut_car_body_t_gm.value) });
-      addUD({ name: 'uLGongAn', O: carPos(0.640, 0.382, -0.88), U: [-1, 0, 0], V: [0, 1, 0], N: [0, 0, -1], halfW: 0.255, halfH: 0.130, maxD: 0.35, minDot: 0.35, offset: 0.0022, tex: api.createGongAnTex(Ne.ut_car_body_t_gm.value) });
-      addUD({ name: 'uRBadge', O: carPos(0.452, 0.388, 0.88), U: [1, 0, 0], V: [0, 1, 0], N: [0, 0, 1], halfW: 0.145, halfH: 0.195, maxD: 0.35, minDot: 0.35, offset: 0.0022, tex: api.createBadgeTex(Ne.ut_car_body_t_gm.value) });
-      addUD({ name: 'uRGongAn', O: carPos(0.640, 0.382, 0.88), U: [1, 0, 0], V: [0, 1, 0], N: [0, 0, 1], halfW: 0.255, halfH: 0.130, maxD: 0.35, minDot: 0.35, offset: 0.0022, tex: api.createGongAnTex(Ne.ut_car_body_t_gm.value) });
-      ultraNode.add(ultraPoliceDecals);
+      addUD({ name: 'uHood', O: carPos(0.182, 0.52, 0), U: [0, 0, -1], V: [-1, 0, 0], N: [0, 1, 0], halfW: 0.20, halfH: 0.18, maxD: 0.35, minDot: 0.45, offset: 0.0024, tex: api.createHoodTex(Ne.ut_car_body_t_gm.value) });
+      addUD({ name: 'uLBadge', O: carPos(0.452, 0.388, -0.88), U: [-1, 0, 0], V: [0, 1, 0], N: [0, 0, -1], halfW: 0.145, halfH: 0.195, maxD: 0.35, minDot: 0.35, offset: 0.0024, tex: api.createBadgeTex(Ne.ut_car_body_t_gm.value) });
+      addUD({ name: 'uLGongAn', O: carPos(0.640, 0.382, -0.88), U: [-1, 0, 0], V: [0, 1, 0], N: [0, 0, -1], halfW: 0.255, halfH: 0.130, maxD: 0.35, minDot: 0.35, offset: 0.0024, tex: api.createGongAnTex(Ne.ut_car_body_t_gm.value) });
+      addUD({ name: 'uRBadge', O: carPos(0.452, 0.388, 0.88), U: [1, 0, 0], V: [0, 1, 0], N: [0, 0, 1], halfW: 0.145, halfH: 0.195, maxD: 0.35, minDot: 0.35, offset: 0.0024, tex: api.createBadgeTex(Ne.ut_car_body_t_gm.value) });
+      addUD({ name: 'uRGongAn', O: carPos(0.640, 0.382, 0.88), U: [1, 0, 0], V: [0, 1, 0], N: [0, 0, 1], halfW: 0.255, halfH: 0.130, maxD: 0.35, minDot: 0.35, offset: 0.0024, tex: api.createGongAnTex(Ne.ut_car_body_t_gm.value) });
+      ultraSilverNode.add(ultraPoliceDecals);
+    }
+
+    function ensureSilverLoaded(cb) {
+      if (ultraSilverNode) {
+        cb();
+        return;
+      }
+      if (ultraSilverLoading) return;
+      ultraSilverLoading = true;
+      showToast('正在加载太空银基础模型...');
+      viewer.loadAsset({ url: './1.0.1/mesh/sm_car_ultra_silver.glb' }).then(function (asset) {
+        ultraSilverLoading = false;
+        asset._isSilver = true;
+        ultraSilverNode = alignUltraToStudio(asset);
+        S.ultraSilverNode = ultraSilverNode;
+        addObjectToScene(ultraSilverNode);
+        cb();
+      }).catch(function (err) {
+        ultraSilverLoading = false;
+        console.error('[ultra-silver] load failed:', err);
+        showToast('模型加载失败，请重试');
+      });
     }
 
     Ct.on('ULTRA_COLOR', function (colorKey) {
       if (colorKey === 'yellow') {
-        for (var i = 0; i < ultraCarPaintMats.length; i++) {
-          if (ultraCarPaintMats[i].color && BASE_CARPAINT_HEX !== null) {
-            ultraCarPaintMats[i].color.setHex(BASE_CARPAINT_HEX);
-          }
-          if (BASE_CARPAINT_MAP) {
-            ultraCarPaintMats[i].map = BASE_CARPAINT_MAP;
-            ultraCarPaintMats[i].needsUpdate = true;
-          }
-        }
+        if (ultraSilverNode) ultraSilverNode.visible = false;
+        if (ultraNode) ultraNode.visible = true;
         if (ultraPoliceDecals) ultraPoliceDecals.visible = false;
         if (S.api) S.api.setUltraPoliceActive(false);
-      } else if (colorKey === 'police') {
-        buildUltraPolice();
-        for (var j = 0; j < ultraCarPaintMats.length; j++) {
-          if (ultraCarPaintMats[j].color) ultraCarPaintMats[j].color.setHex(0xffffff);
-          if (ultraPoliceTex) {
-            ultraCarPaintMats[j].map = ultraPoliceTex;
-            ultraCarPaintMats[j].needsUpdate = true;
+      } else if (colorKey === 'silver') {
+        ensureSilverLoaded(function () {
+          if (ultraNode) ultraNode.visible = false;
+          ultraSilverNode.visible = true;
+          for (var j = 0; j < ultraSilverFlankMeshes.length; j++) ultraSilverFlankMeshes[j].visible = true;
+          for (var i = 0; i < ultraSilverCarPaintMats.length; i++) {
+            var m = ultraSilverCarPaintMats[i];
+            if (BASE_SILVER_PROPS) {
+              if (m.color) m.color.setHex(BASE_SILVER_PROPS.color);
+              m.map = BASE_SILVER_PROPS.map;
+              m.aoMap = BASE_SILVER_PROPS.aoMap;
+              m.aoMapIntensity = BASE_SILVER_PROPS.aoMapIntensity;
+              m.metalness = BASE_SILVER_PROPS.metalness;
+              m.roughness = BASE_SILVER_PROPS.roughness;
+              m.needsUpdate = true;
+            }
           }
-        }
-        if (ultraPoliceDecals) ultraPoliceDecals.visible = true;
-        if (S.api) S.api.setUltraPoliceActive(true);
+          if (ultraPoliceDecals) ultraPoliceDecals.visible = false;
+          if (S.api) S.api.setUltraPoliceActive(false);
+        });
+      } else if (colorKey === 'police') {
+        ensureSilverLoaded(function () {
+          if (ultraNode) ultraNode.visible = false;
+          ultraSilverNode.visible = true;
+          buildUltraPolice();
+          for (var j = 0; j < ultraSilverFlankMeshes.length; j++) ultraSilverFlankMeshes[j].visible = false;
+          for (var i = 0; i < ultraSilverCarPaintMats.length; i++) {
+            var m = ultraSilverCarPaintMats[i];
+            if (m.color) m.color.setHex(0xffffff);
+            if (ultraPoliceTex) m.map = ultraPoliceTex;
+            m.aoMap = null;
+            m.metalness = 0.72;
+            m.roughness = 0.14;
+            m.needsUpdate = true;
+          }
+          if (ultraPoliceDecals) ultraPoliceDecals.visible = true;
+          if (S.api) S.api.setUltraPoliceActive(true);
+        });
       }
     });
 
