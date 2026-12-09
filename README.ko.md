@@ -204,3 +204,14 @@ python -m http.server 8765
 - 원본 팀 웹사이트: [www.gamemcu.com](https://www.gamemcu.com)
 - **SU7 Ultra 3D 모델 출처**: 모델 자산을 제공해 주신 Sketchfab 크리에이터 **ddiaz-design**께 감사드립니다
 - 프로필: [https://sketchfab.com/ddiaz-design](https://sketchfab.com/ddiaz-design)
+
+---
+
+## 저작권 고지
+
+이 프로젝트(Three.js 장면 코드, 인터랙션 로직, 모든 경찰차 도색 텍스처 포함)의 저작권은 저자에게 있습니다.
+
+- **출처 표기 필수**: 재게시, 인용, 재배포 또는 수정 후 게시할 때는 저장소 링크 [github.com/Zihium/su7-3D](https://github.com/Zihium/su7-3D)와 저자 표기를 유지해 주세요.
+- **SU7 Ultra 경찰차 스킨은 저자 본인의 창작물입니다**: `docs/screenshots`에 나오는 Ultra 경찰차 전신 텍스처(보닛 `警察 POLICE` 표식, 네이비 대각선 허리선, 경찰 엠블럼과 `公安` 글자, 파랑·노랑 리어 스트라이프, 루프 경광등 렌즈 색상)는 이 프로젝트 저자가 직접 그리고 UV를 수작업으로 정렬한 것으로, 제3자의 기성 도색 소재를 사용하지 않았습니다.
+- **제3자 자산**: SU7 Ultra 3D 모델은 Sketchfab 크리에이터 **ddiaz-design**의 제공물이며 저작권은 원저작자에게 있습니다. 원본 SU7 프로젝트는 **Gamemcu** 팀에서 시작되었습니다. 이 프로젝트는 모델의 지오메트리 압축과 재질 재구성만 수행했으며, 모델 저작권이 이 프로젝트로 이전되지 않습니다.
+- **상업적 사용**: 상업 전시, 오프라인 전시 또는 유료 제품 통합 전에 저자에게 먼저 연락해 서면 허가를 받아 주세요.
