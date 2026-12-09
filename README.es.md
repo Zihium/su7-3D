@@ -215,3 +215,11 @@ Los derechos de autor de este proyecto —el código de la escena en Three.js, l
 - **La librea policial del SU7 Ultra es obra original del autor**: la textura de carrocería completa del Ultra en versión policial que aparece en `docs/screenshots` (el rótulo `警察 POLICE` del capó, la línea de cintura diagonal azul marino, el emblema policial y los caracteres `公安`, las franjas azul y amarillo de las aletas traseras y los colores de los difusores de la barra de luces) fue dibujada y alineada por UV a mano por el autor del proyecto, sin usar material de librea de terceros.
 - **Recursos de terceros**: el modelo 3D del SU7 Ultra proviene del creador de Sketchfab **ddiaz-design** y sus derechos quedan con el autor original; el proyecto SU7 original proviene del equipo **Gamemcu**. Este proyecto solo recomprime geometría y reconstruye materiales: los derechos del modelo no se transfieren con él.
 - **Uso comercial**: para exhibición comercial, exposiciones presenciales o integración en productos de pago, contacta antes con el autor para obtener permiso por escrito.
+
+### Patrocinio
+
+Si este proyecto te ha resultado útil, puedes invitar al autor a un café. Gracias por cualquier apoyo.
+
+| WeChat Pay | Alipay |
+| :---: | :---: |
+| <img src="docs/sponsor/wechat-pay.png" width="300" alt="Código QR de WeChat Pay"> | <img src="docs/sponsor/alipay.jpg" width="300" alt="Código QR de Alipay"> |
