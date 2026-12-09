@@ -1,14 +1,13 @@
 # Xiaomi SU7 / SU7 Ultra 3D 网页展厅（含警车涂装）
 
+[English](README.en.md) | [**简体中文**](README.md) | [繁體中文](README.zh-Hant.md) | [Русский](README.ru.md) | [Español](README.es.md) | [한국어](README.ko.md) | [日本語](README.ja.md)
+
 基于 Three.js 做的纯前端小米汽车 3D 展示页面。最早是在 [Gamemcu](https://www.bilibili.com/video/BV18x4y1m7Km/?spm_id_from=333.1387.upload.video_card.click) 版SU7 基础上重构了一套中国公安警车涂装，后来又陆陆续续把 **Xiaomi SU7 Ultra** 整车模型、三种车身涂装（闪电黄 / 太空银 / 警车版）、侧边车型切换、拍照模式和手机端手势操作都加了进来。
 
 **在线体验**：https://su7-3d.pages.dev/
-- **Wallpaper Engine动态壁纸**：
-  https://steamcommunity.com/sharedfiles/filedetails/?id=3852326714
-- **项目参考与致谢**：
-- 本项目源自 **Gamemcu** 团队的项目
-- 原视频地址：[bilibili.com/video/BV18x4y1m7Km](https://www.bilibili.com/video/BV18x4y1m7Km/?spm_id_from=333.1387.upload.video_card.click)
-- 原团队网站：[www.gamemcu.com)
+
+**Wallpaper Engine 动态壁纸**：https://steamcommunity.com/sharedfiles/filedetails/?id=3852326714
+
 ---
 
 ## Xiaomi SU7 Ultra 2025 多配色展示
@@ -170,9 +169,8 @@ python -m http.server 8765
 
 ---
 
-## 模型来源与轻量化压缩实现
+## 模型来源与轻量化压缩
 
-- **SU7 Ultra 3D 模型来源**：感谢 Sketchfab 创作者 **ddiaz-design** 提供的模型资产，主页地址：[https://sketchfab.com/ddiaz-design](https://sketchfab.com/ddiaz-design)。
 - **模型压缩与轻量化方案**：
   - 原始 GLB 资产中超过 21–23 MB 为未压缩的 `Float32` 几何顶点与拓扑缓冲数据。本项目在保留全部原有材质节点（含 `KHR_materials_clearcoat`、`KHR_materials_transmission`、`KHR_materials_specular`）及 `EXT_texture_webp` 纹理编码的基础上，对全部三角网格图元（Primitive）实施了基于 **`KHR_draco_mesh_compression`** 的高精度有损量化编码：
     - 顶点位置（`POSITION`）：**14-bit** 量化精度
@@ -181,3 +179,34 @@ python -m http.server 8765
   - 同时重构 GLB 二进制块（Binary Chunk）与 `accessor` / `bufferView` 索引映射，剔除冗余未压缩几何缓冲，使浏览器端通过 WebAssembly Draco 解码器实时还原高精度曲面细节：
     - `sm_car_ultra.glb`：**23.64 MB → 3.68 MB**（体积缩减 **84.5%**）
     - `sm_car_ultra_silver.glb`：**24.85 MB → 3.15 MB**（体积缩减 **87.3%**）
+
+---
+
+---
+
+## 项目参考与致谢
+
+- 本项目源自 **Gamemcu** 团队项目
+- 原视频地址：[bilibili.com/video/BV18x4y1m7Km](https://www.bilibili.com/video/BV18x4y1m7Km/?spm_id_from=333.1387.upload.video_card.click)
+- 原团队网站：[www.gamemcu.com](https://www.gamemcu.com)
+- **SU7 Ultra 3D 模型来源**：感谢 Sketchfab 创作者 **ddiaz-design** 提供的模型资产
+- 主页地址：[https://sketchfab.com/ddiaz-design](https://sketchfab.com/ddiaz-design)
+
+---
+
+## 版权声明
+
+本项目（含 Three.js 场景代码、交互逻辑与全部警车涂装贴图）版权归作者所有。
+
+- **使用时请注明来源**：转载、引用、二次分发或修改后发布，请保留仓库链接 [github.com/Zihium/su7-3D](https://github.com/Zihium/su7-3D) 与作者署名。
+- **SU7 Ultra 警车皮肤为本人原创**：`docs/screenshots` 中展示的 Ultra 警车整车贴图（机盖 `警察 POLICE` 标识、藏蓝斜向腰线、警徽与 `公安` 字样、蓝黄双色延伸条纹、车顶警示灯灯罩配色）由本项目作者独立绘制并手工对齐 UV，未使用任何第三方现成涂装素材。
+- **第三方资产**：SU7 Ultra 3D 模型来自 Sketchfab 创作者 **ddiaz-design**，版权归原作者；SU7 原始项目源自 **Gamemcu** 团队。本项目仅对模型做了几何压缩与材质重建，模型版权不随本项目转移。
+- **商业使用**：商业展示、线下展览或集成进付费产品前，请先联系作者取得书面授权。
+
+### 赞助支持
+
+如果这个项目对你有帮助，欢迎请作者喝杯咖啡，感谢每一份支持。
+
+| 微信支付 | 支付宝 |
+| :---: | :---: |
+| <img src="docs/sponsor/wechat-pay.png" width="300" alt="微信收款码"> | <img src="docs/sponsor/alipay.jpg" width="300" alt="支付宝收款码"> |
