@@ -19,6 +19,8 @@
     var ultraLoading = false;
     var ultraSilverNode = null;
     var ultraSilverLoading = false;
+    var vgtNode = null;
+    var vgtLoading = false;
     var ultraWheels = [];
     var ultraSilverWheels = [];
     var ultraCarPaintMats = [];
@@ -223,6 +225,51 @@
       return pivot;
     }
 
+    function alignVgtToStudio(rawAsset) {
+      var GrpCls = Ne.sm_car.constructor;
+      var V3 = Ne.sm_car.position.constructor;
+      var pivot = new GrpCls();
+      pivot.name = 'sm_vision_gt_pivot';
+
+      rawAsset.rotation.set(0, 0, 0);
+      rawAsset.updateMatrixWorld(true);
+
+      var mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
+      var v = new V3();
+      rawAsset.traverse(function (o) {
+        if (!o.isMesh) return;
+        if (Ne.PlaneReflectLayer !== undefined) o.layers.enable(Ne.PlaneReflectLayer);
+        o.frustumCulled = false;
+        var mats = Array.isArray(o.material) ? o.material : [o.material];
+        for (var mi = 0; mi < mats.length; mi++) {
+          var m = mats[mi];
+          if (!m) continue;
+          if ('envMapIntensity' in m) m.envMapIntensity = 1.4;
+          applyUltraDiscard(m);
+        }
+        var geo = o.geometry;
+        if (!geo || !geo.attributes || !geo.attributes.position) return;
+        var pos = geo.attributes.position;
+        var mw = o.matrixWorld;
+        var step = pos.count > 12000 ? 4 : 1;
+        for (var i = 0; i < pos.count; i += step) {
+          v.fromBufferAttribute(pos, i).applyMatrix4(mw);
+          if (v.x < mn[0]) mn[0] = v.x; if (v.y < mn[1]) mn[1] = v.y; if (v.z < mn[2]) mn[2] = v.z;
+          if (v.x > mx[0]) mx[0] = v.x; if (v.y > mx[1]) mx[1] = v.y; if (v.z > mx[2]) mx[2] = v.z;
+        }
+      });
+
+      var lenX = mx[0] - mn[0];
+      var sc = (lenX > 0.001 && isFinite(lenX)) ? (5.05 / lenX) : 1.0;
+      rawAsset.scale.setScalar(sc);
+      var cx = (mn[0] + mx[0]) * 0.5 * sc;
+      var cz = (mn[2] + mx[2]) * 0.5 * sc;
+      var minY = mn[1] * sc;
+      rawAsset.position.set(-cx, -minY, -cz);
+      pivot.add(rawAsset);
+      return pivot;
+    }
+
     function spinUltraWheelsLoop() {
       var lastT = performance.now();
       function tick(now) {
@@ -264,6 +311,7 @@
         activeModel = 'su7';
         if (ultraNode) ultraNode.visible = false;
         if (ultraSilverNode) ultraSilverNode.visible = false;
+        if (vgtNode) vgtNode.visible = false;
         Ne.sm_car.visible = true;
         swapSizeDimensionTexture('su7');
         Ct.emit('SWITCH_CAR_MODEL', 'su7');
@@ -272,10 +320,53 @@
         return;
       }
 
+      if (modelId === 'vgt') {
+        if (vgtNode) {
+          activeModel = 'vgt';
+          Ne.sm_car.visible = false;
+          if (ultraNode) ultraNode.visible = false;
+          if (ultraSilverNode) ultraSilverNode.visible = false;
+          vgtNode.visible = true;
+          swapSizeDimensionTexture('su7');
+          Ct.emit('SWITCH_CAR_MODEL', 'vgt');
+          updateSidebarSelection();
+          closeSidebar();
+          return;
+        }
+        if (vgtLoading) return;
+        vgtLoading = true;
+        updateSidebarSelection();
+        showToast('正在加载 XIAOMI Vision GT 模型...');
+        viewer.loadAsset({ url: './1.0.1/mesh/sm_vision_gt.glb' }).then(function (asset) {
+          vgtLoading = false;
+          vgtNode = alignVgtToStudio(asset);
+          S.vgtNode = vgtNode;
+          addObjectToScene(vgtNode);
+          activeModel = 'vgt';
+          Ne.sm_car.visible = false;
+          if (ultraNode) ultraNode.visible = false;
+          if (ultraSilverNode) ultraSilverNode.visible = false;
+          vgtNode.visible = true;
+          swapSizeDimensionTexture('su7');
+          Ct.emit('SWITCH_CAR_MODEL', 'vgt');
+          updateSidebarSelection();
+          closeSidebar();
+          showToast('已切换至 XIAOMI Vision GT');
+          if (typeof applyWeSceneProps === 'function') applyWeSceneProps();
+        }).catch(function (err) {
+          vgtLoading = false;
+          updateSidebarSelection();
+          console.error('[vgt] load failed:', err);
+          showToast('Vision GT 模型加载失败，请检查网络后重试');
+        });
+        return;
+      }
+
       // 切换到 XIAOMI SU7 Ultra 2025
       if (ultraNode) {
         activeModel = 'ultra';
         Ne.sm_car.visible = false;
+        if (vgtNode) vgtNode.visible = false;
         ultraNode.visible = true;
         swapSizeDimensionTexture('ultra');
         Ct.emit('SWITCH_CAR_MODEL', 'ultra');
@@ -642,6 +733,13 @@
           '</div>' +
           '<span class="sb-badge">切换</span>' +
         '</button>' +
+        '<button type="button" class="sb-card" data-model="vgt">' +
+          '<div class="sb-card-main">' +
+            '<img class="sb-logo-img sb-logo-vgt" src="./1.0.1/texture/t_vision_gt_logo.png" alt="XIAOMI Vision GT" />' +
+            '<div class="sb-card-sub">概念超跑</div>' +
+          '</div>' +
+          '<span class="sb-badge">切换</span>' +
+        '</button>' +
       '</div>' +
       '<div class="sb-section">' +
         '<div class="sb-label">功能模式</div>' +
@@ -713,7 +811,7 @@
           if (badge) badge.textContent = '当前';
         } else {
           c.classList.remove('active');
-          if (badge) badge.textContent = (m === 'ultra' && ultraLoading) ? '加载中...' : '切换';
+          if (badge) badge.textContent = ((m === 'ultra' && ultraLoading) || (m === 'vgt' && vgtLoading)) ? '加载中...' : '切换';
         }
       }
     }
@@ -1150,6 +1248,8 @@
         if (weState.ultraColor === 'silver') clockEl.style.color = '#dce3ec';
         else if (weState.ultraColor === 'police') clockEl.style.color = '#eef4ff';
         else clockEl.style.color = '#ffe853';
+      } else if (activeModel === 'vgt') {
+        clockEl.style.color = '#dce3ec';
       } else {
         clockEl.style.color = weState.su7ColorHex || '#25d6e9';
       }

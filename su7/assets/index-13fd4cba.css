@@ -574,6 +574,11 @@ html, body, #root, canvas {
   height: 0.95rem;
 }
 
+.sb-logo-vgt {
+  height: 1.05rem;
+  filter: invert(1) brightness(1.15);
+}
+
 .sb-logo-ultra {
   height: 2.85rem;
   margin: -0.55rem 0 -0.3rem 0;

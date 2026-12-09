@@ -26,6 +26,10 @@
 					{
 						"label": "XIAOMI SU7 Ultra 2025",
 						"value": "ultra"
+					},
+					{
+						"label": "XIAOMI Vision GT",
+						"value": "vgt"
 					}
 				]
 			},
