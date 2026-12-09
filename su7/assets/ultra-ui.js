@@ -1236,18 +1236,35 @@
     }
 
     var weAppliedOnce = false;
+    var isApplyingWeProps = false;
     Ct.on(Ct.UPDATESHOWINGSTATE, function (st) {
       if (st >= 2) {
-        applyWeSceneProps();
         if (!weAppliedOnce) {
           weAppliedOnce = true;
-          setTimeout(applyWeSceneProps, 150);
+          isApplyingWeProps = true;
+          applyWeSceneProps();
+          isApplyingWeProps = false;
+          setTimeout(function () {
+            isApplyingWeProps = true;
+            applyWeSceneProps();
+            isApplyingWeProps = false;
+          }, 150);
+        } else if (!isApplyingWeProps) {
+          weState.props.viewstate = String(st);
+          saveWePrefs();
         }
       }
     });
-    if ((Ct.currentShowingState || 0) >= 2) {
+    if ((Ct.currentShowingState || 0) >= 2 && !weAppliedOnce) {
+      weAppliedOnce = true;
+      isApplyingWeProps = true;
       applyWeSceneProps();
-      setTimeout(applyWeSceneProps, 150);
+      isApplyingWeProps = false;
+      setTimeout(function () {
+        isApplyingWeProps = true;
+        applyWeSceneProps();
+        isApplyingWeProps = false;
+      }, 150);
     }
 
     var weCvs = (viewer && viewer.canvas) || document.querySelector('#root canvas');
