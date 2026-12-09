@@ -215,3 +215,11 @@ python -m http.server 8765
 - **SU7 Ultra 警车皮肤为本人原创**：`docs/screenshots` 中展示的 Ultra 警车整车贴图（机盖 `警察 POLICE` 标识、藏蓝斜向腰线、警徽与 `公安` 字样、蓝黄双色延伸条纹、车顶警示灯灯罩配色）由本项目作者独立绘制并手工对齐 UV，未使用任何第三方现成涂装素材。
 - **第三方资产**：SU7 Ultra 3D 模型来自 Sketchfab 创作者 **ddiaz-design**，版权归原作者；SU7 原始项目源自 **Gamemcu** 团队。本项目仅对模型做了几何压缩与材质重建，模型版权不随本项目转移。
 - **商业使用**：商业展示、线下展览或集成进付费产品前，请先联系作者取得书面授权。
+
+### 赞助支持
+
+如果这个项目对你有帮助，欢迎请作者喝杯咖啡，感谢每一份支持。
+
+| 微信支付 | 支付宝 |
+| :---: | :---: |
+| <img src="docs/sponsor/wechat-pay.png" width="300" alt="微信收款码"> | <img src="docs/sponsor/alipay.jpg" width="300" alt="支付宝收款码"> |
