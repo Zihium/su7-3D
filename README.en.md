@@ -204,3 +204,14 @@ All model assets are compressed to under 25 MiB per file, so the project can be 
 - Original team site: [www.gamemcu.com](https://www.gamemcu.com)
 - **SU7 Ultra 3D model source**: thanks to Sketchfab creator **ddiaz-design** for the model assets
 - Profile: [https://sketchfab.com/ddiaz-design](https://sketchfab.com/ddiaz-design)
+
+---
+
+## Copyright Notice
+
+Copyright in this project — the Three.js scene code, the interaction logic and all police livery textures — belongs to its author.
+
+- **Attribution required**: if you repost, quote, redistribute or publish a modified version, keep the repository link [github.com/Zihium/su7-3D](https://github.com/Zihium/su7-3D) and credit the author.
+- **The SU7 Ultra police skin is the author's original work**: the full-body Ultra police texture shown in `docs/screenshots` (the `警察 POLICE` hood marking, navy diagonal waistline, police emblem and `公安` lettering, blue-and-yellow rear stripes, roof light-bar lens colours) was drawn and UV-aligned by hand by this project's author, with no third-party livery assets involved.
+- **Third-party assets**: the SU7 Ultra 3D model comes from Sketchfab creator **ddiaz-design**, and its copyright stays with the original author; the original SU7 project comes from the **Gamemcu** team. This project only recompresses geometry and rebuilds materials — model copyright does not transfer with it.
+- **Commercial use**: for commercial display, offline exhibitions or integration into paid products, contact the author for written permission first.
