@@ -303,6 +303,7 @@
         updateSidebarSelection();
         closeSidebar();
         showToast('已切换至 XIAOMI SU7 Ultra 2025');
+        if (typeof applyWeSceneProps === 'function') applyWeSceneProps();
       }).catch(function (err) {
         ultraLoading = false;
         updateSidebarSelection();
@@ -1088,8 +1089,94 @@
       autoOrbit: false,
       orbitSpeed: 0.45,
       paused: false,
+      timeMode: false,
+      clockSize: 100,
+      ultraColor: 'yellow',
+      su7ColorHex: '#25d6e9',
       props: {}
     };
+
+    var WE_PREFS_KEY = 'su7_we_prefs_v1';
+    function saveWePrefs() {
+      try {
+        localStorage.setItem(WE_PREFS_KEY, JSON.stringify({
+          props: weState.props,
+          autoOrbit: weState.autoOrbit,
+          orbitSpeed: weState.orbitSpeed,
+          timeMode: weState.timeMode,
+          clockSize: weState.clockSize,
+          hideui: document.body.classList.contains('su7-we-hideui'),
+          showcursor: !document.body.classList.contains('su7-we-nocursor')
+        }));
+      } catch (e) {}
+    }
+
+    function loadWePrefs() {
+      try {
+        var raw = localStorage.getItem(WE_PREFS_KEY);
+        if (!raw) return;
+        var saved = JSON.parse(raw);
+        if (saved.props) weState.props = Object.assign({}, saved.props, weState.props);
+        if (typeof saved.autoOrbit === 'boolean') weState.autoOrbit = saved.autoOrbit;
+        if (typeof saved.orbitSpeed === 'number') weState.orbitSpeed = saved.orbitSpeed;
+        if (typeof saved.timeMode === 'boolean') {
+          weState.timeMode = saved.timeMode;
+          document.body.classList.toggle('su7-we-timemode', weState.timeMode);
+        }
+        if (typeof saved.clockSize === 'number') weState.clockSize = saved.clockSize;
+        if (typeof saved.hideui === 'boolean') document.body.classList.toggle('su7-we-hideui', saved.hideui);
+        if (typeof saved.showcursor === 'boolean') document.body.classList.toggle('su7-we-nocursor', !saved.showcursor);
+      } catch (e) {}
+    }
+    loadWePrefs();
+
+    /* ------------------------------------------- 时间壁纸模式时钟（Airstrike 字体 + 随车漆变色） */
+    var clockEl = document.createElement('div');
+    clockEl.id = 'su7-we-clock';
+    document.body.appendChild(clockEl);
+
+    function updateClockText() {
+      var d = new Date();
+      var hh = ('00' + d.getHours()).slice(-2);
+      var mm = ('00' + d.getMinutes()).slice(-2);
+      clockEl.textContent = hh + ':' + mm;
+    }
+    updateClockText();
+    setInterval(updateClockText, 1000);
+
+    function syncClockStyle() {
+      clockEl.style.fontSize = 'calc(8.5vmin * ' + (weState.clockSize / 100) + ')';
+      if (activeModel === 'ultra') {
+        if (weState.ultraColor === 'silver') clockEl.style.color = '#dce3ec';
+        else if (weState.ultraColor === 'police') clockEl.style.color = '#eef4ff';
+        else clockEl.style.color = '#ffe853';
+      } else {
+        clockEl.style.color = weState.su7ColorHex || '#25d6e9';
+      }
+    }
+    syncClockStyle();
+
+    Ct.on(Ct.CHANGECOLOR, function (col, tcar) {
+      if (tcar) {
+        weState.su7ColorHex = '#ffffff';
+      } else if (col && typeof col.getHexString === 'function') {
+        var c = col.clone();
+        if (typeof c.convertLinearToSRGB === 'function') c.convertLinearToSRGB();
+        weState.su7ColorHex = '#' + c.getHexString();
+      }
+      syncClockStyle();
+    });
+    Ct.on('ULTRA_COLOR', function (ck) {
+      weState.ultraColor = ck || 'yellow';
+      weState.props.ultracolor = weState.ultraColor;
+      syncClockStyle();
+      saveWePrefs();
+    });
+    Ct.on('SWITCH_CAR_MODEL', function (m) {
+      weState.props.carmodel = m || 'su7';
+      syncClockStyle();
+      saveWePrefs();
+    });
 
     function isWallpaperEngine() {
       return !!(
@@ -1098,7 +1185,7 @@
         /WallpaperEngine/i.test(navigator.userAgent)
       );
     }
-    if (isWallpaperEngine()) {
+    if (isWallpaperEngine() && !localStorage.getItem(WE_PREFS_KEY)) {
       document.body.classList.add('su7-we-nocursor');
     }
 
@@ -1115,6 +1202,7 @@
         }
       }
       if (p.ultracolor !== undefined && activeModel === 'ultra') {
+        weState.ultraColor = p.ultracolor;
         Ct.emit('ULTRA_COLOR', p.ultracolor);
       }
       if (p.viewstate !== undefined) {
@@ -1135,6 +1223,7 @@
       if (p.policesiren !== undefined && S.api && S.api.setSiren) {
         S.api.setSiren(!!p.policesiren);
       }
+      syncClockStyle();
     }
 
     Ct.on(Ct.UPDATESHOWINGSTATE, function (st) {
@@ -1174,9 +1263,18 @@
       if (properties.hideui !== undefined) {
         document.body.classList.toggle('su7-we-hideui', !!properties.hideui.value);
       }
+      if (properties.timemode !== undefined) {
+        weState.timeMode = !!properties.timemode.value;
+        document.body.classList.toggle('su7-we-timemode', weState.timeMode);
+      }
+      if (properties.clocksize !== undefined) {
+        weState.clockSize = Number(properties.clocksize.value) || 100;
+        syncClockStyle();
+      }
       if (properties.showcursor !== undefined) {
         document.body.classList.toggle('su7-we-nocursor', !properties.showcursor.value);
       }
+      saveWePrefs();
       applyWeSceneProps();
     };
     weBridge.onPaused = function (isPaused) {

@@ -662,16 +662,53 @@ body.su7-fpv-mode .police-controls {
   pointer-events: none !important;
 }
 
-/* Wallpaper Engine Pure Mode & Native Cursor */
+/* Wallpaper Engine Pure Mode, Time Mode & Native Cursor */
+@font-face {
+  font-family: 'Airstrike';
+  src: url('./airstrike.ttf') format('truetype');
+  font-display: swap;
+}
+
 body.su7-we-hideui .TopInfo-container,
 body.su7-we-hideui .StateTable-container,
 body.su7-we-hideui .ColorBar-container,
 body.su7-we-hideui .Logo-container,
 body.su7-we-hideui .police-controls,
 body.su7-we-hideui #su7-menu-btn,
-body.su7-we-hideui #su7-sidebar {
+body.su7-we-hideui #su7-sidebar,
+body.su7-we-timemode .TopInfo-container,
+body.su7-we-timemode .StateTable-container,
+body.su7-we-timemode .ColorBar-container,
+body.su7-we-timemode .Logo-container,
+body.su7-we-timemode .police-controls,
+body.su7-we-timemode #su7-menu-btn,
+body.su7-we-timemode #su7-sidebar {
   opacity: 0 !important;
   pointer-events: none !important;
+}
+
+#su7-we-clock {
+  position: fixed;
+  top: 7.5vmin;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: none;
+  font-family: 'Airstrike', sans-serif;
+  font-size: 8.5vmin;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: #25d6e9;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+  white-space: nowrap;
+  transition: color 0.35s ease;
+}
+
+body.su7-we-timemode #su7-we-clock {
+  display: block;
 }
 
 body.su7-we-nocursor,
