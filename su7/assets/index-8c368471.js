@@ -11799,6 +11799,15 @@ void main() {
         if (typeof c.convertLinearToSRGB === 'function') c.convertLinearToSRGB();
         weState.su7ColorHex = '#' + c.getHexString();
       }
+      if (S.b4 && activeModel === 'su7') {
+        for (var bi = 0; bi < S.b4.length; bi++) {
+          if (S.b4[bi].col === col && S.b4[bi].tcar === tcar) {
+            weState.props.su7color = String(bi);
+            saveWePrefs();
+            break;
+          }
+        }
+      }
       syncClockStyle();
     });
     Ct.on('ULTRA_COLOR', function (ck) {
@@ -11861,9 +11870,27 @@ void main() {
       syncClockStyle();
     }
 
+    var weAppliedOnce = false;
     Ct.on(Ct.UPDATESHOWINGSTATE, function (st) {
-      if (st >= 2) applyWeSceneProps();
+      if (st >= 2) {
+        applyWeSceneProps();
+        if (!weAppliedOnce) {
+          weAppliedOnce = true;
+          setTimeout(applyWeSceneProps, 150);
+        }
+      }
     });
+    if ((Ct.currentShowingState || 0) >= 2) {
+      applyWeSceneProps();
+      setTimeout(applyWeSceneProps, 150);
+    }
+
+    var weCvs = (viewer && viewer.canvas) || document.querySelector('#root canvas');
+    if (weCvs) {
+      weCvs.addEventListener('webglcontextlost', function (e) {
+        e.preventDefault();
+      }, false);
+    }
 
     (function startWeOrbitLoop() {
       var last = performance.now();
