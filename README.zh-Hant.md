@@ -215,3 +215,11 @@ python -m http.server 8765
 - **SU7 Ultra 警車塗裝為本人原創**：`docs/screenshots` 中展示的 Ultra 警車整車貼圖（機蓋 `警察 POLICE` 標識、藏藍斜向腰線、警徽與 `公安` 字樣、藍黃雙色延伸條紋、車頂警示燈燈罩配色）由本專案作者獨立繪製並手工對齊 UV，未使用任何第三方現成塗裝素材。
 - **第三方資產**：SU7 Ultra 3D 模型來自 Sketchfab 創作者 **ddiaz-design**，版權歸原作者；SU7 原始專案源自 **Gamemcu** 團隊。本專案僅對模型做了幾何壓縮與材質重建，模型版權不隨本專案轉移。
 - **商業使用**：商業展示、線下展覽或整合進付費產品前，請先聯繫作者取得書面授權。
+
+### 贊助支持
+
+如果這個專案對你有幫助，歡迎請作者喝杯咖啡，感謝每一份支持。
+
+| 微信支付 | 支付寶 |
+| :---: | :---: |
+| <img src="docs/sponsor/wechat-pay.png" width="300" alt="微信收款碼"> | <img src="docs/sponsor/alipay.jpg" width="300" alt="支付寶收款碼"> |
