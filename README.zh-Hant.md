@@ -204,3 +204,14 @@ python -m http.server 8765
 - 原團隊網站：[www.gamemcu.com](https://www.gamemcu.com)
 - **SU7 Ultra 3D 模型來源**：感謝 Sketchfab 創作者 **ddiaz-design** 提供的模型資產
 - 主頁位址：[https://sketchfab.com/ddiaz-design](https://sketchfab.com/ddiaz-design)
+
+---
+
+## 版權聲明
+
+本專案（含 Three.js 場景程式碼、互動邏輯與全部警車塗裝貼圖）版權歸作者所有。
+
+- **使用時請註明來源**：轉載、引用、二次分發或修改後發布，請保留倉庫連結 [github.com/Zihium/su7-3D](https://github.com/Zihium/su7-3D) 與作者署名。
+- **SU7 Ultra 警車塗裝為本人原創**：`docs/screenshots` 中展示的 Ultra 警車整車貼圖（機蓋 `警察 POLICE` 標識、藏藍斜向腰線、警徽與 `公安` 字樣、藍黃雙色延伸條紋、車頂警示燈燈罩配色）由本專案作者獨立繪製並手工對齊 UV，未使用任何第三方現成塗裝素材。
+- **第三方資產**：SU7 Ultra 3D 模型來自 Sketchfab 創作者 **ddiaz-design**，版權歸原作者；SU7 原始專案源自 **Gamemcu** 團隊。本專案僅對模型做了幾何壓縮與材質重建，模型版權不隨本專案轉移。
+- **商業使用**：商業展示、線下展覽或整合進付費產品前，請先聯繫作者取得書面授權。
