@@ -204,3 +204,14 @@ Todos los recursos de los modelos están comprimidos por debajo de 25 MiB por ar
 - Web del equipo original: [www.gamemcu.com](https://www.gamemcu.com)
 - **Origen del modelo 3D del SU7 Ultra**: gracias al creador de Sketchfab **ddiaz-design** por ceder los recursos del modelo
 - Perfil: [https://sketchfab.com/ddiaz-design](https://sketchfab.com/ddiaz-design)
+
+---
+
+## Aviso de derechos de autor
+
+Los derechos de autor de este proyecto —el código de la escena en Three.js, la lógica de interacción y todas las texturas de la librea policial— pertenecen a su autor.
+
+- **Es obligatorio citar la fuente**: si republicas, citas, redistribuyes o publicas una versión modificada, conserva el enlace al repositorio [github.com/Zihium/su7-3D](https://github.com/Zihium/su7-3D) y acredita al autor.
+- **La librea policial del SU7 Ultra es obra original del autor**: la textura de carrocería completa del Ultra en versión policial que aparece en `docs/screenshots` (el rótulo `警察 POLICE` del capó, la línea de cintura diagonal azul marino, el emblema policial y los caracteres `公安`, las franjas azul y amarillo de las aletas traseras y los colores de los difusores de la barra de luces) fue dibujada y alineada por UV a mano por el autor del proyecto, sin usar material de librea de terceros.
+- **Recursos de terceros**: el modelo 3D del SU7 Ultra proviene del creador de Sketchfab **ddiaz-design** y sus derechos quedan con el autor original; el proyecto SU7 original proviene del equipo **Gamemcu**. Este proyecto solo recomprime geometría y reconstruye materiales: los derechos del modelo no se transfieren con él.
+- **Uso comercial**: para exhibición comercial, exposiciones presenciales o integración en productos de pago, contacta antes con el autor para obtener permiso por escrito.
