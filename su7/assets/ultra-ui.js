@@ -38,6 +38,7 @@
     var ultraPoliceDecals = null;
     var origSizeMap = null;
     var ultraSizeMap = null;
+    var vgtSizeMap = null;
 
     function swapSizeDimensionTexture(modelId) {
       try {
@@ -49,6 +50,37 @@
             sizeMat.map = origSizeMap;
             sizeMat.needsUpdate = true;
           }
+          return;
+        }
+        if (modelId === 'vgt') {
+          if (vgtSizeMap) {
+            sizeMat.map = vgtSizeMap;
+            sizeMat.needsUpdate = true;
+            return;
+          }
+          var vimg = new Image();
+          vimg.onload = function () {
+            var src = origSizeMap;
+            var tex = new src.constructor(vimg);
+            if (typeof tex.onUploadCallback !== 'function') tex.onUploadCallback = function () {};
+            tex.image = vimg;
+            if (tex.source) tex.source.data = vimg;
+            tex.flipY = src.flipY;
+            if ('colorSpace' in src) tex.colorSpace = src.colorSpace;
+            if ('encoding' in src) tex.encoding = src.encoding;
+            tex.wrapS = src.wrapS;
+            tex.wrapT = src.wrapT;
+            tex.magFilter = src.magFilter;
+            tex.minFilter = src.minFilter;
+            tex.generateMipmaps = src.generateMipmaps;
+            tex.needsUpdate = true;
+            vgtSizeMap = tex;
+            if (activeModel === 'vgt') {
+              sizeMat.map = vgtSizeMap;
+              sizeMat.needsUpdate = true;
+            }
+          };
+          vimg.src = './1.0.1/texture/t_vision_gt_size.png';
           return;
         }
         if (ultraSizeMap) {
@@ -349,7 +381,7 @@
         if (vgtNode) {
           activeModel = 'vgt';
           showOnlyModel('vgt');
-          swapSizeDimensionTexture('su7');
+          swapSizeDimensionTexture('vgt');
           Ct.emit('SWITCH_CAR_MODEL', 'vgt');
           updateSidebarSelection();
           closeSidebar();
@@ -374,7 +406,7 @@
           }
           activeModel = 'vgt';
           showOnlyModel('vgt');
-          swapSizeDimensionTexture('su7');
+          swapSizeDimensionTexture('vgt');
           Ct.emit('SWITCH_CAR_MODEL', 'vgt');
           updateSidebarSelection();
           closeSidebar();
@@ -760,14 +792,14 @@
         '</button>' +
         '<button type="button" class="sb-card" data-model="ultra">' +
           '<div class="sb-card-main">' +
-            '<img class="sb-logo-img sb-logo-ultra" src="./1.0.1/texture/t_su7_ultra_logo.png" alt="XIAOMI SU7 Ultra 2025" />' +
+            '<img class="sb-logo-img sb-logo-ultra" src="./1.0.1/texture/t_su7_ultra_logo_sb.webp" alt="XIAOMI SU7 Ultra 2025" />' +
             '<div class="sb-card-sub">2025 款赛道性能版</div>' +
           '</div>' +
           '<span class="sb-badge">切换</span>' +
         '</button>' +
         '<button type="button" class="sb-card" data-model="vgt">' +
           '<div class="sb-card-main">' +
-            '<img class="sb-logo-img sb-logo-vgt" src="./1.0.1/texture/t_vision_gt_logo.png" alt="XIAOMI Vision GT" />' +
+            '<img class="sb-logo-img sb-logo-vgt" src="./1.0.1/texture/t_vision_gt_logo_sb.webp" alt="XIAOMI Vision GT" />' +
             '<div class="sb-card-sub">概念超跑</div>' +
           '</div>' +
           '<span class="sb-badge">切换</span>' +

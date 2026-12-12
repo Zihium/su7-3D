@@ -566,22 +566,13 @@ html, body, #root, canvas {
 .sb-logo-img {
   display: block;
   width: auto;
+  height: 0.9rem;
   object-fit: contain;
   margin-bottom: 0.25rem;
 }
 
-.sb-logo-su7 {
-  height: 0.95rem;
-}
-
 .sb-logo-vgt {
-  height: 1.05rem;
   filter: invert(1) brightness(1.15);
-}
-
-.sb-logo-ultra {
-  height: 2.85rem;
-  margin: -0.55rem 0 -0.3rem 0;
 }
 
 .sb-card:hover {
