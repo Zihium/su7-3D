@@ -14,7 +14,8 @@
     var Ne = S.Ne;
     var Ct = S.Ct;
     var viewer = S.viewer;
-    var activeModel = 'su7'; // 'su7' | 'ultra'
+    var activeModel = 'su7'; // 'su7' | 'ultra' | 'vgt'
+    var desiredModel = 'su7'; // 最后一次用户选择的目标车型，异步加载完成后只认这个值
     var ultraNode = null;
     var ultraLoading = false;
     var ultraSilverNode = null;
@@ -302,17 +303,41 @@
       }
     }
 
+    // 可见性统一收口：任何时刻只允许一个车模节点可见，避免异步加载期间多车叠在一起
+    function showOnlyModel(which) {
+      Ne.sm_car.visible = (which === 'su7');
+      if (ultraNode) ultraNode.visible = false;
+      if (ultraSilverNode) ultraSilverNode.visible = false;
+      if (vgtNode) vgtNode.visible = false;
+
+      if (which === 'ultra') {
+        var useSilver = !!(ultraSilverNode && typeof weState !== 'undefined' && weState &&
+          (weState.ultraColor === 'silver' || weState.ultraColor === 'police'));
+        if (useSilver) ultraSilverNode.visible = true;
+        else if (ultraNode) ultraNode.visible = true;
+        else if (ultraSilverNode) ultraSilverNode.visible = true;
+      } else if (which === 'vgt' && vgtNode) {
+        vgtNode.visible = true;
+      }
+    }
+
     function switchToModel(modelId) {
-      if (modelId === activeModel) {
+      if (modelId !== 'su7' && modelId !== 'ultra' && modelId !== 'vgt') modelId = 'su7';
+      // 先记录用户最终选择：异步加载回来时若这里已经变了，就不再抢占画面
+      desiredModel = modelId;
+
+      var ready = modelId === 'su7' ||
+        (modelId === 'ultra' && (ultraNode || ultraSilverNode)) ||
+        (modelId === 'vgt' && vgtNode);
+      if (modelId === activeModel && ready) {
+        showOnlyModel(modelId);
         closeSidebar();
         return;
       }
+
       if (modelId === 'su7') {
         activeModel = 'su7';
-        if (ultraNode) ultraNode.visible = false;
-        if (ultraSilverNode) ultraSilverNode.visible = false;
-        if (vgtNode) vgtNode.visible = false;
-        Ne.sm_car.visible = true;
+        showOnlyModel('su7');
         swapSizeDimensionTexture('su7');
         Ct.emit('SWITCH_CAR_MODEL', 'su7');
         updateSidebarSelection();
@@ -323,10 +348,7 @@
       if (modelId === 'vgt') {
         if (vgtNode) {
           activeModel = 'vgt';
-          Ne.sm_car.visible = false;
-          if (ultraNode) ultraNode.visible = false;
-          if (ultraSilverNode) ultraSilverNode.visible = false;
-          vgtNode.visible = true;
+          showOnlyModel('vgt');
           swapSizeDimensionTexture('su7');
           Ct.emit('SWITCH_CAR_MODEL', 'vgt');
           updateSidebarSelection();
@@ -339,14 +361,19 @@
         showToast('正在加载 XIAOMI Vision GT 模型...');
         viewer.loadAsset({ url: './1.0.1/mesh/sm_vision_gt.glb' }).then(function (asset) {
           vgtLoading = false;
-          vgtNode = alignVgtToStudio(asset);
-          S.vgtNode = vgtNode;
-          addObjectToScene(vgtNode);
+          if (!vgtNode) {
+            vgtNode = alignVgtToStudio(asset);
+            S.vgtNode = vgtNode;
+            addObjectToScene(vgtNode);
+          }
+          vgtNode.visible = false;
+          // 加载期间用户已经切到别的车型：保持隐藏，不覆盖当前选择
+          if (desiredModel !== 'vgt') {
+            updateSidebarSelection();
+            return;
+          }
           activeModel = 'vgt';
-          Ne.sm_car.visible = false;
-          if (ultraNode) ultraNode.visible = false;
-          if (ultraSilverNode) ultraSilverNode.visible = false;
-          vgtNode.visible = true;
+          showOnlyModel('vgt');
           swapSizeDimensionTexture('su7');
           Ct.emit('SWITCH_CAR_MODEL', 'vgt');
           updateSidebarSelection();
@@ -363,11 +390,9 @@
       }
 
       // 切换到 XIAOMI SU7 Ultra 2025
-      if (ultraNode) {
+      if (ultraNode || ultraSilverNode) {
         activeModel = 'ultra';
-        Ne.sm_car.visible = false;
-        if (vgtNode) vgtNode.visible = false;
-        ultraNode.visible = true;
+        showOnlyModel('ultra');
         swapSizeDimensionTexture('ultra');
         Ct.emit('SWITCH_CAR_MODEL', 'ultra');
         updateSidebarSelection();
@@ -383,12 +408,19 @@
       var url = './1.0.1/mesh/sm_car_ultra.glb';
       viewer.loadAsset({ url: url }).then(function (asset) {
         ultraLoading = false;
-        ultraNode = alignUltraToStudio(asset);
-        S.ultraNode = ultraNode;
-        addObjectToScene(ultraNode);
+        if (!ultraNode) {
+          ultraNode = alignUltraToStudio(asset);
+          S.ultraNode = ultraNode;
+          addObjectToScene(ultraNode);
+        }
+        ultraNode.visible = false;
+        // 加载期间用户已经切到别的车型：保持隐藏，不覆盖当前选择
+        if (desiredModel !== 'ultra') {
+          updateSidebarSelection();
+          return;
+        }
         activeModel = 'ultra';
-        Ne.sm_car.visible = false;
-        ultraNode.visible = true;
+        showOnlyModel('ultra');
         swapSizeDimensionTexture('ultra');
         Ct.emit('SWITCH_CAR_MODEL', 'ultra');
         updateSidebarSelection();
@@ -650,13 +682,13 @@
     Ct.on('ULTRA_COLOR', function (colorKey) {
       if (colorKey === 'yellow') {
         if (ultraSilverNode) ultraSilverNode.visible = false;
-        if (ultraNode) ultraNode.visible = true;
+        if (ultraNode) ultraNode.visible = (activeModel === 'ultra');
         if (ultraPoliceDecals) ultraPoliceDecals.visible = false;
         if (S.api) S.api.setUltraPoliceActive(false);
       } else if (colorKey === 'silver') {
         ensureSilverLoaded(function () {
           if (ultraNode) ultraNode.visible = false;
-          ultraSilverNode.visible = true;
+          ultraSilverNode.visible = (activeModel === 'ultra');
           for (var j = 0; j < ultraSilverFlankMeshes.length; j++) ultraSilverFlankMeshes[j].visible = true;
           for (var i = 0; i < ultraSilverCarPaintMats.length; i++) {
             var m = ultraSilverCarPaintMats[i];
@@ -676,7 +708,7 @@
       } else if (colorKey === 'police') {
         ensureSilverLoaded(function () {
           if (ultraNode) ultraNode.visible = false;
-          ultraSilverNode.visible = true;
+          ultraSilverNode.visible = (activeModel === 'ultra');
           buildUltraPolice();
           for (var j = 0; j < ultraSilverFlankMeshes.length; j++) ultraSilverFlankMeshes[j].visible = false;
           for (var i = 0; i < ultraSilverCarPaintMats.length; i++) {
@@ -1298,7 +1330,12 @@
       document.body.classList.add('su7-we-nocursor');
     }
 
+    // Wallpaper Engine 宿主是否已经下发过属性：普通网页里永远为 false，
+    // 这样浏览器打开时不会拿上一次会话缓存的车型把自己切到 Ultra / Vision GT。
+    var weHostActive = false;
+
     function applyWeSceneProps() {
+      if (!weHostActive) return;
       if ((Ct.currentShowingState || 0) < 2) return;
       var p = weState.props;
       if (p.carmodel !== undefined && p.carmodel !== activeModel) {
@@ -1394,6 +1431,8 @@
     var weBridge = window.__SU7_WE_BRIDGE || {};
     weBridge.onProperties = function (properties) {
       if (!properties) return;
+      // 走到这里说明是 Wallpaper Engine 宿主在推属性，才允许回放上次会话的车型/视角
+      weHostActive = true;
       if (properties.carmodel) weState.props.carmodel = properties.carmodel.value;
       if (properties.su7color) weState.props.su7color = properties.su7color.value;
       if (properties.ultracolor) weState.props.ultracolor = properties.ultracolor.value;
