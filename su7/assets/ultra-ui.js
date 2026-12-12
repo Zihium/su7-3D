@@ -80,7 +80,7 @@
               sizeMat.needsUpdate = true;
             }
           };
-          vimg.src = './1.0.1/texture/t_vision_gt_size.png?v=2';
+          vimg.src = './1.0.1/texture/t_vision_gt_size.png?v=3';
           return;
         }
         if (ultraSizeMap) {

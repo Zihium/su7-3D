@@ -10715,7 +10715,7 @@ void main() {
               sizeMat.needsUpdate = true;
             }
           };
-          vimg.src = './1.0.1/texture/t_vision_gt_size.png?v=2';
+          vimg.src = './1.0.1/texture/t_vision_gt_size.png?v=3';
           return;
         }
         if (ultraSizeMap) {
@@ -12201,6 +12201,7 @@ void main() {
     var dimLayer = null;
     var wheelPivots = [];
     var tirePivots = [];
+    var vgtFrameRings = [];
     var anim = { t: 0, mats: [], rings: [], windTex: null };
 
     var V3, M4, Q, GeoCls, AttrCls, MeshCls, GrpCls, InstCls, MatCls, ColorCls, TexCls;
@@ -12829,6 +12830,41 @@ void main() {
       return g;
     }
 
+    function buildVgtFrame(edgePts) {
+      var g = new GrpCls();
+      var body = makeDots(edgePts, 0x9fe8ff, 0.40, 0.0022, 0.0052, 5600, 1.0);
+      body.frustumCulled = false;
+      g.add(body);
+
+      var ringMat = makeGlowMaterial(0x7fe4ff, 0.65);
+      for (var w = 0; w < wheelPivots.length; w++) {
+        var c = wheelPivots[w].position;
+        var ring = new MeshCls(ringGeometry(0.355, 0.020, 190), ringMat.clone());
+        ring.rotation.x = Math.PI / 2;
+        ring.position.set(c.x, c.y, c.z);
+        ring.frustumCulled = false;
+        g.add(ring);
+        vgtFrameRings.push(ring);
+      }
+
+      var front = [];
+      for (var i = 0; i < 40; i++) {
+        front.push(dims.x1 + 0.02, 0.40 + Math.random() * 0.12, (Math.random() - 0.5) * 1.1);
+      }
+      g.add(makeDots(front, 0xffb347, 0.50, 0.005, 0.010, 40, 1.2));
+
+      var tail = [];
+      for (var j = 0; j < 240; j++) {
+        var f = Math.random();
+        var side = Math.random() > 0.5 ? 1 : -1;
+        tail.push(dims.x0 - 0.02 - f * 0.35, 0.47 + (Math.random() - 0.5) * 0.05, side * (0.48 + (Math.random() - 0.5) * 0.09));
+      }
+      g.add(makeDots(tail, 0xff3048, 0.65, 0.006, 0.013, 240, 1.7));
+
+      g.visible = false;
+      return g;
+    }
+
     function build() {
       if (built || !root) return;
       window.__VGT_FX_STATUS = { phase: 'building' };
@@ -12840,7 +12876,8 @@ void main() {
 
       // 风阻风线 / 动画车身 / 雷达动画全部复用原车型资源，这里只保留雷达页点阵与尺寸标签
       groups.wind = new GrpCls(); groups.wind.visible = false;
-      groups.frame = new GrpCls(); groups.frame.visible = false;
+      groups.frame = buildVgtFrame(edgePts);
+      groups.frame.name = 'vgtFxFrame';
       groups.radarNet = new GrpCls(); groups.radarNet.visible = false;
       groups.radarDots = makeDots(pts, 0xffffff, 0.72, 0.010, 0.026, 320);
       groups.radarDots.visible = false;
@@ -12878,7 +12915,7 @@ void main() {
 
     function enforceBase() {
       var detach = model === 'vgt';
-      var list = [base.radarDots];
+      var list = [base.radarDots, base.line];
       for (var i = 0; i < list.length; i++) {
         var o = list[i];
         if (!o) continue;
@@ -12915,7 +12952,7 @@ void main() {
       if (!built) return;
       var isVgt = model === 'vgt';
       if (groups.wind) groups.wind.visible = false;
-      if (groups.frame) groups.frame.visible = false;
+      if (groups.frame) groups.frame.visible = isVgt && state === 4 && fx;
       groups.radarDots.visible = isVgt && state === 5 && !fx;
       // 雷达动画直接复用原有车型的 sm_carradar，不再叠加自定义车面特效
       if (groups.radarNet) groups.radarNet.visible = false;
@@ -12955,6 +12992,7 @@ void main() {
       var dt = Math.min(0.05, (now - (loop.last || now)) * 0.001);
       loop.last = now;
       enforceBase();
+      if (Ne.u_car_discard) Ne.u_car_discard.value = (model === 'vgt' && state === 4 && fx) ? 0 : 1;
       animate(dt);
       updateDim();
       if (model === 'vgt' && wheelPivots.length) {
@@ -12971,6 +13009,7 @@ void main() {
         if (ang) {
           for (var wi = 0; wi < wheelPivots.length; wi++) wheelPivots[wi].rotateZ(-ang);
           for (var ti = 0; ti < tirePivots.length; ti++) tirePivots[ti].rotateZ(-ang);
+          for (var ri = 0; ri < vgtFrameRings.length; ri++) vgtFrameRings[ri].rotation.y -= ang;
         }
       }
     }
