@@ -12199,6 +12199,8 @@ void main() {
     var dimLabels = null;
     var dimAnchors = null;
     var dimLayer = null;
+    var wheelPivots = [];
+    var tirePivots = [];
     var anim = { t: 0, mats: [], rings: [], windTex: null };
 
     var V3, M4, Q, GeoCls, AttrCls, MeshCls, GrpCls, InstCls, MatCls, ColorCls, TexCls;
@@ -12473,7 +12475,7 @@ void main() {
       var g = new GrpCls();
       var tex = makeDashTexture();
       anim.windTex = tex;
-      var mat = makeGlowMaterial(0xffffff, 0.62);
+      var mat = makeGlowMaterial(0xffffff, 0.0);
       if (tex) { mat.map = tex; mat.emissiveMap = tex; }
 
       var L = dims.L, H = dims.H, W = dims.W;
@@ -12529,6 +12531,9 @@ void main() {
         m3.frustumCulled = false;
         g.add(m3);
       }
+      g.userData.mat = mat;
+      g.userData.baseOpacity = 0.62;
+      g.userData.target = 0;
       g.visible = false;
       return g;
     }
@@ -12667,6 +12672,163 @@ void main() {
       return g;
     }
 
+    function buildWheelSpin() {
+      if (wheelPivots.length) return;
+      root.updateWorldMatrix(true, true);
+      var inv = new M4().copy(root.matrixWorld).invert();
+      var tmpM = new M4().multiplyMatrices(inv, root.matrixWorld);
+      var v = new V3(), n = new V3();
+      var tireMeshes = [];
+      root.traverse(function (o) {
+        if (o.isMesh && /tire/i.test(o.name || '')) tireMeshes.push(o);
+      });
+      for (var mi = 0; mi < tireMeshes.length; mi++) {
+        var mesh = tireMeshes[mi];
+        var geo = mesh.geometry, pos = geo.attributes.position, nor = geo.attributes.normal, uv = geo.attributes.uv, idx = geo.index;
+        if (!pos) continue;
+        var count = idx ? idx.count : pos.count;
+        var mWorld = new M4().multiplyMatrices(inv, mesh.matrixWorld);
+        var buckets = [{ p: [], n: [], u: [], c: [0, 0, 0], cnt: 0 }, { p: [], n: [], u: [], c: [0, 0, 0], cnt: 0 }, { p: [], n: [], u: [], c: [0, 0, 0], cnt: 0 }, { p: [], n: [], u: [], c: [0, 0, 0], cnt: 0 }];
+        var rows = [];
+        for (var t = 0; t < count; t += 3) {
+          var ia = idx ? idx.getX(t) : t, ib = idx ? idx.getX(t + 1) : t + 1, ic = idx ? idx.getX(t + 2) : t + 2;
+          var cx = 0, cz = 0;
+          for (var k = 0; k < 3; k++) {
+            v.fromBufferAttribute(pos, k === 0 ? ia : (k === 1 ? ib : ic)).applyMatrix4(mWorld);
+            cx += v.x; cz += v.z;
+          }
+          cx /= 3; cz /= 3;
+          var qi = (cx >= 0 ? 1 : 0) + (cz >= 0 ? 2 : 0);
+          var rowsFor = { ia: ia, ib: ib, ic: ic };
+          var pts = [];
+          for (var q = 0; q < 3; q++) {
+            v.fromBufferAttribute(pos, q === 0 ? ia : (q === 1 ? ib : ic)).applyMatrix4(mWorld);
+            pts.push([v.x, v.y, v.z]);
+          }
+          var bucket = buckets[qi];
+          bucket.p.push(pts[0][0], pts[0][1], pts[0][2], pts[1][0], pts[1][1], pts[1][2], pts[2][0], pts[2][1], pts[2][2]);
+          for (var q2 = 0; q2 < 3; q2++) bucket.c[0] += pts[q2][0], bucket.c[1] += pts[q2][1], bucket.c[2] += pts[q2][2];
+          bucket.cnt += 3;
+          if (nor) {
+            for (var q3 = 0; q3 < 3; q3++) {
+              n.fromBufferAttribute(nor, q3 === 0 ? ia : (q3 === 1 ? ib : ic)).transformDirection(mesh.matrixWorld).normalize();
+              bucket.n.push(n.x, n.y, n.z);
+            }
+          }
+          if (uv) {
+            bucket.u.push(uv.getX(ia), uv.getY(ia), uv.getX(ib), uv.getY(ib), uv.getX(ic), uv.getY(ic));
+          }
+        }
+        for (var b = 0; b < 4; b++) {
+          var bk = buckets[b];
+          if (!bk.cnt) continue;
+          var center = [bk.c[0] / bk.cnt, bk.c[1] / bk.cnt, bk.c[2] / bk.cnt];
+          var gp = [], gn = [];
+          for (var i = 0; i < bk.p.length; i += 3) {
+            gp.push(bk.p[i] - center[0], bk.p[i + 1] - center[1], bk.p[i + 2] - center[2]);
+          }
+          var g = new GeoCls();
+          g.setAttribute('position', new AttrCls(new Float32Array(gp), 3));
+          if (bk.n.length) g.setAttribute('normal', new AttrCls(new Float32Array(bk.n), 3));
+          else if (g.computeVertexNormals) g.computeVertexNormals();
+          if (bk.u.length) g.setAttribute('uv', new AttrCls(new Float32Array(bk.u), 2));
+          var mm = new MeshCls(g, mesh.material);
+          mm.frustumCulled = false;
+          var pivot = new GrpCls();
+          pivot.position.set(center[0], center[1], center[2]);
+          pivot.add(mm);
+          root.add(pivot);
+          wheelPivots.push(pivot);
+        }
+        mesh.visible = false;
+      }
+    }
+
+    function redDashTexture() {
+      if (!TexCls) return null;
+      var c = document.createElement('canvas'); c.width = 256; c.height = 8;
+      var g = c.getContext('2d');
+      var grad = g.createLinearGradient(0, 0, 256, 0);
+      grad.addColorStop(0, 'rgba(255,40,60,0)');
+      grad.addColorStop(0.2, 'rgba(255,50,70,0.9)');
+      grad.addColorStop(0.45, 'rgba(255,80,90,0.2)');
+      grad.addColorStop(0.7, 'rgba(255,40,60,0.85)');
+      grad.addColorStop(1, 'rgba(255,30,50,0)');
+      g.fillStyle = grad; g.fillRect(0, 0, 256, 8);
+      var t = new TexCls(c); t.wrapS = t.wrapT = 1000; t.needsUpdate = true; return t;
+    }
+
+    function buildAeroSilk(edgePts) {
+      var g = new GrpCls();
+      var whiteTex = makeDashTexture();
+      var redTex = redDashTexture();
+
+      // 车身光丝粒子
+      var body = makeDots(edgePts, 0xbfefff, 0.42, 0.0025, 0.0058, 7600, 1.15);
+      body.frustumCulled = false;
+      g.add(body);
+
+      // 四个轮胎的旋转粒子圈
+      for (var w = 0; w < wheelPivots.length; w++) {
+        var c = wheelPivots[w].position;
+        var pts = [];
+        var n = 150;
+        for (var i = 0; i < n; i++) {
+          var a = (i / n) * Math.PI * 2 + Math.random() * 0.08;
+          var r = 0.34 + (Math.random() - 0.5) * 0.035;
+          pts.push(Math.cos(a) * r, Math.sin(a) * r, (Math.random() - 0.5) * 0.03);
+        }
+        var ring = makeDots(pts, 0x9feaff, 0.55, 0.007, 0.014, n, 1.3);
+        ring.position.set(c.x, c.y, c.z);
+        ring.frustumCulled = false;
+        g.add(ring);
+        tirePivots.push(ring);
+      }
+
+      // 前灯光束
+      var beamMat = makeGlowMaterial(0xd9fbff, 0.34);
+      if (whiteTex) { beamMat.map = whiteTex; beamMat.emissiveMap = whiteTex; }
+      for (var side = -1; side <= 1; side += 2) {
+        var z = side * 0.55;
+        var ctrl = [
+          [dims.x1 + 0.02, 0.42, z],
+          [dims.x1 + 0.55, 0.45, z * 1.02],
+          [dims.x1 + 1.45, 0.50, z * 1.10],
+          [dims.x1 + 2.35, 0.56, z * 1.18]
+        ];
+        var m = new MeshCls(ribbonGeometry(curvePts(ctrl, 12), 0.055), beamMat);
+        m.frustumCulled = false;
+        g.add(m);
+      }
+
+      // 尾灯光束 + 红色粒子
+      var tailMat = makeGlowMaterial(0xff2638, 0.55);
+      if (redTex) { tailMat.map = redTex; tailMat.emissiveMap = redTex; }
+      for (var side2 = -1; side2 <= 1; side2 += 2) {
+        var z2 = side2 * 0.46;
+        var c2 = [
+          [dims.x0 - 0.02, 0.52, z2],
+          [dims.x0 - 0.45, 0.52, z2 * 1.03],
+          [dims.x0 - 1.15, 0.50, z2 * 1.10],
+          [dims.x0 - 1.75, 0.48, z2 * 1.16]
+        ];
+        var m2 = new MeshCls(ribbonGeometry(curvePts(c2, 10), 0.045), tailMat);
+        m2.frustumCulled = false;
+        g.add(m2);
+      }
+      var tailPts = [];
+      for (var i2 = 0; i2 < 260; i2++) {
+        var sgn = Math.random() > 0.5 ? 1 : -1;
+        var f = Math.random();
+        tailPts.push(dims.x0 - 0.05 - f * 1.7, 0.50 + (Math.random() - 0.5) * 0.16, sgn * (0.46 + (Math.random() - 0.5) * 0.14 * (0.3 + f)));
+      }
+      var tailDots = makeDots(tailPts, 0xff3048, 0.62, 0.006, 0.015, 260, 1.8);
+      g.add(tailDots);
+
+      g.visible = false;
+      return g;
+    }
+
     function build() {
       if (built || !root) return;
       window.__VGT_FX_STATUS = { phase: 'building' };
@@ -12674,17 +12836,16 @@ void main() {
       dotGeo = makeOcta();
       var pts = sampleCar();
       var edgePts = sampleEdges();
+      buildWheelSpin();
 
-      groups.wind = buildWindLines();
+      // 风阻风线 / 动画车身 / 雷达动画全部复用原车型资源，这里只保留雷达页点阵与尺寸标签
+      groups.wind = new GrpCls(); groups.wind.visible = false;
+      groups.frame = new GrpCls(); groups.frame.visible = false;
+      groups.radarNet = new GrpCls(); groups.radarNet.visible = false;
       groups.radarDots = makeDots(pts, 0xffffff, 0.72, 0.010, 0.026, 320);
       groups.radarDots.visible = false;
-      groups.frame = makeDots(edgePts, 0x54dcff, 0.30, 0.004, 0.009, 3200, 0.9);
-      groups.frame.visible = false;
       groups.dim = buildDim();
       groups.dim.name = 'vgtFxDim';
-      groups.radarNet = buildRadarNet();
-      var netDots = makeDots(edgePts, 0x76e6ff, 0.42, 0.006, 0.013, 3600, 1.2);
-      groups.radarNet.add(netDots);
 
       groups.wind.name = 'vgtFxWind';
       groups.radarDots.name = 'vgtFxRadarDots';
@@ -12698,6 +12859,7 @@ void main() {
       root.add(groups.radarNet);
 
       built = true;
+      window.__VGT_WHEELS = wheelPivots;
       window.__VGT_FX_STATUS = { phase: 'built', dims: dims, groups: Object.keys(groups), dimLayer: !!dimLayer };
       log('built', { L: dims.L.toFixed(2), H: dims.H.toFixed(2), W: dims.W.toFixed(2), points: pts.length / 3 });
       sync();
@@ -12716,7 +12878,7 @@ void main() {
 
     function enforceBase() {
       var detach = model === 'vgt';
-      var list = [base.wind, base.line, base.radar, base.radarDots, Ne.sm_size];
+      var list = [base.radarDots];
       for (var i = 0; i < list.length; i++) {
         var o = list[i];
         if (!o) continue;
@@ -12730,22 +12892,47 @@ void main() {
           delete o.userData.__vgtParent;
         }
       }
+      // 尺寸标尺 / 车身扫描线 / 雷达动画：直接复用原车型资源，按 VGT 比例缩放
+      var sx = detach ? 0.964 : 1, sy = detach ? 0.765 : 1, sz = detach ? 0.846 : 1;
+      var scaled = [Ne.sm_size, Ne.sm_curvature, base.radar, base.wind, base.line];
+      for (var k = 0; k < scaled.length; k++) {
+        var q = scaled[k];
+        if (!q) continue;
+        if (!q.userData.__baseScale) q.userData.__baseScale = q.scale.clone();
+        var bs = q.userData.__baseScale;
+        q.scale.set(bs.x * sx, bs.y * sy, bs.z * sz);
+      }
+      if (Ne.sm_size) {
+        Ne.sm_size.traverse(function (o) {
+          if (o.isMesh && /^Plane0/.test(o.name || '')) {
+            o.visible = !(detach && o.name !== 'Plane020');
+          }
+        });
+      }
     }
 
     function sync() {
       if (!built) return;
       var isVgt = model === 'vgt';
-      groups.wind.visible = isVgt && state === 4 && !fx;
-      groups.frame.visible = isVgt && state === 4 && fx;
+      if (groups.wind) groups.wind.visible = false;
+      if (groups.frame) groups.frame.visible = false;
       groups.radarDots.visible = isVgt && state === 5 && !fx;
-      groups.radarNet.visible = isVgt && state === 5 && fx;
-      if (groups.dim) groups.dim.visible = isVgt && state === 3;
+      // 雷达动画直接复用原有车型的 sm_carradar，不再叠加自定义车面特效
+      if (groups.radarNet) groups.radarNet.visible = false;
+      if (groups.dim) groups.dim.visible = false;
+      if (dimLayer) dimLayer.style.display = 'none';
     }
 
     function animate(dt) {
       if (!built) return;
       anim.t += dt;
       var t = anim.t;
+      if (groups.wind && groups.wind.userData.mat) {
+        var wm = groups.wind.userData.mat;
+        var wt = groups.wind.userData.target || 0;
+        wm.opacity += (wt - wm.opacity) * Math.min(1, dt * 3.2);
+        if (wt < 0.001 && wm.opacity < 0.012) groups.wind.visible = false;
+      }
       if (groups.frame.visible) {
         groups.frame.visible = true;
         if (groups.frame.material) groups.frame.material.opacity = 0.42 + 0.22 * Math.sin(t * 2.2);
@@ -12770,6 +12957,22 @@ void main() {
       enforceBase();
       animate(dt);
       updateDim();
+      if (model === 'vgt' && wheelPivots.length) {
+        var vel = (S.carSpeedUpdate && S.carSpeedUpdate._currentVelocity) || 0;
+        var ang = 0;
+        if (Math.abs(vel) > 0.001) {
+          ang = vel * dt / (Math.PI * 0.70) * 2 * Math.PI;
+        } else if (fx) {
+          // 风阻/雷达动画不推车速，也保持轮胎滚动
+          ang = dt * 7.5;
+        }
+        var hideWheels = (state === 4 && fx);
+        for (var wj = 0; wj < wheelPivots.length; wj++) wheelPivots[wj].visible = !hideWheels;
+        if (ang) {
+          for (var wi = 0; wi < wheelPivots.length; wi++) wheelPivots[wi].rotateZ(-ang);
+          for (var ti = 0; ti < tirePivots.length; ti++) tirePivots[ti].rotateZ(-ang);
+        }
+      }
     }
 
     function attach() {
