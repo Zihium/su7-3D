@@ -80,7 +80,7 @@
               sizeMat.needsUpdate = true;
             }
           };
-          vimg.src = './1.0.1/texture/t_vision_gt_size.png';
+          vimg.src = './1.0.1/texture/t_vision_gt_size.png?v=2';
           return;
         }
         if (ultraSizeMap) {
@@ -1004,6 +1004,10 @@
     }
 
     function getDriverEye() {
+      if (activeModel === 'vgt') {
+        // Vision GT：低矮座舱，眼位按 VGT 归一化包围盒重新定位
+        return { x: -0.06, y: 1.00, z: -0.32 };
+      }
       if (activeModel === 'ultra') {
         return { x: -0.08, y: 1.18, z: -0.39 };
       }
