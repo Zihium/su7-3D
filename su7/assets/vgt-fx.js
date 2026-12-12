@@ -40,6 +40,9 @@
     var wheelPivots = [];
     var tirePivots = [];
     var vgtFrameRings = [];
+    var sizeLabels = null;
+    var curvFixed = false;
+    var curvTex = null;
     var anim = { t: 0, mats: [], rings: [], windTex: null };
 
     var V3, M4, Q, GeoCls, AttrCls, MeshCls, GrpCls, InstCls, MatCls, ColorCls, TexCls;
@@ -457,7 +460,7 @@
 
     function updateDim() {
       if (!dimLayer) return;
-      var show = model === 'vgt' && state === 3 && root;
+      var show = false && model === 'vgt' && state === 3 && root;
       dimLayer.style.display = show ? 'block' : 'none';
       if (!show) return;
       var cam = viewer.camera;
@@ -777,12 +780,72 @@
         var bs = q.userData.__baseScale;
         q.scale.set(bs.x * sx, bs.y * sy, bs.z * sz);
       }
-      if (Ne.sm_size) {
-        Ne.sm_size.traverse(function (o) {
-          if (o.isMesh && /^Plane0/.test(o.name || '')) {
-            o.visible = !(detach && o.name !== 'Plane020');
+      if (Ne.sm_size && dims) {
+        if (!sizeLabels) {
+          sizeLabels = {};
+          Ne.sm_size.traverse(function (o) {
+            if (o.isMesh && /^Plane0/.test(o.name || '')) {
+              o.userData.__origPos = o.position.clone();
+              sizeLabels[o.name] = o;
+            }
+          });
+        }
+        var anchors = {
+          Plane021: [dims.x0 - 0.16, dims.H * 0.62, dims.W * 0.5 + 0.02],
+          Plane022: [dims.cx - 1.02, 0.32, dims.W * 0.5 + 0.05],
+          Plane024: [dims.cx + 0.28, 0.10, dims.W * 0.5 + 0.14],
+          Plane025: [dims.x1 - 0.28, 0.10, dims.W * 0.5 + 0.18]
+        };
+        for (var nm in sizeLabels) {
+          var ob = sizeLabels[nm];
+          if (!ob) continue;
+          if (detach) {
+            ob.visible = true;
+            var ap = anchors[nm];
+            if (ap) ob.position.set(ap[0], ap[1], ap[2]);
+          } else {
+            ob.position.copy(ob.userData.__origPos);
+          }
+        }
+      }
+      if (Ne.sm_curvature && !detach) {
+        Ne.sm_curvature.traverse(function (o) {
+          if (o.userData && o.userData.__angleY !== undefined) o.position.y = o.userData.__angleY;
+          if (o.isMesh && o.material) {
+            var arr = Array.isArray(o.material) ? o.material : [o.material];
+            for (var q = 0; q < arr.length; q++) {
+              if (arr[q] && arr[q].userData && arr[q].userData.__origMap) { arr[q].map = arr[q].userData.__origMap; arr[q].needsUpdate = true; }
+            }
           }
         });
+      }
+      // 车身扫描线角度文字：换用 VGT 贴图并整体上移
+      if (Ne.sm_curvature) {
+        if (!curvFixed && TexCls) {
+          var ci = new Image();
+          ci.onload = function () {
+            var tex = new TexCls(ci);
+            tex.flipY = false;
+            tex.needsUpdate = true;
+            Ne.sm_curvature.traverse(function (o) {
+              if (o.isMesh && o.material) {
+                var arr = Array.isArray(o.material) ? o.material : [o.material];
+                for (var q = 0; q < arr.length; q++) {
+                  if (arr[q] && arr[q].map) { if (!arr[q].userData) arr[q].userData = {}; if (!arr[q].userData.__origMap) arr[q].userData.__origMap = arr[q].map; arr[q].map = tex; arr[q].needsUpdate = true; }
+                }
+              }
+            });
+            curvTex = tex;
+          };
+          ci.src = './1.0.1/texture/t_vision_gt_size.png?v=3';
+          Ne.sm_curvature.traverse(function (o) {
+            if (!o.isMesh || !o.geometry || !o.geometry.attributes.uv) return;
+            var uv = o.geometry.attributes.uv, minx = 9;
+            for (var i = 0; i < uv.count; i++) minx = Math.min(minx, uv.getX(i));
+            if (minx > 0.37) { o.userData.__angleY = o.position.y; o.position.y += 0.38; }
+          });
+          curvFixed = true;
+        }
       }
     }
 
@@ -830,7 +893,7 @@
       var dt = Math.min(0.05, (now - (loop.last || now)) * 0.001);
       loop.last = now;
       enforceBase();
-      if (Ne.u_car_discard) Ne.u_car_discard.value = (model === 'vgt' && state === 4 && fx) ? 0 : 1;
+      if (Ne.u_car_discard && model === 'vgt') Ne.u_car_discard.value = (state === 4 && fx) ? 0 : 1;
       animate(dt);
       updateDim();
       if (model === 'vgt' && wheelPivots.length) {

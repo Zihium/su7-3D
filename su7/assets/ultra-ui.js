@@ -6,6 +6,14 @@
 
   function initUltraUI() {
     var S = window.__SU7_POLICE;
+    // 预加载三车标题图，避免切换时标题图未解码导致黑屏/反色闪烁
+    ['./1.0.1/texture/t_vision_gt_logo.png',
+     './1.0.1/texture/t_su7_ultra_logo.png',
+     './res/icon/xiaomi_su7.webp'].forEach(function (src) {
+      var im = new Image();
+      im.decoding = 'async';
+      im.src = src;
+    });
     if (!S || !S.Ne || !S.Ct || !S.viewer) {
       setTimeout(initUltraUI, 120);
       return;
