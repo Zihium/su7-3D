@@ -157,14 +157,16 @@
           .replace('#include <common>', '#include <common>\nvarying vec3 vUltraWorldPos;\nuniform float vDiscardOpacity;')
           .replace(
             '#include <clipping_planes_fragment>',
+            'if (vDiscardOpacity <= 0.004) discard;\n' +
             'float mmUltra = 1.0 - (vUltraWorldPos.x + 2.7) / 5.4;\n' +
-            'if (mmUltra < (1.0 - vDiscardOpacity)) discard;\n' +
+            'float cutUltra = (1.0 - vDiscardOpacity) * 1.04;\n' +
+            'if (mmUltra < cutUltra) discard;\n' +
             '#include <clipping_planes_fragment>'
           )
           .replace(
             '#include <dithering_fragment>',
             '#include <dithering_fragment>\n' +
-            'float uEdge = (1.0 - step(mmUltra, (1.0 - vDiscardOpacity))) * step(mmUltra, (1.0 - vDiscardOpacity) + 0.0028);\n' +
+            'float uEdge = (1.0 - step(mmUltra, cutUltra)) * step(mmUltra, cutUltra + 0.0032);\n' +
             'gl_FragColor = vec4(mix(gl_FragColor.rgb, vec3(0.5, 0.9, 1.0), uEdge), gl_FragColor.a);'
           );
         shader.uniforms.vDiscardOpacity = Ne.u_car_discard;

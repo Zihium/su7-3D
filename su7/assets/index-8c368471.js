@@ -10792,14 +10792,16 @@ void main() {
           .replace('#include <common>', '#include <common>\nvarying vec3 vUltraWorldPos;\nuniform float vDiscardOpacity;')
           .replace(
             '#include <clipping_planes_fragment>',
+            'if (vDiscardOpacity <= 0.004) discard;\n' +
             'float mmUltra = 1.0 - (vUltraWorldPos.x + 2.7) / 5.4;\n' +
-            'if (mmUltra < (1.0 - vDiscardOpacity)) discard;\n' +
+            'float cutUltra = (1.0 - vDiscardOpacity) * 1.04;\n' +
+            'if (mmUltra < cutUltra) discard;\n' +
             '#include <clipping_planes_fragment>'
           )
           .replace(
             '#include <dithering_fragment>',
             '#include <dithering_fragment>\n' +
-            'float uEdge = (1.0 - step(mmUltra, (1.0 - vDiscardOpacity))) * step(mmUltra, (1.0 - vDiscardOpacity) + 0.0028);\n' +
+            'float uEdge = (1.0 - step(mmUltra, cutUltra)) * step(mmUltra, cutUltra + 0.0032);\n' +
             'gl_FragColor = vec4(mix(gl_FragColor.rgb, vec3(0.5, 0.9, 1.0), uEdge), gl_FragColor.a);'
           );
         shader.uniforms.vDiscardOpacity = Ne.u_car_discard;
@@ -12210,10 +12212,11 @@ void main() {
     var wheelPivots = [];
     var tirePivots = [];
     var vgtFrameRings = [];
+    var vgtFrameMats = [];
     var sizeLabels = null;
     var curvFixed = false;
     var curvTex = null;
-    var anim = { t: 0, mats: [], rings: [], windTex: null };
+    var anim = { t: 0, mats: [], rings: [], windTex: null, silkTex: null };
 
     var V3, M4, Q, GeoCls, AttrCls, MeshCls, GrpCls, InstCls, MatCls, ColorCls, TexCls;
     var standardMat = null;
@@ -12841,16 +12844,148 @@ void main() {
       return g;
     }
 
+    function makeSilkTexture() {
+      if (!TexCls) return null;
+      var c = document.createElement('canvas');
+      c.width = 512; c.height = 16;
+      var g = c.getContext('2d');
+      g.clearRect(0, 0, 512, 16);
+      var grad = g.createLinearGradient(0, 0, 512, 0);
+      grad.addColorStop(0.00, 'rgba(255,255,255,0.0)');
+      grad.addColorStop(0.12, 'rgba(220,248,255,0.55)');
+      grad.addColorStop(0.38, 'rgba(255,255,255,0.95)');
+      grad.addColorStop(0.62, 'rgba(180,238,255,0.75)');
+      grad.addColorStop(0.86, 'rgba(220,248,255,0.45)');
+      grad.addColorStop(1.00, 'rgba(255,255,255,0.0)');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 512, 16);
+      var t = new TexCls(c);
+      t.wrapS = t.wrapT = 1000;
+      t.needsUpdate = true;
+      if ('colorSpace' in t && Ne.ut_car_body_t_gm && Ne.ut_car_body_t_gm.value) {
+        t.colorSpace = Ne.ut_car_body_t_gm.value.colorSpace;
+      }
+      return t;
+    }
+
+    function sampleEnvelopeProfiles() {
+      root.updateWorldMatrix(true, true);
+      var inv = new M4().copy(root.matrixWorld).invert();
+      var v = new V3();
+      var zFracs = [-0.43, -0.35, -0.27, -0.19, -0.11, -0.04, 0, 0.04, 0.11, 0.19, 0.27, 0.35, 0.43];
+      var bins = 40;
+      var xMin = dims.x0, xMax = dims.x1;
+      var dx = (xMax - xMin) / bins;
+      var profiles = [];
+      for (var zi = 0; zi < zFracs.length; zi++) {
+        var zc = zFracs[zi] * dims.W;
+        var ys = new Float32Array(bins);
+        for (var b = 0; b < bins; b++) ys[b] = -1e9;
+        profiles.push({ z: zc, zf: zFracs[zi], ys: ys });
+      }
+      var halfBand = dims.W * 0.055;
+      root.traverse(function (o) {
+        if (!o.isMesh || !o.geometry || !o.geometry.attributes || !o.geometry.attributes.position) return;
+        var pos = o.geometry.attributes.position;
+        var step = pos.count > 10000 ? 3 : 1;
+        for (var i = 0; i < pos.count; i += step) {
+          v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld).applyMatrix4(inv);
+          var bi = Math.floor((v.x - xMin) / dx);
+          if (bi < 0) bi = 0;
+          if (bi >= bins) bi = bins - 1;
+          for (var zi = 0; zi < profiles.length; zi++) {
+            if (Math.abs(v.z - profiles[zi].z) <= halfBand && v.y > profiles[zi].ys[bi]) {
+              profiles[zi].ys[bi] = v.y;
+            }
+          }
+        }
+      });
+      return { profiles: profiles, bins: bins, xMin: xMin, dx: dx };
+    }
+
     function buildVgtFrame(edgePts) {
       var g = new GrpCls();
-      var body = makeDots(edgePts, 0x9fe8ff, 0.40, 0.0022, 0.0052, 5600, 1.0);
+      vgtFrameMats.length = 0;
+      vgtFrameRings.length = 0;
+
+      // 1. 极细微的轮廓流光微粒（高密度微米级柔光粒子，无粗糙黄红块点）
+      var body = makeDots(edgePts, 0x9feaff, 0.20, 0.0014, 0.0028, 4200, 0.95);
       body.frustumCulled = false;
+      body.material.userData.baseOpacity = 0.20;
+      vgtFrameMats.push(body.material);
       g.add(body);
 
-      var ringMat = makeGlowMaterial(0x7fe4ff, 0.65);
+      // 2. 图2同款平滑空气动力学流线光带（贴合实车纵剖面曲线，鼻锥顺滑拉过水滴座舱至车尾渐隐尾流）
+      var silkTex = makeSilkTexture();
+      anim.silkTex = silkTex;
+      var env = sampleEnvelopeProfiles();
+      var coreMat = makeGlowMaterial(0xdcf8ff, 0.56);
+      coreMat.emissiveIntensity = 1.65;
+      if (silkTex) { coreMat.map = silkTex; coreMat.emissiveMap = silkTex; }
+      vgtFrameMats.push(coreMat);
+
+      var wingMat = makeGlowMaterial(0x7be4ff, 0.34);
+      wingMat.emissiveIntensity = 1.35;
+      if (silkTex) { wingMat.map = silkTex; wingMat.emissiveMap = silkTex; }
+      vgtFrameMats.push(wingMat);
+
+      for (var pi = 0; pi < env.profiles.length; pi++) {
+        var prof = env.profiles[pi];
+        var ys = prof.ys;
+        // 填补缺失采样、跨越轮拱凹陷取上包络并平滑高度曲线
+        for (var b = 0; b < env.bins; b++) {
+          if (ys[b] < -100) ys[b] = b > 0 ? ys[b - 1] : dims.H * 0.45;
+        }
+        var envMax = new Float32Array(env.bins);
+        for (var b0 = 0; b0 < env.bins; b0++) {
+          var mxY = ys[b0];
+          for (var d0 = -2; d0 <= 2; d0++) {
+            var idx0 = Math.max(0, Math.min(env.bins - 1, b0 + d0));
+            if (ys[idx0] > mxY) mxY = ys[idx0];
+          }
+          envMax[b0] = mxY;
+        }
+        ys = envMax;
+        for (var pass = 0; pass < 4; pass++) {
+          var sm = new Float32Array(env.bins);
+          for (var b2 = 0; b2 < env.bins; b2++) {
+            var a0 = ys[Math.max(0, b2 - 1)], a1 = ys[b2], a2 = ys[Math.min(env.bins - 1, b2 + 1)];
+            sm[b2] = 0.25 * a0 + 0.5 * a1 + 0.25 * a2;
+          }
+          ys = sm;
+        }
+        var z = prof.z;
+        var absZf = Math.abs(prof.zf);
+        var ctrl = [];
+        // 车头前导引入段
+        var frontY = Math.max(0.14, ys[env.bins - 1] - 0.08);
+        ctrl.push([dims.x1 + 0.55, frontY * 0.72, z * 1.03]);
+        ctrl.push([dims.x1 + 0.16, frontY + 0.02, z * 1.01]);
+        // 从前到后贴合车体轮廓采样
+        for (var b3 = env.bins - 1; b3 >= 0; b3 -= 3) {
+          var px = env.xMin + (b3 + 0.5) * env.dx;
+          var py = Math.max(0.14, ys[b3]) + 0.016;
+          ctrl.push([px, py, z]);
+        }
+        // 车尾收敛尾流拖尾（参考图2尾部平顺聚拢消散）
+        var tailY = Math.max(0.28, ys[0] + 0.02);
+        ctrl.push([dims.x0 - 0.22, tailY * 0.98, z * 0.92]);
+        ctrl.push([dims.x0 - 0.85, dims.H * (0.56 - 0.08 * absZf), z * 0.74]);
+        ctrl.push([dims.x0 - 1.55, dims.H * (0.52 - 0.06 * absZf), z * 0.58]);
+
+        var isCenter = absZf <= 0.12;
+        var ribW = isCenter ? (0.018 - absZf * 0.03) : (0.011 - absZf * 0.008);
+        var rib = new MeshCls(ribbonGeometry(curvePts(ctrl, 8), Math.max(0.006, ribW)), isCenter ? coreMat : wingMat);
+        rib.frustumCulled = false;
+        g.add(rib);
+      }
+
+      // 3. 四个轮圈的旋转光束环（与其他车型一致的光环结构）
+      var ringMat = makeGlowMaterial(0x88e8ff, 0.58);
+      vgtFrameMats.push(ringMat);
       for (var w = 0; w < wheelPivots.length; w++) {
         var c = wheelPivots[w].position;
-        var ring = new MeshCls(ringGeometry(0.355, 0.020, 190), ringMat.clone());
+        var ring = new MeshCls(ringGeometry(0.355, 0.018, 190), ringMat);
         ring.rotation.x = Math.PI / 2;
         ring.position.set(c.x, c.y, c.z);
         ring.frustumCulled = false;
@@ -12858,19 +12993,36 @@ void main() {
         vgtFrameRings.push(ring);
       }
 
-      var front = [];
-      for (var i = 0; i < 40; i++) {
-        front.push(dims.x1 + 0.02, 0.40 + Math.random() * 0.12, (Math.random() - 0.5) * 1.1);
-      }
-      g.add(makeDots(front, 0xffb347, 0.50, 0.005, 0.010, 40, 1.2));
+      // 4. 实体车同款光环尾灯（克隆真实尾灯网格与同色发光材质，不受车身溶解影响）
+      root.updateWorldMatrix(true, true);
+      var rootInv = new M4().copy(root.matrixWorld).invert();
+      root.traverse(function (o) {
+        if (!o.isMesh || !o.geometry || !o.material) return;
+        var mats = Array.isArray(o.material) ? o.material : [o.material];
+        var isRedTail = mats.some(function (m) { return m && m.name === 'material'; });
+        if (!isRedTail) return;
+        var srcMat = mats[0];
+        var tailMat = new MatCls({
+          color: srcMat.color ? srcMat.color.clone() : 0xff0000,
+          emissive: srcMat.emissive ? srcMat.emissive.clone() : (srcMat.color ? srcMat.color.clone() : 0xff0000),
+          emissiveIntensity: (typeof srcMat.emissiveIntensity === 'number' && srcMat.emissiveIntensity > 0) ? Math.min(4.0, srcMat.emissiveIntensity) : 2.8,
+          roughness: 0.2,
+          metalness: 0.0,
+          transparent: true,
+          opacity: 0.96,
+          depthWrite: false,
+          side: 2
+        });
+        tailMat.toneMapped = false;
+        tailMat.userData = { baseOpacity: 0.96 };
+        vgtFrameMats.push(tailMat);
 
-      var tail = [];
-      for (var j = 0; j < 240; j++) {
-        var f = Math.random();
-        var side = Math.random() > 0.5 ? 1 : -1;
-        tail.push(dims.x0 - 0.02 - f * 0.35, 0.47 + (Math.random() - 0.5) * 0.05, side * (0.48 + (Math.random() - 0.5) * 0.09));
-      }
-      g.add(makeDots(tail, 0xff3048, 0.65, 0.006, 0.013, 240, 1.7));
+        var tailMesh = new MeshCls(o.geometry, tailMat);
+        var relM = new M4().multiplyMatrices(rootInv, o.matrixWorld);
+        relM.decompose(tailMesh.position, tailMesh.quaternion, tailMesh.scale);
+        tailMesh.frustumCulled = false;
+        g.add(tailMesh);
+      });
 
       g.visible = false;
       return g;
@@ -12926,19 +13078,22 @@ void main() {
 
     function enforceBase() {
       var detach = model === 'vgt';
-      var list = [base.radarDots, base.line];
-      for (var i = 0; i < list.length; i++) {
-        var o = list[i];
-        if (!o) continue;
+      if (base.radarDots) {
         if (detach) {
-          if (o.parent) {
-            o.userData.__vgtParent = o.parent;
-            o.parent.remove(o);
+          if (base.radarDots.parent) {
+            base.radarDots.userData.__vgtParent = base.radarDots.parent;
+            base.radarDots.parent.remove(base.radarDots);
           }
-        } else if (o.userData.__vgtParent && !o.parent) {
-          o.userData.__vgtParent.add(o);
-          delete o.userData.__vgtParent;
+        } else if (base.radarDots.userData.__vgtParent && !base.radarDots.parent) {
+          base.radarDots.userData.__vgtParent.add(base.radarDots);
+          delete base.radarDots.userData.__vgtParent;
         }
+      }
+      // 仅隐藏 sm_linecar 的 SU7 原车型子网格，保持节点在场景中让 Xk 溶解缓动控制器顺滑驱动 u_car_discard
+      if (base.line) {
+        base.line.traverse(function (o) {
+          if (o.isMesh) o.visible = !detach;
+        });
       }
       // 尺寸标尺 / 车身扫描线 / 雷达动画：直接复用原车型资源，按 VGT 比例缩放
       var sx = detach ? 0.964 : 1, sy = detach ? 0.765 : 1, sz = detach ? 0.846 : 1;
@@ -13023,7 +13178,7 @@ void main() {
       if (!built) return;
       var isVgt = model === 'vgt';
       if (groups.wind) groups.wind.visible = false;
-      if (groups.frame) groups.frame.visible = isVgt && state === 4 && fx;
+      if (groups.frame && (!isVgt || state !== 4)) groups.frame.visible = false;
       groups.radarDots.visible = isVgt && state === 5 && !fx;
       // 雷达动画直接复用原有车型的 sm_carradar，不再叠加自定义车面特效
       if (groups.radarNet) groups.radarNet.visible = false;
@@ -13041,9 +13196,17 @@ void main() {
         wm.opacity += (wt - wm.opacity) * Math.min(1, dt * 3.2);
         if (wt < 0.001 && wm.opacity < 0.012) groups.wind.visible = false;
       }
-      if (groups.frame.visible) {
-        groups.frame.visible = true;
-        if (groups.frame.material) groups.frame.material.opacity = 0.42 + 0.22 * Math.sin(t * 2.2);
+      if (model === 'vgt' && groups.frame) {
+        var disc = (Ne.u_car_discard && typeof Ne.u_car_discard.value === 'number') ? Ne.u_car_discard.value : 1;
+        var frameFade = (state === 4 && fx) ? Math.max(0, Math.min(1, (1 - disc - 0.10) / 0.90)) : (state === 4 ? Math.max(0, Math.min(1, 1 - disc)) : 0);
+        groups.frame.visible = (state === 4 && (fx || frameFade > 0.015));
+        for (var fi = 0; fi < vgtFrameMats.length; fi++) {
+          var fm = vgtFrameMats[fi];
+          var bo = (fm.userData && typeof fm.userData.baseOpacity === 'number') ? fm.userData.baseOpacity : 0.5;
+          fm.opacity = bo * frameFade;
+        }
+      } else if (groups.frame) {
+        groups.frame.visible = false;
       }
       if (groups.radarNet.visible) {
         for (var i = 0; i < anim.rings.length; i++) {
@@ -13055,6 +13218,7 @@ void main() {
         }
       }
       if (anim.windTex) anim.windTex.offset.x = (anim.windTex.offset.x - dt * 0.22) % 1;
+      if (anim.silkTex) anim.silkTex.offset.x = (anim.silkTex.offset.x - dt * 0.36) % 1;
     }
 
     function loop() {
@@ -13063,7 +13227,9 @@ void main() {
       var dt = Math.min(0.05, (now - (loop.last || now)) * 0.001);
       loop.last = now;
       enforceBase();
-      if (Ne.u_car_discard && model === 'vgt') Ne.u_car_discard.value = (state === 4 && fx) ? 0 : 1;
+      if (Ne.u_car_discard && model === 'vgt' && !(state === 4 && fx) && !fx && Ne.u_car_discard.value > 0.99) {
+        Ne.u_car_discard.value = 1;
+      }
       animate(dt);
       updateDim();
       if (model === 'vgt' && wheelPivots.length) {
@@ -13075,7 +13241,8 @@ void main() {
           // 风阻/雷达动画不推车速，也保持轮胎滚动
           ang = dt * 7.5;
         }
-        var hideWheels = (state === 4 && fx);
+        var curDisc = (Ne.u_car_discard && typeof Ne.u_car_discard.value === 'number') ? Ne.u_car_discard.value : 1;
+        var hideWheels = (state === 4 && fx && curDisc < 0.06);
         for (var wj = 0; wj < wheelPivots.length; wj++) wheelPivots[wj].visible = !hideWheels;
         if (ang) {
           for (var wi = 0; wi < wheelPivots.length; wi++) wheelPivots[wi].rotateZ(-ang);
