@@ -1000,10 +1000,10 @@
           });
         }
         var anchors = {
-          Plane021: [dims.x0 - 0.16, dims.H * 0.62, dims.W * 0.5 + 0.02],
-          Plane022: [dims.cx - 1.02, 0.32, dims.W * 0.5 + 0.05],
-          Plane024: [dims.cx + 0.28, 0.10, dims.W * 0.5 + 0.14],
-          Plane025: [dims.x1 - 0.28, 0.10, dims.W * 0.5 + 0.18]
+          Plane021: [-2.24, 0.72, 1.40],
+          Plane022: [-0.28, 0.10, 1.48],
+          Plane024: [0.46, 0.10, 1.66],
+          Plane025: [1.86, 0.12, 1.46]
         };
         for (var nm in sizeLabels) {
           var ob = sizeLabels[nm];
@@ -1028,8 +1028,19 @@
           }
         });
       }
-      // 车身扫描线角度文字：换用 VGT 贴图并整体上移
+      // 车身扫描线角度文字：换用 VGT 贴图并下移贴近车身
       if (Ne.sm_curvature) {
+        if (curvTex && detach) {
+          Ne.sm_curvature.traverse(function (o) {
+            if (o.userData && o.userData.__angleY !== undefined) o.position.y = o.userData.__angleY - 0.07;
+            if (o.isMesh && o.material) {
+              var arr = Array.isArray(o.material) ? o.material : [o.material];
+              for (var q = 0; q < arr.length; q++) {
+                if (arr[q] && arr[q].userData && arr[q].userData.__origMap) { arr[q].map = curvTex; arr[q].needsUpdate = true; }
+              }
+            }
+          });
+        }
         if (!curvFixed && TexCls) {
           var ci = new Image();
           ci.onload = function () {
@@ -1051,7 +1062,7 @@
             if (!o.isMesh || !o.geometry || !o.geometry.attributes.uv) return;
             var uv = o.geometry.attributes.uv, minx = 9;
             for (var i = 0; i < uv.count; i++) minx = Math.min(minx, uv.getX(i));
-            if (minx > 0.37) { o.userData.__angleY = o.position.y; o.position.y += 0.38; }
+            if (minx > 0.37) { o.userData.__angleY = o.position.y; o.position.y -= 0.07; }
           });
           curvFixed = true;
         }

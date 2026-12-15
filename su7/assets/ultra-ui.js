@@ -1517,6 +1517,401 @@
       weBridge.onProperties(weBridge.queuedProps);
       weBridge.queuedProps = null;
     }
+
+    /* ------------------------------------------- 全车型雷达动画：宽阔城市大道激光点云（错落多类型建筑 / 路灯电线杆 / 树木 / 星海路面） */
+    (function initRadarCity() {
+      var PointsCls = S.Points;
+      var ShaderMatCls = S.ShaderMaterial;
+      var GeoCls = S.BufferGeometry;
+      var AttrCls = S.Float32BufferAttribute || S.BufferAttribute;
+      if (!PointsCls || !ShaderMatCls || !GeoCls || !AttrCls) return;
+
+      var P = [], C = [], SZ = [], KIND = [];
+      // kind: 0=ground/road, 1=building, 2=pole/lamp/sign, 3=foliage/tree
+      function pushPt(x, y, z, r, g, b, sz, kind) {
+        P.push(x, y, z);
+        C.push(r, g, b);
+        SZ.push(sz);
+        KIND.push(kind || 0);
+      }
+
+      var LOOP = 140.0;
+      var HALF = LOOP * 0.5;
+      function wrapX(x) {
+        return ((x + HALF) % LOOP + LOOP) % LOOP - HALF;
+      }
+
+      // 确定性伪随机，保证每次加载城市场景分布自然错落且稳定
+      var seed = 1337;
+      function rnd() {
+        seed = (seed * 16807) % 2147483647;
+        return (seed - 1) / 2147483646;
+      }
+
+      // 绘制矩形体建筑体块（支持发光窗带/立柱/女儿墙/随机体表微粒）
+      function addBoxBldg(cx, cz, bw, bd, bh, y0, dim, winDense) {
+        var zDir = cz > 0 ? 1 : -1;
+        var frontZ = cz - zDir * (bd * 0.5);
+        var backZ = cz + zDir * (bd * 0.5);
+        var xA = cx - bw * 0.5, xB = cx + bw * 0.5;
+        var hTop = y0 + bh;
+        var corners = [[xA, frontZ], [xB, frontZ], [xA, backZ], [xB, backZ]];
+        for (var ci = 0; ci < corners.length; ci++) {
+          var stepsY = Math.max(6, Math.floor(bh * 2.4));
+          for (var sy = 0; sy <= stepsY; sy++) {
+            pushPt(wrapX(corners[ci][0]), y0 + (sy / stepsY) * bh, corners[ci][1],
+              0.45 * dim, 0.88 * dim, 1.0 * dim, 1.35, 1);
+          }
+        }
+        // 水平错落窗带（故意分块断续亮灯，模拟写字楼/住宅楼差异）
+        var floorH = 1.25 + rnd() * 0.25;
+        var floors = Math.floor(bh / floorH);
+        for (var fl = 1; fl <= floors; fl++) {
+          var fy = y0 + fl * floorH;
+          if (fy > hTop) break;
+          var isCrown = fl === floors;
+          var bandMode = rnd();
+          if (!isCrown && bandMode < 0.22) continue;
+          var segs = Math.max(4, Math.floor(bw * (isCrown ? 3.4 : (winDense || 2.8))));
+          for (var sx = 0; sx <= segs; sx++) {
+            if (!isCrown && rnd() < 0.28) continue;
+            var px = xA + (sx / segs) * bw + (rnd() - 0.5) * 0.14;
+            var lum = isCrown ? 0.98 : (0.42 + 0.52 * rnd());
+            pushPt(wrapX(px), fy + (rnd() - 0.5) * 0.08, frontZ + (rnd() - 0.5) * 0.12,
+              (0.38 * lum + 0.18) * dim, (0.86 * lum + 0.10) * dim, 1.0 * dim,
+              isCrown ? 1.55 : 1.18, 1);
+          }
+          // 侧面延展楼层线
+          var sSegs = Math.max(3, Math.floor(bd * 2.0));
+          for (var sz2 = 0; sz2 <= sSegs; sz2++) {
+            if (!isCrown && rnd() < 0.38) continue;
+            var pz = frontZ + zDir * (sz2 / sSegs) * bd;
+            pushPt(wrapX(xA), fy, pz, 0.36 * dim, 0.82 * dim, 0.98 * dim, 1.12, 1);
+            pushPt(wrapX(xB), fy, pz, 0.36 * dim, 0.82 * dim, 0.98 * dim, 1.12, 1);
+          }
+        }
+        // 建筑内部与表面薄雾感弥散点云
+        var volCnt = Math.floor((bw + bd) * bh * 0.95);
+        for (var vp = 0; vp < volCnt; vp++) {
+          var vx = xA + rnd() * bw;
+          var vy = y0 + rnd() * bh;
+          var vz = frontZ + zDir * rnd() * bd;
+          pushPt(wrapX(vx), vy, vz, 0.42 * dim, 0.86 * dim, 1.0 * dim, 1.15 + rnd() * 0.85, 1);
+        }
+      }
+
+      // 绘制圆柱形/弧形现代地标建筑
+      function addCylBldg(cx, cz, rad, bh, dim) {
+        var rings = Math.floor(bh / 1.35);
+        for (var r = 1; r <= rings; r++) {
+          var ry = r * 1.35;
+          var isTop = r === rings;
+          var ptsOnRing = Math.floor(rad * 12);
+          for (var i = 0; i < ptsOnRing; i++) {
+            if (!isTop && rnd() < 0.25) continue;
+            var ang = (i / ptsOnRing) * Math.PI * 2;
+            pushPt(wrapX(cx + Math.cos(ang) * rad), ry, cz + Math.sin(ang) * rad,
+              (isTop ? 0.75 : 0.44) * dim, (isTop ? 0.96 : 0.88) * dim, 1.0 * dim,
+              isTop ? 1.55 : 1.15, 1);
+          }
+        }
+        for (var vp = 0; vp < 140; vp++) {
+          var ang2 = rnd() * Math.PI * 2;
+          var rr = (0.7 + 0.3 * rnd()) * rad;
+          pushPt(wrapX(cx + Math.cos(ang2) * rr), rnd() * bh, cz + Math.sin(ang2) * rr,
+            0.34 * dim, 0.80 * dim, 0.98 * dim, 1.0 + rnd() * 0.7, 1);
+        }
+      }
+
+      // 1. 两侧多类型错落有致建筑群 (街道宽度 ±13m，建筑从 |z| = 17.5..38m 错落纵深分布)
+      // type: 'podium'(低矮商业), 'stepped'(阶梯退台大厦), 'tower'(细高玻璃塔楼), 'twin'(高低双子连体), 'cyl'(圆形地标楼)
+      var cityBlocks = [
+        // 左侧临街主建筑 (z < 0，前后错落，中间保留小巷空隙)
+        { x: -62, z: -20.5, w: 13.5, d: 6.5, h: 8.2, type: 'podium' },
+        { x: -45, z: -22.0, w: 9.2, d: 7.5, h: 21.5, type: 'stepped' },
+        { x: -31, z: -19.2, w: 8.0, d: 6.2, h: 13.5, type: 'twin' },
+        { x: -17, z: -23.5, w: 11.0, d: 6.8, h: 24.8, type: 'tower' },
+        { x: -2, z: -19.8, w: 12.6, d: 5.8, h: 7.6, type: 'podium' },
+        { x: 14, z: -21.5, w: 4.8, d: 4.8, h: 19.2, type: 'cyl' },
+        { x: 29, z: -20.2, w: 10.2, d: 7.2, h: 26.0, type: 'stepped' },
+        { x: 46, z: -22.8, w: 8.8, d: 6.4, h: 15.2, type: 'twin' },
+        { x: 60, z: -19.6, w: 11.4, d: 6.0, h: 9.4, type: 'podium' },
+
+        // 右侧临街主建筑 (z > 0，位置故意与左侧错开，避免左右死板对称)
+        { x: -57, z: 21.5, w: 10.0, d: 6.8, h: 22.4, type: 'stepped' },
+        { x: -41, z: 19.4, w: 13.2, d: 5.8, h: 7.8, type: 'podium' },
+        { x: -25, z: 22.8, w: 8.6, d: 6.6, h: 25.4, type: 'tower' },
+        { x: -9, z: 20.4, w: 4.6, d: 4.6, h: 17.6, type: 'cyl' },
+        { x: 5, z: 21.8, w: 10.6, d: 7.0, h: 14.8, type: 'twin' },
+        { x: 21, z: 19.6, w: 12.2, d: 6.0, h: 8.4, type: 'podium' },
+        { x: 37, z: 22.2, w: 9.6, d: 7.4, h: 24.2, type: 'stepped' },
+        { x: 53, z: 20.5, w: 8.4, d: 6.2, h: 19.0, type: 'tower' },
+        { x: 66, z: 23.0, w: 11.0, d: 6.8, h: 12.4, type: 'twin' },
+
+        // 后排深远背景天际线剪影 (|z| = 30..38m，高低拉出城市纵深雾气感)
+        { x: -52, z: -32.5, w: 12.0, d: 7.0, h: 27.0, type: 'tower', back: 1 },
+        { x: -26, z: -34.0, w: 14.0, d: 8.0, h: 30.5, type: 'stepped', back: 1 },
+        { x: 4, z: -31.8, w: 11.5, d: 7.0, h: 24.5, type: 'tower', back: 1 },
+        { x: 34, z: -33.5, w: 13.0, d: 7.5, h: 29.0, type: 'stepped', back: 1 },
+        { x: 58, z: -31.0, w: 11.0, d: 6.5, h: 22.0, type: 'tower', back: 1 },
+        { x: -48, z: 33.0, w: 13.0, d: 7.5, h: 28.5, type: 'stepped', back: 1 },
+        { x: -18, z: 31.5, w: 11.5, d: 6.8, h: 25.0, type: 'tower', back: 1 },
+        { x: 12, z: 34.2, w: 14.0, d: 7.8, h: 31.0, type: 'stepped', back: 1 },
+        { x: 42, z: 32.0, w: 12.0, d: 7.0, h: 26.5, type: 'tower', back: 1 }
+      ];
+
+      for (var bi = 0; bi < cityBlocks.length; bi++) {
+        var b = cityBlocks[bi];
+        var dim = b.back ? 0.76 : 1.08;
+        if (b.type === 'podium') {
+          addBoxBldg(b.x, b.z, b.w, b.d, b.h, 0, dim, 3.2);
+          // 顶部广告牌 / 屋顶设备盒
+          addBoxBldg(b.x + (rnd() - 0.5) * 3.0, b.z, b.w * 0.38, b.d * 0.42, 2.4, b.h, dim * 1.05, 2.2);
+        } else if (b.type === 'stepped') {
+          var h1 = b.h * 0.34, h2 = b.h * 0.42, h3 = b.h * 0.24;
+          addBoxBldg(b.x, b.z, b.w, b.d, h1, 0, dim, 3.0);
+          addBoxBldg(b.x + 0.6, b.z + (b.z > 0 ? 0.6 : -0.6), b.w * 0.72, b.d * 0.72, h2, h1, dim, 2.8);
+          addBoxBldg(b.x + 0.9, b.z + (b.z > 0 ? 1.0 : -1.0), b.w * 0.45, b.d * 0.48, h3, h1 + h2, dim * 1.05, 2.6);
+          // 楼顶天线尖顶
+          for (var sp = 0; sp < 14; sp++) {
+            pushPt(wrapX(b.x + 0.9), b.h + sp * 0.28, b.z + (b.z > 0 ? 1.0 : -1.0), 0.72 * dim, 0.96 * dim, 1.0 * dim, 1.3, 1);
+          }
+        } else if (b.type === 'twin') {
+          addBoxBldg(b.x - b.w * 0.26, b.z, b.w * 0.46, b.d * 0.88, b.h, 0, dim, 2.8);
+          addBoxBldg(b.x + b.w * 0.26, b.z + (b.z > 0 ? 0.8 : -0.8), b.w * 0.46, b.d * 0.82, b.h * 0.72, 0, dim * 0.95, 2.6);
+        } else if (b.type === 'cyl') {
+          addCylBldg(b.x, b.z, b.w, b.h, dim);
+        } else {
+          addBoxBldg(b.x, b.z, b.w, b.d, b.h, 0, dim, 3.0);
+        }
+      }
+
+      // 2. 路灯 / 电线杆 / 交通门架与路牌错落分布 (宽阔大道边沿 |z| = 12.2..16.2m)
+      // 2a. 现代直杆挑臂路灯（细挺灯杆+短斜挑臂+发光灯头，左右错半步分布）
+      for (var li = 0; li < 8; li++) {
+        for (var side = -1; side <= 1; side += 2) {
+          var lxPole = -61 + li * 17.5 + (side > 0 ? 8.5 : 0) + (rnd() - 0.5) * 1.8;
+          var lzPole = side * (12.4 + rnd() * 0.7);
+          var poleH = 6.6 + rnd() * 0.8;
+          for (var h = 0; h <= 34; h++) {
+            pushPt(wrapX(lxPole), (h / 34) * poleH, lzPole, 0.78, 0.96, 1.0, 1.45, 2);
+          }
+          // 简洁现代斜直挑臂（非大圆钩）
+          var armLen = 1.65;
+          for (var a = 1; a <= 12; a++) {
+            var af = a / 12;
+            pushPt(wrapX(lxPole), poleH + af * 0.28, lzPole - side * af * armLen, 0.86, 0.98, 1.0, 1.4, 2);
+          }
+          var lampZ = lzPole - side * armLen;
+          var lampY = poleH + 0.26;
+          for (var lp = 0; lp < 16; lp++) {
+            pushPt(wrapX(lxPole + (rnd() - 0.5) * 0.22), lampY + (rnd() - 0.5) * 0.14, lampZ + (rnd() - 0.5) * 0.22,
+              0.96, 1.0, 1.0, 2.3, 2);
+          }
+          // 路灯向下柔和散射光晕微粒
+          for (var cone = 0; cone < 22; cone++) {
+            var cf = rnd();
+            var cr = 0.22 + cf * 1.35;
+            var ca = rnd() * Math.PI * 2;
+            pushPt(wrapX(lxPole + Math.cos(ca) * cr), lampY - cf * 4.2, lampZ + Math.sin(ca) * cr,
+              0.62, 0.94, 1.0, 1.1 + (1 - cf) * 0.75, 2);
+          }
+        }
+      }
+
+      // 2b. 独立电线杆（退后在人行道后侧 |z| = 15.2..16.2m，有横担与细微稀疏架空线，不遮挡视野）
+      var prevPoleX = null;
+      for (var ui = 0; ui < 6; ui++) {
+        var ux = -58 + ui * 23.2 + (rnd() - 0.5) * 2.5;
+        var uz = (ui % 2 === 0 ? -1 : 1) * (15.4 + rnd() * 0.8);
+        // 连续沿同一侧布置一排老街电力杆（仅左侧 + 少量右侧辅助杆）
+        uz = -15.6 + (rnd() - 0.5) * 0.4;
+        var uh = 8.4 + rnd() * 0.6;
+        for (var h2 = 0; h2 <= 36; h2++) {
+          pushPt(wrapX(ux), (h2 / 36) * uh, uz, 0.64, 0.92, 1.0, 1.35, 2);
+        }
+        // 双层横担
+        for (var cb = -10; cb <= 10; cb++) {
+          pushPt(wrapX(ux), uh - 0.4, uz + (cb / 10) * 1.1, 0.68, 0.94, 1.0, 1.3, 2);
+          pushPt(wrapX(ux), uh - 1.3, uz + (cb / 10) * 0.85, 0.62, 0.90, 1.0, 1.25, 2);
+        }
+        if (prevPoleX !== null) {
+          var span = ux - prevPoleX;
+          for (var w = 1; w < 22; w++) {
+            var wf = w / 22;
+            var sag = Math.sin(wf * Math.PI) * 0.42;
+            pushPt(wrapX(prevPoleX + wf * span), uh - 0.4 - sag, uz - 0.85, 0.46, 0.86, 0.98, 0.95, 2);
+            pushPt(wrapX(prevPoleX + wf * span), uh - 0.4 - sag * 0.95, uz + 0.85, 0.46, 0.86, 0.98, 0.95, 2);
+          }
+        }
+        prevPoleX = ux;
+      }
+
+      // 2c. 道路侧悬臂交通指示牌 / 门架（增加街头真实感）
+      var signSpecs = [[-36, -13.2, -1], [8, 13.4, 1], [44, -13.1, -1]];
+      for (var si = 0; si < signSpecs.length; si++) {
+        var sx0 = signSpecs[si][0], sz0 = signSpecs[si][1], sDir = signSpecs[si][2];
+        for (var sh = 0; sh <= 26; sh++) pushPt(wrapX(sx0), (sh / 26) * 5.6, sz0, 0.72, 0.95, 1.0, 1.4, 2);
+        for (var sa = 1; sa <= 18; sa++) pushPt(wrapX(sx0), 5.35, sz0 - sDir * (sa / 18) * 3.4, 0.76, 0.96, 1.0, 1.35, 2);
+        // 牌面点阵边框
+        var pZ0 = sz0 - sDir * 1.8, pZ1 = sz0 - sDir * 3.3;
+        for (var pxb = 0; pxb <= 8; pxb++) {
+          var pzLerp = pZ0 + (pZ1 - pZ0) * (pxb / 8);
+          pushPt(wrapX(sx0), 4.85, pzLerp, 0.88, 0.98, 1.0, 1.45, 2);
+          pushPt(wrapX(sx0), 5.85, pzLerp, 0.88, 0.98, 1.0, 1.45, 2);
+        }
+      }
+
+      // 3. 路沿错落有致的灌木与多高度行道树点云 (|z| = 13.2..17.2m，带自然空隙与大小变化)
+      for (var tx = -66; tx <= 66; tx += 5.4) {
+        for (var ts = -1; ts <= 1; ts += 2) {
+          if (rnd() < 0.24) continue; // 留出路口与空隙
+          var tcx = tx + (rnd() - 0.5) * 2.6;
+          var tcz = ts * (13.6 + rnd() * 3.2);
+          var treeType = rnd();
+          var tcy = treeType < 0.35 ? (0.8 + rnd() * 0.6) : (treeType < 0.75 ? (1.8 + rnd() * 1.0) : (3.0 + rnd() * 1.4));
+          var rad = treeType < 0.35 ? (0.75 + rnd() * 0.45) : (1.2 + rnd() * 0.95);
+          if (treeType >= 0.35) {
+            for (var tr = 0; tr < 10; tr++) {
+              pushPt(wrapX(tcx + (rnd() - 0.5) * 0.14), (tr / 10) * tcy, tcz + (rnd() - 0.5) * 0.14, 0.42, 0.90, 0.78, 1.25, 3);
+            }
+          }
+          var leafCnt = treeType < 0.35 ? 42 : 85;
+          for (var lf = 0; lf < leafCnt; lf++) {
+            var th = rnd() * Math.PI * 2;
+            var ph = Math.acos(2 * rnd() - 1);
+            var rr = Math.pow(rnd(), 0.44) * rad;
+            var lx = tcx + rr * Math.sin(ph) * Math.cos(th);
+            var ly = Math.max(0.10, tcy + rr * 0.72 * Math.cos(ph));
+            var lz = tcz + rr * Math.sin(ph) * Math.sin(th);
+            pushPt(wrapX(lx), ly, lz, 0.36, 0.98, 0.80, 1.1 + rnd() * 0.75, 3);
+          }
+        }
+      }
+
+      // 4. 宽阔六车道主路与人行道星海级精细激光点云 (36000 点，无缝融入远方夜雾)
+      for (var rp = 0; rp < 36000; rp++) {
+        var rx2 = (rnd() - 0.5) * LOOP;
+        var bandPick = rnd();
+        var rz2 = bandPick < 0.68 ? (rnd() - 0.5) * 26.0 : (rnd() - 0.5) * 68.0;
+        var absZ = Math.abs(rz2);
+        var isCurb = Math.abs(absZ - 12.2) < 0.25;
+        var isLane = (Math.abs(absZ - 3.2) < 0.10 || Math.abs(absZ - 7.6) < 0.10) && (Math.abs(wrapX(rx2) % 9.0) < 3.4);
+        var isWhite = (rp % 3 !== 0) || isCurb || isLane;
+        pushPt(
+          rx2,
+          isCurb ? 0.06 + rnd() * 0.06 : 0.015 + rnd() * 0.02,
+          rz2,
+          isWhite ? 0.90 : 0.58,
+          isWhite ? 0.97 : 0.95,
+          1.0,
+          (isCurb || isLane) ? 1.25 : (0.72 + rnd() * 0.58),
+          0
+        );
+      }
+
+      var geo = new GeoCls();
+      geo.setAttribute('position', new AttrCls(new Float32Array(P), 3));
+      geo.setAttribute('aColor', new AttrCls(new Float32Array(C), 3));
+      geo.setAttribute('aSize', new AttrCls(new Float32Array(SZ), 1));
+      geo.setAttribute('aKind', new AttrCls(new Float32Array(KIND), 1));
+
+      var uScroll = { value: 0 };
+      var uOpacity = { value: 0 };
+      var uTime = { value: 0 };
+      var uPixelRatio = { value: Math.min(2, window.devicePixelRatio || 1) };
+
+      var mat = new ShaderMatCls({
+        transparent: true,
+        depthWrite: false,
+        blending: 2,
+        uniforms: {
+          uScroll: uScroll,
+          uOpacity: uOpacity,
+          uTime: uTime,
+          uPixelRatio: uPixelRatio
+        },
+        vertexShader: [
+          'attribute vec3 aColor;',
+          'attribute float aSize;',
+          'attribute float aKind;',
+          'uniform float uScroll;',
+          'uniform float uTime;',
+          'uniform float uPixelRatio;',
+          'varying vec3 vColor;',
+          'varying float vFog;',
+          'void main() {',
+          '  vec3 pos = position;',
+          '  pos.x = mod(pos.x - uScroll + 70.0, 140.0) - 70.0;',
+          '  vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);',
+          '  gl_Position = projectionMatrix * mvPos;',
+          '  float dist = max(3.5, -mvPos.z);',
+          '  float baseScale = (aKind > 0.5) ? 46.0 : 28.0;',
+          '  float maxSz = (aKind < 0.5) ? 5.2 : 8.2;',
+          '  gl_PointSize = clamp(aSize * uPixelRatio * (baseScale / dist), 1.15, maxSz);',
+          '  float radDist = length(pos.xz);',
+          '  float wave = mod(radDist - uTime * 9.5, 24.0);',
+          '  float ringBoost = (aKind < 0.5) ? exp(-pow(wave - 2.0, 2.0) * 1.15) * 0.72 : 0.0;',
+          '  vColor = mix(aColor, vec3(0.45, 1.0, 0.86), ringBoost);',
+          '  gl_PointSize += ringBoost * 1.0;',
+          '  float fogX = smoothstep(69.0, 26.0, abs(pos.x));',
+          '  float fogR = smoothstep(70.0, 22.0, radDist);',
+          '  float fogZ = (aKind > 0.5) ? smoothstep(50.0, 28.0, abs(pos.z)) : smoothstep(38.0, 18.0, abs(pos.z));',
+          '  vFog = fogX * fogR * fogZ;',
+          '}'
+        ].join('\n'),
+        fragmentShader: [
+          'uniform float uOpacity;',
+          'varying vec3 vColor;',
+          'varying float vFog;',
+          'void main() {',
+          '  float d = length(gl_PointCoord - vec2(0.5));',
+          '  if (d > 0.5) discard;',
+          '  float alpha = smoothstep(0.5, 0.06, d) * uOpacity * vFog;',
+          '  gl_FragColor = vec4(vColor, alpha);',
+          '}'
+        ].join('\n')
+      });
+
+      var cityPts = new PointsCls(geo, mat);
+      cityPts.name = 'radarLidarCity';
+      cityPts.frustumCulled = false;
+      cityPts.visible = false;
+      addObjectToScene(cityPts);
+
+      var lastT = performance.now();
+      var radarFxT = 0;
+      var wasRadarFx = false;
+      function tickCity(now) {
+        var dt = Math.min(0.05, (now - lastT) * 0.001);
+        lastT = now;
+        var inRadarFx = (Ct.currentShowingState === 5 && Ct.isInClickEffect);
+        var targetOp = inRadarFx ? 0.94 : 0.0;
+        uOpacity.value += (targetOp - uOpacity.value) * Math.min(1, dt * 3.5);
+        cityPts.visible = uOpacity.value > 0.01;
+        if (inRadarFx) {
+          if (Ne.u_floor_typeSwitch) Ne.u_floor_typeSwitch.value = 0.0;
+          if (!wasRadarFx) radarFxT = 0;
+          if (!weState.paused) radarFxT += dt;
+          var ctr = S.springCtr;
+          if (ctr && ctr._button === -1 && ctr._touchID === -1 && !weState.paused) {
+            var sweepYaw = 0.34 * Math.cos(radarFxT * 0.22) - 0.14 * Math.sin(radarFxT * 0.15);
+            var sweepPitch = 0.22 + 0.13 * (0.5 - 0.5 * Math.cos(radarFxT * 0.26));
+            ctr._targetRotation.y += (sweepYaw - ctr._targetRotation.y) * Math.min(1, dt * 1.4);
+            ctr._targetRotation.z += (sweepPitch - ctr._targetRotation.z) * Math.min(1, dt * 1.4);
+          }
+        }
+        wasRadarFx = inRadarFx;
+        if (cityPts.visible && !weState.paused) {
+          var vel = (S.carSpeedUpdate && S.carSpeedUpdate._currentVelocity) || 0;
+          var stepVel = Math.max(8.0, Math.abs(vel) || 16.0);
+          uScroll.value = (uScroll.value + dt * stepVel) % LOOP;
+          uTime.value += dt;
+        }
+        requestAnimationFrame(tickCity);
+      }
+      requestAnimationFrame(tickCity);
+    })();
   }
 
   if (!window.wallpaperPropertyListener) {
