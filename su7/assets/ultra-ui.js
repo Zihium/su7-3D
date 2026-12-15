@@ -1528,13 +1528,15 @@
       var GrpCls = S.Group;
       if (!PointsCls || !ShaderMatCls || !GeoCls || !AttrCls || !MeshCls) return;
 
-      var P = [], C = [], SZ = [], KIND = [];
+      var P = [], C = [], SZ = [], KIND = [], ENTRYZ = [];
+      var curEntryZ = 0;
 
       function pushPt(x, y, z, r, g, b, sz, kind) {
         P.push(x, y, z);
         C.push(r, g, b);
         SZ.push(sz);
         KIND.push(kind || 0);
+        ENTRYZ.push(kind === 1 ? curEntryZ : 0);
       }
 
       var LOOP = 140.0;
@@ -1751,9 +1753,17 @@
         { x: 42, z: 32.0, w: 12.0, d: 7.0, h: 26.5, type: 'tower', back: 1 }
       ];
 
+      var frontBldgVecs = [];
       for (var bi = 0; bi < cityBlocks.length; bi++) {
         var b = cityBlocks[bi];
         var dim = b.back ? 0.68 : 1.02;
+        var bDepth = b.type === 'cyl' ? b.w * 2.0 : b.d;
+        var bHalfW = b.type === 'cyl' ? b.w : b.w * 0.5;
+        var fz = b.z > 0 ? Math.max(2.0, b.z - bDepth * 0.5) : Math.min(-2.0, b.z + bDepth * 0.5);
+        curEntryZ = fz;
+        if (!b.back && frontBldgVecs.length < 18) {
+          frontBldgVecs.push([b.x, bHalfW, Math.abs(fz), b.z > 0 ? 1.0 : -1.0]);
+        }
         if (b.type === 'podium') {
           addBoxBldg(b.x, b.z, b.w, b.d, b.h, 0, dim, 3.2);
           addBoxBldg(b.x + (rnd() - 0.5) * 3.0, b.z, b.w * 0.38, b.d * 0.42, 2.4, b.h, dim * 1.05, 2.2);
@@ -1773,6 +1783,7 @@
           addBoxBldg(b.x, b.z, b.w, b.d, b.h, 0, dim, 3.0);
         }
       }
+      curEntryZ = 0;
 
       // 2. 极简 3D 线框+粒子路灯、电线杆（含横担/绝缘子/变压器）与交通门架
       // 2a. 路灯：3D 六边形底座框 + 锥形灯杆线框 + 斜挑臂斜撑 + 长方体灯头框 + 粒子光晕
@@ -1881,12 +1892,23 @@
         }
       }
 
-      // 4. 宽阔六车道主路与人行道星海级精细激光点云 (36000 点，无缝融入远方夜雾)
+      // 4. 宽阔六车道主路与人行道星海级精细激光点云（自动避开临街建筑基底占地，仅覆盖街道、人行道与建筑间空隙）
       for (var rp = 0; rp < 36000; rp++) {
         var rx2 = (rnd() - 0.5) * LOOP;
         var bandPick = rnd();
         var rz2 = bandPick < 0.68 ? (rnd() - 0.5) * 26.0 : (rnd() - 0.5) * 68.0;
         var absZ = Math.abs(rz2);
+        if (absZ > 15.5) {
+          var insideB = false;
+          for (var biCheck = 0; biCheck < frontBldgVecs.length; biCheck++) {
+            var bv = frontBldgVecs[biCheck];
+            if (rz2 * bv[3] > bv[2] - 0.2 && Math.abs(wrapX(rx2 - bv[0])) < bv[1] + 0.2) {
+              insideB = true;
+              break;
+            }
+          }
+          if (insideB) continue;
+        }
         var isCurb = Math.abs(absZ - 12.2) < 0.25;
         var isLane = (Math.abs(absZ - 3.2) < 0.10 || Math.abs(absZ - 7.6) < 0.10) && (Math.abs(wrapX(rx2) % 9.0) < 3.4);
         var isWhite = (rp % 3 !== 0) || isCurb || isLane;
@@ -1902,17 +1924,27 @@
         );
       }
 
-      // 建筑柱网与塔楼传入 kind=1 稀疏点阵采样，路灯电线杆传入紧密点阵采样
+      var bldgFlat = new Float32Array(72);
+      for (var fi = 0; fi < Math.min(18, frontBldgVecs.length); fi++) {
+        bldgFlat[fi * 4] = frontBldgVecs[fi][0];
+        bldgFlat[fi * 4 + 1] = frontBldgVecs[fi][1];
+        bldgFlat[fi * 4 + 2] = frontBldgVecs[fi][2];
+        bldgFlat[fi * 4 + 3] = frontBldgVecs[fi][3];
+      }
+
+      // 建筑柱网与塔楼传入 aEntryZ，用于脉冲触壁后沿建筑表面纵向攀升蔓延（2.4s 低频节奏）
       var uScroll = { value: 0 };
       var uOpacity = { value: 0 };
       var uTime = { value: 0 };
       var uPixelRatio = { value: Math.min(2, window.devicePixelRatio || 1) };
+      var uBldgs = { value: bldgFlat };
 
       var geo = new GeoCls();
       geo.setAttribute('position', new AttrCls(new Float32Array(P), 3));
       geo.setAttribute('aColor', new AttrCls(new Float32Array(C), 3));
       geo.setAttribute('aSize', new AttrCls(new Float32Array(SZ), 1));
       geo.setAttribute('aKind', new AttrCls(new Float32Array(KIND), 1));
+      geo.setAttribute('aEntryZ', new AttrCls(new Float32Array(ENTRYZ), 1));
 
       var mat = new ShaderMatCls({
         transparent: true,
@@ -1928,6 +1960,7 @@
           'attribute vec3 aColor;',
           'attribute float aSize;',
           'attribute float aKind;',
+          'attribute float aEntryZ;',
           'uniform float uScroll;',
           'uniform float uTime;',
           'uniform float uPixelRatio;',
@@ -1943,12 +1976,20 @@
           '  float maxSz = (aKind < 0.5) ? 5.0 : 7.8;',
           '  gl_PointSize = clamp(aSize * uPixelRatio * (baseScale / dist), 1.15, maxSz);',
           '  float radDist = length(pos.xz);',
-          '  float scanDist = length(vec3(pos.x, pos.y * 0.52, pos.z));',
-          '  float w1 = mod(scanDist - uTime * 14.5, 28.0);',
-          '  float w2 = mod(scanDist - uTime * 14.5 + 14.0, 28.0);',
-          '  float ringBoost = max(exp(-pow(w1 - 2.0, 2.0) * 0.85), exp(-pow(w2 - 2.0, 2.0) * 0.85) * 0.65);',
-          '  vColor = mix(aColor, vec3(0.42, 1.0, 0.82), ringBoost * (aKind < 0.5 ? 0.78 : 0.92));',
-          '  gl_PointSize += ringBoost * (aKind < 0.5 ? 1.15 : 1.85);',
+          '  float scanDist;',
+          '  if (aKind > 0.5 && aKind < 1.5 && abs(aEntryZ) > 0.5) {',
+          '    // 激光触达建筑临街墙面后停止横向穿模，改为沿建筑外立面纵向攀升蔓延',
+          '    float groundArrive = length(vec2(pos.x, aEntryZ));',
+          '    float sideDelay = max(0.0, abs(pos.z) - abs(aEntryZ)) * 0.85;',
+          '    scanDist = groundArrive + pos.y * 1.25 + sideDelay;',
+          '  } else {',
+          '    scanDist = radDist + pos.y * 1.05;',
+          '  }',
+          '  // 探测速度 13.5 m/s，周期 32.4 m（每 2.40 秒一次从容扫描脉冲）',
+          '  float w = mod(scanDist - uTime * 13.5, 32.4);',
+          '  float ringBoost = exp(-pow(w - 1.8, 2.0) * 0.65);',
+          '  vColor = mix(aColor, vec3(0.40, 1.0, 0.80), ringBoost * (aKind < 0.5 ? 0.78 : 0.95));',
+          '  gl_PointSize += ringBoost * (aKind < 0.5 ? 1.15 : 2.10);',
           '  float fogX = smoothstep(69.0, 26.0, abs(pos.x));',
           '  float fogR = smoothstep(70.0, 22.0, radDist);',
           '  float fogZ = (aKind > 0.5) ? smoothstep(50.0, 28.0, abs(pos.z)) : smoothstep(38.0, 18.0, abs(pos.z));',
@@ -1974,7 +2015,7 @@
       cityPts.visible = false;
       addObjectToScene(cityPts);
 
-      // 4b. 全场景 360° 雷达探测激光网平面（将车身周围脉冲虚线激光网延展至全屏 64m 路面与建筑底部）
+      // 4b. 全场景 360° 雷达探测激光网平面（遇到建筑物外立面立即止步并激亮墙脚接触线，不穿模渗透）
       var netGeo = new GeoCls();
       netGeo.setAttribute('position', new AttrCls(new Float32Array([
         -68, 0.04, -68,  68, 0.04, -68,  68, 0.04, 68,
@@ -1985,7 +2026,7 @@
         depthWrite: false,
         blending: 2,
         side: 2,
-        uniforms: { uTime: uTime, uOpacity: uOpacity },
+        uniforms: { uTime: uTime, uOpacity: uOpacity, uScroll: uScroll, uBldgs: uBldgs },
         vertexShader: [
           'varying vec3 vPos;',
           'void main() {',
@@ -1996,26 +2037,39 @@
         fragmentShader: [
           'uniform float uTime;',
           'uniform float uOpacity;',
+          'uniform float uScroll;',
+          'uniform vec4 uBldgs[18];',
           'varying vec3 vPos;',
           'void main() {',
           '  float r = length(vPos.xz);',
           '  if (r < 4.2 || r > 66.0) discard;',
+          '  float bMask = 1.0;',
+          '  float wallEdgeGlow = 0.0;',
+          '  for (int i = 0; i < 18; i++) {',
+          '    vec4 b = uBldgs[i];',
+          '    float dx = mod(vPos.x - (b.x - uScroll) + 70.0, 140.0) - 70.0;',
+          '    float inX = 1.0 - smoothstep(b.y - 0.35, b.y + 0.35, abs(dx));',
+          '    float sideHit = vPos.z * b.w;',
+          '    if (inX > 0.01 && sideHit > b.z - 0.55) {',
+          '      float wallCut = smoothstep(b.z + 0.15, b.z - 0.35, sideHit);',
+          '      bMask = min(bMask, mix(1.0, wallCut, inX));',
+          '      wallEdgeGlow = max(wallEdgeGlow, inX * exp(-pow((sideHit - b.z) * 2.2, 2.0)));',
+          '    }',
+          '  }',
+          '  if (bMask < 0.01) discard;',
           '  float ang = atan(vPos.z, vPos.x);',
-          '  float phase = r - uTime * 7.2;',
-          '  float ringCell = fract(phase / 4.2);',
-          '  float ringLine = smoothstep(0.06, 0.015, abs(ringCell - 0.5));',
+          '  float phase = r - uTime * 3.8;',
+          '  float ringCell = fract(phase / 4.8);',
+          '  float ringLine = smoothstep(0.055, 0.015, abs(ringCell - 0.5));',
           '  float segCount = floor(38.0 + r * 2.1);',
           '  float dash = smoothstep(0.42, 0.56, abs(fract(ang * segCount / 6.2831853) - 0.5) * 2.0);',
-          '  // 放射状激光扫描射线（细微动态扇形扫描）',
-          '  float spoke = pow(max(0.0, cos(ang * 24.0 - uTime * 1.4)), 18.0) * 0.22;',
-          '  // 同步全场景雷达强光脉冲波',
-          '  float w1 = mod(r - uTime * 14.5, 28.0);',
-          '  float w2 = mod(r - uTime * 14.5 + 14.0, 28.0);',
-          '  float surge = max(exp(-pow(w1 - 2.0, 2.0) * 0.9), exp(-pow(w2 - 2.0, 2.0) * 0.9) * 0.65);',
+          '  float spoke = pow(max(0.0, cos(ang * 20.0 - uTime * 0.65)), 20.0) * 0.18;',
+          '  float w = mod(r - uTime * 13.5, 32.4);',
+          '  float surge = exp(-pow(w - 1.8, 2.0) * 0.72);',
           '  float innerFade = smoothstep(4.2, 8.8, r);',
           '  float outerFade = smoothstep(66.0, 22.0, r) * smoothstep(48.0, 18.0, abs(vPos.z));',
-          '  float netAlpha = (ringLine * dash * (0.28 + 0.42 * surge) + spoke * (0.25 + 0.65 * surge)) * innerFade * outerFade;',
-          '  vec3 col = mix(vec3(0.55, 0.94, 1.0), vec3(0.28, 1.0, 0.58), surge * 0.85);',
+          '  float netAlpha = ((ringLine * dash * (0.24 + 0.44 * surge) + spoke * (0.20 + 0.62 * surge)) + wallEdgeGlow * surge * 0.55) * innerFade * outerFade * bMask;',
+          '  vec3 col = mix(vec3(0.55, 0.94, 1.0), vec3(0.28, 1.0, 0.58), clamp(surge * 0.85 + wallEdgeGlow * 0.5, 0.0, 1.0));',
           '  gl_FragColor = vec4(col, netAlpha * uOpacity);',
           '}'
         ].join('\n')
@@ -2037,7 +2091,7 @@
         var srcCar = Ne.sm_simpleCar.children[0];
         if (!srcCar || !srcCar.geometry || !srcCar.material) return;
         extraCarMat = srcCar.material.clone();
-        extraCarMat.customProgramCacheKey = function () { return 'radarExtraCar55v2'; };
+        extraCarMat.customProgramCacheKey = function () { return 'radarExtraCar55v3'; };
         extraCarMat.onBeforeCompile = function (shader) {
           shader.uniforms.uScanTime = uTime;
           shader.vertexShader = shader.vertexShader
@@ -2048,11 +2102,10 @@
             .replace(
               'vec4 diffuseColor = vec4( diffuse, opacity );',
               'float rScan = length(vWorldPosition.xz);\n' +
-              'float sW1 = mod(rScan - uScanTime * 14.5, 28.0);\n' +
-              'float sW2 = mod(rScan - uScanTime * 14.5 + 14.0, 28.0);\n' +
-              'float scanHit = max(exp(-pow(sW1 - 2.0, 2.0) * 0.9), exp(-pow(sW2 - 2.0, 2.0) * 0.9) * 0.65);\n' +
+              'float sW = mod(rScan - uScanTime * 13.5, 32.4);\n' +
+              'float scanHit = exp(-pow(sW - 1.8, 2.0) * 0.72);\n' +
               'float op = opacity * clamp(1.0 - abs(vWorldPosition.x) / 56.0, 0.0, 1.0);\n' +
-              'vec3 carCol = mix(diffuse, vec3(0.30, 1.0, 0.58), scanHit * 0.72);\n' +
+              'vec3 carCol = mix(diffuse, vec3(0.30, 1.0, 0.58), scanHit * 0.75);\n' +
               'vec4 diffuseColor = vec4(carCol, op);'
             );
         };
@@ -2108,17 +2161,60 @@
         extraCarsBuilt = true;
       }
 
+      // 6. 与参考视频节奏同步的 770Hz 声呐雷达探测音效（每 2.40s 随主波发射触发一次）
+      var radarAudioCtx = null;
+      function unlockRadarAudio() {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!radarAudioCtx) {
+          try { radarAudioCtx = new AC(); } catch (e) { return null; }
+        }
+        if (radarAudioCtx.state === 'suspended') {
+          try { radarAudioCtx.resume(); } catch (e) {}
+        }
+        return radarAudioCtx;
+      }
+      function playRadarPing() {
+        var ctx = unlockRadarAudio();
+        if (!ctx || ctx.state !== 'running' || document.hidden) return;
+        var nowT = ctx.currentTime;
+
+        function emitTone(startT, freqStart, freqEnd, peakGain, dur) {
+          var osc = ctx.createOscillator();
+          var g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freqStart, startT);
+          osc.frequency.exponentialRampToValueAtTime(freqEnd, startT + dur);
+          g.gain.setValueAtTime(0.0001, startT);
+          g.gain.linearRampToValueAtTime(peakGain, startT + 0.010);
+          g.gain.exponentialRampToValueAtTime(0.0001, startT + dur);
+          osc.connect(g);
+          g.connect(ctx.destination);
+          osc.start(startT);
+          osc.stop(startT + dur + 0.02);
+        }
+
+        // 主声呐脉冲 (776 -> 762 Hz) + 高频泛音 (1540 Hz) + 低频质感 (200 Hz) + 轻柔空间回响
+        emitTone(nowT, 776, 762, 0.14, 0.42);
+        emitTone(nowT, 1540, 1510, 0.028, 0.18);
+        emitTone(nowT, 200, 185, 0.042, 0.09);
+        emitTone(nowT + 0.24, 768, 756, 0.036, 0.32);
+      }
+
       var userOrbitedRadar = false;
       function markUserOrbited() {
+        unlockRadarAudio();
         if (Ct.currentShowingState === 5 && Ct.isInClickEffect) userOrbitedRadar = true;
       }
       window.addEventListener('pointerdown', markUserOrbited, true);
       window.addEventListener('touchstart', markUserOrbited, true);
+      window.addEventListener('keydown', unlockRadarAudio, true);
       window.addEventListener('wheel', markUserOrbited, { passive: true, capture: true });
 
       var lastT = performance.now();
       var radarFxT = 0;
       var wasRadarFx = false;
+      var lastPingIdx = -1;
       function tickCity(now) {
         var dt = Math.min(0.05, (now - lastT) * 0.001);
         lastT = now;
@@ -2138,6 +2234,7 @@
           if (!wasRadarFx) {
             radarFxT = 0;
             userOrbitedRadar = false;
+            lastPingIdx = -1;
           }
           if (!weState.paused) radarFxT += dt;
           var ctr = S.springCtr;
@@ -2155,6 +2252,13 @@
           var stepVel = Math.max(8.0, Math.abs(vel) || 16.0);
           uScroll.value = (uScroll.value + dt * stepVel) % LOOP;
           uTime.value += dt;
+          if (inRadarFx) {
+            var pingIdx = Math.floor(uTime.value / 2.40);
+            if (pingIdx !== lastPingIdx) {
+              lastPingIdx = pingIdx;
+              playRadarPing();
+            }
+          }
           for (var mi = 0; mi < movingFleet.length; mi++) {
             var item = movingFleet[mi], s = item.spec, m = item.mesh;
             m.position.z = item.baseZ + Math.sin(uTime.value * 0.45 + item.phase) * 0.16;
