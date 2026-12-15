@@ -12154,20 +12154,17 @@ void main() {
       weBridge.queuedProps = null;
     }
 
-    /* ------------------------------------------- 全车型雷达动画：3D 极简线条+粒子城市建模 + 自由拖拽 + 周边及路边停泊车流 */
+    /* ------------------------------------------- 全车型雷达动画：纯粒子 3D 细节城市 + 自由拖拽 + 周边及路边停泊车流 */
     (function initRadarCity() {
       var PointsCls = S.Points;
       var ShaderMatCls = S.ShaderMaterial;
       var GeoCls = S.BufferGeometry;
       var AttrCls = S.Float32BufferAttribute || S.BufferAttribute;
       var MeshCls = S.Mesh;
-      var LineSegsCls = S.LineSegments;
       var GrpCls = S.Group;
-      if (!PointsCls || !ShaderMatCls || !GeoCls || !AttrCls || !MeshCls || !LineSegsCls) return;
+      if (!PointsCls || !ShaderMatCls || !GeoCls || !AttrCls || !MeshCls) return;
 
       var P = [], C = [], SZ = [], KIND = [];
-      // 3D 极简线条缓冲 (LineSegments: 每 2 个顶点组成一条 3D 线段，非实心填充)
-      var LP = [], LC = [], LA = [];
 
       function pushPt(x, y, z, r, g, b, sz, kind) {
         P.push(x, y, z);
@@ -12188,29 +12185,42 @@ void main() {
         return (seed - 1) / 2147483646;
       }
 
-      function addLineSeg(x0, y0, z0, x1, y1, z1, r, g, b, a) {
-        LP.push(x0, y0, z0, x1, y1, z1);
-        LC.push(r, g, b, r, g, b);
-        LA.push(a, a);
+      // 将 3D 结构线段转为带微扰的纯粒子点列（彻底消除生硬几何线条）
+      function addLineSeg(x0, y0, z0, x1, y1, z1, r, g, b, a, stepLen, kindVal) {
+        var dx = x1 - x0, dy = y1 - y0, dz = z1 - z0;
+        var len = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        var step = stepLen || 0.36;
+        var n = Math.max(2, Math.ceil(len / step));
+        var k = kindVal !== undefined ? kindVal : 1;
+        var jit = k === 2 ? 0.025 : 0.055;
+        var baseSz = (0.85 + a * 0.95) * (k === 2 ? 1.05 : 1.0);
+        for (var i = 0; i <= n; i++) {
+          var t = i / n;
+          var px = wrapX(x0 + dx * t + (rnd() - 0.5) * jit);
+          var py = Math.max(0.02, y0 + dy * t + (rnd() - 0.5) * jit);
+          var pz = z0 + dz * t + (rnd() - 0.5) * jit;
+          var br = 0.65 + 0.45 * a;
+          pushPt(px, py, pz, Math.min(1, r * br), Math.min(1, g * br), Math.min(1, b * br), baseSz * (0.82 + rnd() * 0.42), k);
+        }
       }
 
-      // 极简 3D 线框盒体 (12 条空间棱线，无实体填充)
-      function addBoxLines(cx, y0, cz, w, h, d, r, g, b, a) {
+      // 3D 盒体采样为粒子棱线与结构节点（无实体、无线框硬边）
+      function addBoxLines(cx, y0, cz, w, h, d, r, g, b, a, stepLen, kindVal) {
         var x0 = cx - w * 0.5, x1 = cx + w * 0.5;
         var y1 = y0 + h;
         var z0 = cz - d * 0.5, z1 = cz + d * 0.5;
-        // 底框 & 顶框
-        addLineSeg(x0,y0,z0, x1,y0,z0, r,g,b,a); addLineSeg(x1,y0,z0, x1,y0,z1, r,g,b,a);
-        addLineSeg(x1,y0,z1, x0,y0,z1, r,g,b,a); addLineSeg(x0,y0,z1, x0,y0,z0, r,g,b,a);
-        addLineSeg(x0,y1,z0, x1,y1,z0, r,g,b,a); addLineSeg(x1,y1,z0, x1,y1,z1, r,g,b,a);
-        addLineSeg(x1,y1,z1, x0,y1,z1, r,g,b,a); addLineSeg(x0,y1,z1, x0,y1,z0, r,g,b,a);
-        // 4 根立柱棱线
-        addLineSeg(x0,y0,z0, x0,y1,z0, r,g,b,a); addLineSeg(x1,y0,z0, x1,y1,z0, r,g,b,a);
-        addLineSeg(x1,y0,z1, x1,y1,z1, r,g,b,a); addLineSeg(x0,y0,z1, x0,y1,z1, r,g,b,a);
+        var st = stepLen || 0.46;
+        var kv = kindVal !== undefined ? kindVal : 1;
+        addLineSeg(x0,y0,z0, x1,y0,z0, r,g,b,a, st, kv); addLineSeg(x1,y0,z0, x1,y0,z1, r,g,b,a, st, kv);
+        addLineSeg(x1,y0,z1, x0,y0,z1, r,g,b,a, st, kv); addLineSeg(x0,y0,z1, x0,y0,z0, r,g,b,a, st, kv);
+        addLineSeg(x0,y1,z0, x1,y1,z0, r,g,b,a, st, kv); addLineSeg(x1,y1,z0, x1,y1,z1, r,g,b,a, st, kv);
+        addLineSeg(x1,y1,z1, x0,y1,z1, r,g,b,a, st, kv); addLineSeg(x0,y1,z1, x0,y1,z0, r,g,b,a, st, kv);
+        addLineSeg(x0,y0,z0, x0,y1,z0, r,g,b,a, st, kv); addLineSeg(x1,y0,z0, x1,y1,z0, r,g,b,a, st, kv);
+        addLineSeg(x1,y0,z1, x1,y1,z1, r,g,b,a, st, kv); addLineSeg(x0,y0,z1, x0,y1,z1, r,g,b,a, st, kv);
       }
 
-      // 极简 3D 线框圆柱/圆锥（上下圆环 + 纵向骨架线 + 可选中间腰环）
-      function addCylLines(x0, y0, z0, x1, y1, z1, r0, r1, segs, rings, cr, cg, cb, a) {
+      // 3D 圆柱体/灯杆/圆塔采样为纯粒子点云结构
+      function addCylLines(x0, y0, z0, x1, y1, z1, r0, r1, segs, rings, cr, cg, cb, a, kindVal) {
         var dx = x1 - x0, dy = y1 - y0, dz = z1 - z0;
         var len = Math.sqrt(dx * dx + dy * dy + dz * dz);
         if (len < 1e-4) return;
@@ -12220,30 +12230,32 @@ void main() {
         var tl = Math.sqrt(tx * tx + ty * ty + tz * tz) || 1;
         tx /= tl; ty /= tl; tz /= tl;
         var bx = uy * tz - uz * ty, by = uz * tx - ux * tz, bz = ux * ty - uy * tx;
+        var kv = kindVal !== undefined ? kindVal : 2;
+        var stepRing = kv === 1 ? 0.45 : 0.14;
 
         var ringCnt = Math.max(2, rings || 2);
         for (var ri = 0; ri < ringCnt; ri++) {
           var t = ri / (ringCnt - 1);
           var cx = x0 + dx * t, cy = y0 + dy * t, cz = z0 + dz * t;
           var rr = r0 + (r1 - r0) * t;
-          for (var i = 0; i < segs; i++) {
-            var th0 = (i / segs) * Math.PI * 2, th1 = ((i + 1) / segs) * Math.PI * 2;
-            var p0x = cx + (Math.cos(th0) * tx + Math.sin(th0) * bx) * rr;
-            var p0y = cy + (Math.cos(th0) * ty + Math.sin(th0) * by) * rr;
-            var p0z = cz + (Math.cos(th0) * tz + Math.sin(th0) * bz) * rr;
-            var p1x = cx + (Math.cos(th1) * tx + Math.sin(th1) * bx) * rr;
-            var p1y = cy + (Math.cos(th1) * ty + Math.sin(th1) * by) * rr;
-            var p1z = cz + (Math.cos(th1) * tz + Math.sin(th1) * bz) * rr;
-            addLineSeg(p0x, p0y, p0z, p1x, p1y, p1z, cr, cg, cb, a);
+          var circumPts = Math.max(segs, Math.ceil((2 * Math.PI * rr) / stepRing));
+          for (var i = 0; i < circumPts; i++) {
+            var th = (i / circumPts) * Math.PI * 2;
+            pushPt(
+              wrapX(cx + (Math.cos(th) * tx + Math.sin(th) * bx) * rr + (rnd() - 0.5) * 0.03),
+              cy + (Math.cos(th) * ty + Math.sin(th) * by) * rr + (rnd() - 0.5) * 0.03,
+              cz + (Math.cos(th) * tz + Math.sin(th) * bz) * rr + (rnd() - 0.5) * 0.03,
+              cr, cg, cb, 0.95 + a * 0.8, kv
+            );
           }
         }
-        var ribStep = segs >= 10 ? 2 : 1;
+        var ribStep = segs >= 10 ? 2 : 2;
         for (var j = 0; j < segs; j += ribStep) {
-          var th = (j / segs) * Math.PI * 2;
-          var rx = Math.cos(th) * tx + Math.sin(th) * bx;
-          var ry = Math.cos(th) * ty + Math.sin(th) * by;
-          var rz = Math.cos(th) * tz + Math.sin(th) * bz;
-          addLineSeg(x0 + rx * r0, y0 + ry * r0, z0 + rz * r0, x1 + rx * r1, y1 + ry * r1, z1 + rz * r1, cr, cg, cb, a * 0.85);
+          var th2 = (j / segs) * Math.PI * 2;
+          var rx = Math.cos(th2) * tx + Math.sin(th2) * bx;
+          var ry = Math.cos(th2) * ty + Math.sin(th2) * by;
+          var rz = Math.cos(th2) * tz + Math.sin(th2) * bz;
+          addLineSeg(x0 + rx * r0, y0 + ry * r0, z0 + rz * r0, x1 + rx * r1, y1 + ry * r1, z1 + rz * r1, cr, cg, cb, a * 0.9, kv === 1 ? 0.55 : 0.24, kv);
         }
       }
 
@@ -12526,56 +12538,11 @@ void main() {
         );
       }
 
+      // 建筑柱网与塔楼传入 kind=1 稀疏点阵采样，路灯电线杆传入紧密点阵采样
       var uScroll = { value: 0 };
       var uOpacity = { value: 0 };
       var uTime = { value: 0 };
       var uPixelRatio = { value: Math.min(2, window.devicePixelRatio || 1) };
-
-      // 极简 3D 线框城市线条图层 (Additive 发光线条 + 径向雾化淡出)
-      var lineGeo = new GeoCls();
-      lineGeo.setAttribute('position', new AttrCls(new Float32Array(LP), 3));
-      lineGeo.setAttribute('aColor', new AttrCls(new Float32Array(LC), 3));
-      lineGeo.setAttribute('aAlpha', new AttrCls(new Float32Array(LA), 1));
-
-      var lineMat = new ShaderMatCls({
-        transparent: true,
-        depthWrite: false,
-        blending: 2,
-        uniforms: {
-          uScroll: uScroll,
-          uOpacity: uOpacity
-        },
-        vertexShader: [
-          'attribute vec3 aColor;',
-          'attribute float aAlpha;',
-          'uniform float uScroll;',
-          'varying vec3 vColor;',
-          'varying float vAlpha;',
-          'void main() {',
-          '  vec3 pos = position;',
-          '  pos.x = mod(pos.x - uScroll + 70.0, 140.0) - 70.0;',
-          '  float radDist = length(pos.xz);',
-          '  float fog = smoothstep(69.0, 26.0, abs(pos.x)) * smoothstep(70.0, 22.0, radDist) * smoothstep(50.0, 26.0, abs(pos.z));',
-          '  vColor = aColor;',
-          '  vAlpha = aAlpha * fog;',
-          '  gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);',
-          '}'
-        ].join('\n'),
-        fragmentShader: [
-          'uniform float uOpacity;',
-          'varying vec3 vColor;',
-          'varying float vAlpha;',
-          'void main() {',
-          '  gl_FragColor = vec4(vColor, vAlpha * uOpacity);',
-          '}'
-        ].join('\n')
-      });
-
-      var cityLineMesh = new LineSegsCls(lineGeo, lineMat);
-      cityLineMesh.name = 'radarLidarCityLines';
-      cityLineMesh.frustumCulled = false;
-      cityLineMesh.visible = false;
-      addObjectToScene(cityLineMesh);
 
       var geo = new GeoCls();
       geo.setAttribute('position', new AttrCls(new Float32Array(P), 3));
@@ -12608,14 +12575,16 @@ void main() {
           '  vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);',
           '  gl_Position = projectionMatrix * mvPos;',
           '  float dist = max(3.5, -mvPos.z);',
-          '  float baseScale = (aKind > 0.5) ? 46.0 : 28.0;',
-          '  float maxSz = (aKind < 0.5) ? 5.2 : 8.2;',
+          '  float baseScale = (aKind > 0.5) ? 44.0 : 28.0;',
+          '  float maxSz = (aKind < 0.5) ? 5.0 : 7.8;',
           '  gl_PointSize = clamp(aSize * uPixelRatio * (baseScale / dist), 1.15, maxSz);',
           '  float radDist = length(pos.xz);',
-          '  float wave = mod(radDist - uTime * 9.5, 24.0);',
-          '  float ringBoost = (aKind < 0.5) ? exp(-pow(wave - 2.0, 2.0) * 1.15) * 0.72 : 0.0;',
-          '  vColor = mix(aColor, vec3(0.45, 1.0, 0.86), ringBoost);',
-          '  gl_PointSize += ringBoost * 1.0;',
+          '  float scanDist = length(vec3(pos.x, pos.y * 0.52, pos.z));',
+          '  float w1 = mod(scanDist - uTime * 14.5, 28.0);',
+          '  float w2 = mod(scanDist - uTime * 14.5 + 14.0, 28.0);',
+          '  float ringBoost = max(exp(-pow(w1 - 2.0, 2.0) * 0.85), exp(-pow(w2 - 2.0, 2.0) * 0.85) * 0.65);',
+          '  vColor = mix(aColor, vec3(0.42, 1.0, 0.82), ringBoost * (aKind < 0.5 ? 0.78 : 0.92));',
+          '  gl_PointSize += ringBoost * (aKind < 0.5 ? 1.15 : 1.85);',
           '  float fogX = smoothstep(69.0, 26.0, abs(pos.x));',
           '  float fogR = smoothstep(70.0, 22.0, radDist);',
           '  float fogZ = (aKind > 0.5) ? smoothstep(50.0, 28.0, abs(pos.z)) : smoothstep(38.0, 18.0, abs(pos.z));',
@@ -12629,7 +12598,7 @@ void main() {
           'void main() {',
           '  float d = length(gl_PointCoord - vec2(0.5));',
           '  if (d > 0.5) discard;',
-          '  float alpha = smoothstep(0.5, 0.06, d) * uOpacity * vFog;',
+          '  float alpha = smoothstep(0.5, 0.05, d) * uOpacity * vFog;',
           '  gl_FragColor = vec4(vColor, alpha);',
           '}'
         ].join('\n')
@@ -12640,6 +12609,58 @@ void main() {
       cityPts.frustumCulled = false;
       cityPts.visible = false;
       addObjectToScene(cityPts);
+
+      // 4b. 全场景 360° 雷达探测激光网平面（将车身周围脉冲虚线激光网延展至全屏 64m 路面与建筑底部）
+      var netGeo = new GeoCls();
+      netGeo.setAttribute('position', new AttrCls(new Float32Array([
+        -68, 0.04, -68,  68, 0.04, -68,  68, 0.04, 68,
+        -68, 0.04, -68,  68, 0.04, 68,  -68, 0.04, 68
+      ]), 3));
+      var netMat = new ShaderMatCls({
+        transparent: true,
+        depthWrite: false,
+        blending: 2,
+        side: 2,
+        uniforms: { uTime: uTime, uOpacity: uOpacity },
+        vertexShader: [
+          'varying vec3 vPos;',
+          'void main() {',
+          '  vPos = position;',
+          '  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);',
+          '}'
+        ].join('\n'),
+        fragmentShader: [
+          'uniform float uTime;',
+          'uniform float uOpacity;',
+          'varying vec3 vPos;',
+          'void main() {',
+          '  float r = length(vPos.xz);',
+          '  if (r < 4.2 || r > 66.0) discard;',
+          '  float ang = atan(vPos.z, vPos.x);',
+          '  float phase = r - uTime * 7.2;',
+          '  float ringCell = fract(phase / 4.2);',
+          '  float ringLine = smoothstep(0.06, 0.015, abs(ringCell - 0.5));',
+          '  float segCount = floor(38.0 + r * 2.1);',
+          '  float dash = smoothstep(0.42, 0.56, abs(fract(ang * segCount / 6.2831853) - 0.5) * 2.0);',
+          '  // 放射状激光扫描射线（细微动态扇形扫描）',
+          '  float spoke = pow(max(0.0, cos(ang * 24.0 - uTime * 1.4)), 18.0) * 0.22;',
+          '  // 同步全场景雷达强光脉冲波',
+          '  float w1 = mod(r - uTime * 14.5, 28.0);',
+          '  float w2 = mod(r - uTime * 14.5 + 14.0, 28.0);',
+          '  float surge = max(exp(-pow(w1 - 2.0, 2.0) * 0.9), exp(-pow(w2 - 2.0, 2.0) * 0.9) * 0.65);',
+          '  float innerFade = smoothstep(4.2, 8.8, r);',
+          '  float outerFade = smoothstep(66.0, 22.0, r) * smoothstep(48.0, 18.0, abs(vPos.z));',
+          '  float netAlpha = (ringLine * dash * (0.28 + 0.42 * surge) + spoke * (0.25 + 0.65 * surge)) * innerFade * outerFade;',
+          '  vec3 col = mix(vec3(0.55, 0.94, 1.0), vec3(0.28, 1.0, 0.58), surge * 0.85);',
+          '  gl_FragColor = vec4(col, netAlpha * uOpacity);',
+          '}'
+        ].join('\n')
+      });
+      var radarLaserNetMesh = new MeshCls(netGeo, netMat);
+      radarLaserNetMesh.name = 'radarLaserNetWide';
+      radarLaserNetMesh.frustumCulled = false;
+      radarLaserNetMesh.visible = false;
+      addObjectToScene(radarLaserNetMesh);
 
       // 5. 周边行驶车流（同车道同速防追尾重叠）及道路两侧停泊车辆（完全复用 sm_simpleCar 样式）
       var extraCarsGrp = GrpCls ? new GrpCls() : null;
@@ -12652,59 +12673,70 @@ void main() {
         var srcCar = Ne.sm_simpleCar.children[0];
         if (!srcCar || !srcCar.geometry || !srcCar.material) return;
         extraCarMat = srcCar.material.clone();
-        extraCarMat.customProgramCacheKey = function () { return 'radarExtraCar55'; };
+        extraCarMat.customProgramCacheKey = function () { return 'radarExtraCar55v2'; };
         extraCarMat.onBeforeCompile = function (shader) {
+          shader.uniforms.uScanTime = uTime;
           shader.vertexShader = shader.vertexShader
             .replace('#include <common>', '#include <common>\nvarying vec3 vWorldPosition;')
             .replace('#include <fog_vertex>', '#include <fog_vertex>\nvWorldPosition = vec3(modelMatrix * vec4(position, 1.0));');
           shader.fragmentShader = shader.fragmentShader
-            .replace('#include <common>', '#include <common>\nvarying vec3 vWorldPosition;')
+            .replace('#include <common>', '#include <common>\nuniform float uScanTime;\nvarying vec3 vWorldPosition;')
             .replace(
               'vec4 diffuseColor = vec4( diffuse, opacity );',
-              'float op = opacity * clamp(1.0 - abs(vWorldPosition.x) / 56.0, 0.0, 1.0);\nvec4 diffuseColor = vec4(diffuse, op);'
+              'float rScan = length(vWorldPosition.xz);\n' +
+              'float sW1 = mod(rScan - uScanTime * 14.5, 28.0);\n' +
+              'float sW2 = mod(rScan - uScanTime * 14.5 + 14.0, 28.0);\n' +
+              'float scanHit = max(exp(-pow(sW1 - 2.0, 2.0) * 0.9), exp(-pow(sW2 - 2.0, 2.0) * 0.9) * 0.65);\n' +
+              'float op = opacity * clamp(1.0 - abs(vWorldPosition.x) / 56.0, 0.0, 1.0);\n' +
+              'vec3 carCol = mix(diffuse, vec3(0.30, 1.0, 0.58), scanHit * 0.72);\n' +
+              'vec4 diffuseColor = vec4(carCol, op);'
             );
         };
         extraCarMat.opacity = 0;
 
-        function spawnClone(x, z, yawOffset) {
+        function spawnClone(x, z, yawOffset, scaleMul) {
           var m = new MeshCls(srcCar.geometry, extraCarMat);
           m.position.set(x, srcCar.position.y, z);
           m.rotation.copy(srcCar.rotation);
           if (yawOffset) m.rotation.y += yawOffset;
-          m.scale.copy(srcCar.scale);
+          var sm = scaleMul || 1.0;
+          m.scale.set(srcCar.scale.x * sm, srcCar.scale.y * (0.96 + 0.04 * sm), srcCar.scale.z * sm);
           m.renderOrder = 10;
           extraCarsGrp.add(m);
           return m;
         }
 
-        // 同车道等距同速车流（保持 >= 30m 间距，杜绝互相穿模重叠）
+        // 不规则错落的周围行进车流（前后左右错位、差异化车速与微幅车道偏移，内置跟车防重叠间距检查）
         var movSpecs = [
-          { x: 15.0, z: -4.2, vel: 2.6, minX: -54, maxX: 54 },
-          { x: -24.0, z: -4.2, vel: 2.6, minX: -54, maxX: 54 },
-          { x: 23.0, z: 4.2, vel: -2.2, minX: -54, maxX: 54 },
-          { x: -16.0, z: 4.2, vel: -2.2, minX: -54, maxX: 54 },
-          { x: 10.0, z: -8.0, vel: 3.9, minX: -54, maxX: 54 },
-          { x: -30.0, z: -8.0, vel: 3.9, minX: -54, maxX: 54 },
-          { x: 26.0, z: 8.0, vel: -3.0, minX: -54, maxX: 54 },
-          { x: -18.0, z: 8.0, vel: -3.0, minX: -54, maxX: 54 },
-          { x: 17.5, z: 0.0, vel: 1.5, minX: 12.0, maxX: 38.0, osc: 1 },
-          { x: -15.5, z: 0.0, vel: 1.3, minX: -36.0, maxX: -11.5, osc: 1 }
+          { x: 13.8, z: -3.7, vel: 3.1, minX: -54, maxX: 54, sc: 1.02 },
+          { x: -19.5, z: -4.4, vel: 2.2, minX: -54, maxX: 54, sc: 0.96 },
+          { x: 26.5, z: 3.6, vel: -2.6, minX: -54, maxX: 54, sc: 1.05 },
+          { x: -11.2, z: 4.5, vel: -1.7, minX: -54, maxX: 54, sc: 0.94 },
+          { x: 5.5, z: -7.7, vel: 4.3, minX: -56, maxX: 56, sc: 1.00 },
+          { x: -34.0, z: -8.3, vel: 3.4, minX: -56, maxX: 56, sc: 1.04 },
+          { x: 31.0, z: 7.5, vel: -3.5, minX: -56, maxX: 56, sc: 0.97 },
+          { x: -24.5, z: 8.5, vel: -2.1, minX: -56, maxX: 56, sc: 1.01 },
+          { x: 19.2, z: -0.35, vel: 1.7, minX: 11.5, maxX: 40.0, osc: 1, sc: 0.98 },
+          { x: -17.0, z: 0.45, vel: 1.3, minX: -38.0, maxX: -11.0, osc: 1, sc: 1.03 }
         ];
         for (var mi = 0; mi < movSpecs.length; mi++) {
           var sp = movSpecs[mi];
-          movingFleet.push({ mesh: spawnClone(sp.x, sp.z, 0), spec: sp, dir: 1 });
+          movingFleet.push({ mesh: spawnClone(sp.x, sp.z, (rnd() - 0.5) * 0.03, sp.sc), spec: sp, dir: 1, baseZ: sp.z, phase: rnd() * 6.28 });
         }
 
-        // 道路两侧路缘石旁停泊车辆（大间距错落停放）
+        // 不规则路边停泊车辆（有的两三辆紧挨停靠，有的留出长空档、路口空位，车身角度与边距略有自然偏差）
         var parkSpecs = [
-          [-56, -10.9, 0.02], [-44, -10.8, -0.01], [-30, -11.0, 0.015], [-16, -10.85, -0.02],
-          [5, -10.9, 0.01], [24, -10.85, -0.015], [46, -10.95, 0.02],
-          [-52, 10.9, -0.02], [-37, 10.85, 0.01], [-21, 10.95, -0.015], [-8, 10.8, 0.02],
-          [11, 10.9, -0.01], [30, 10.85, 0.015], [51, 10.95, -0.02]
+          // 左侧路边（簇状+空档分布）
+          [-61.0, -10.7, 0.03, 0.98], [-53.8, -11.1, -0.02, 1.03], [-28.5, -10.6, 0.04, 0.95],
+          [-21.2, -10.95, -0.015, 1.02], [-14.0, -11.2, 0.025, 0.97], [12.5, -10.75, -0.03, 1.04],
+          [42.0, -11.0, 0.02, 0.96], [49.4, -10.7, -0.025, 1.01],
+          // 右侧路边（与左侧完全错开的不对称空档）
+          [-56.5, 11.15, -0.03, 1.02], [-36.2, 10.65, 0.02, 0.97], [-29.0, 10.95, 0.04, 1.05],
+          [3.5, 10.7, -0.02, 0.95], [27.0, 11.2, 0.015, 1.00], [34.4, 10.8, -0.035, 0.98]
         ];
         for (var pi2 = 0; pi2 < parkSpecs.length; pi2++) {
           var ps = parkSpecs[pi2];
-          parkedFleet.push({ mesh: spawnClone(ps[0], ps[1], ps[2]) });
+          parkedFleet.push({ mesh: spawnClone(ps[0], ps[1], ps[2], ps[3]) });
         }
 
         extraCarsGrp.visible = false;
@@ -12731,7 +12763,7 @@ void main() {
         uOpacity.value += (targetOp - uOpacity.value) * Math.min(1, dt * 3.5);
         var vis = uOpacity.value > 0.01;
         cityPts.visible = vis;
-        cityLineMesh.visible = vis;
+        radarLaserNetMesh.visible = vis;
         ensureExtraCars();
         if (extraCarsGrp) {
           extraCarsGrp.visible = vis;
@@ -12761,12 +12793,23 @@ void main() {
           uTime.value += dt;
           for (var mi = 0; mi < movingFleet.length; mi++) {
             var item = movingFleet[mi], s = item.spec, m = item.mesh;
+            m.position.z = item.baseZ + Math.sin(uTime.value * 0.45 + item.phase) * 0.16;
             if (s.osc) {
               m.position.x += item.dir * s.vel * dt;
               if (m.position.x > s.maxX) { m.position.x = s.maxX; item.dir = -1; }
               else if (m.position.x < s.minX) { m.position.x = s.minX; item.dir = 1; }
             } else {
-              m.position.x += s.vel * dt;
+              // 同车道前车防追尾限速，允许自然错速但不发生穿模
+              var vEff = s.vel;
+              for (var mj = 0; mj < movingFleet.length; mj++) {
+                if (mj === mi || movingFleet[mj].spec.osc) continue;
+                var om = movingFleet[mj].mesh;
+                if (Math.abs(om.position.z - m.position.z) < 2.2) {
+                  var aheadDist = (vEff > 0) ? (om.position.x - m.position.x) : (m.position.x - om.position.x);
+                  if (aheadDist > 0 && aheadDist < 9.5) vEff = 0;
+                }
+              }
+              m.position.x += vEff * dt;
               if (m.position.x > s.maxX) m.position.x = s.minX;
               else if (m.position.x < s.minX) m.position.x = s.maxX;
             }
