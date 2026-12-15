@@ -12991,6 +12991,7 @@ void main() {
     var tirePivots = [];
     var vgtFrameRings = [];
     var vgtFrameMats = [];
+    var vgtLogoMats = [];
     var aeroUniforms = { time: { value: 0 }, fade: { value: 0 } };
     var sizeLabels = null;
     var curvFixed = false;
@@ -13862,6 +13863,321 @@ void main() {
       return g;
     }
 
+    function buildVgtLogos() {
+      var g = new GrpCls();
+      g.name = 'vgtFxLogos';
+
+      function makeQuadGeo(orig, uArr, vArr, w, h) {
+        var o = new V3(orig[0], orig[1], orig[2]);
+        var u = new V3(uArr[0], uArr[1], uArr[2]).normalize();
+        var v = new V3(vArr[0], vArr[1], vArr[2]).normalize();
+        var n = new V3().crossVectors(u, v).normalize();
+        var hw = w * 0.5, hh = h * 0.5;
+        var p00 = new V3().copy(o).addScaledVector(u, -hw).addScaledVector(v, -hh);
+        var p10 = new V3().copy(o).addScaledVector(u, hw).addScaledVector(v, -hh);
+        var p11 = new V3().copy(o).addScaledVector(u, hw).addScaledVector(v, hh);
+        var p01 = new V3().copy(o).addScaledVector(u, -hw).addScaledVector(v, hh);
+        var geo = new GeoCls();
+        var pos = new Float32Array([
+          p00.x, p00.y, p00.z,
+          p10.x, p10.y, p10.z,
+          p11.x, p11.y, p11.z,
+          p00.x, p00.y, p00.z,
+          p11.x, p11.y, p11.z,
+          p01.x, p01.y, p01.z
+        ]);
+        var nrm = new Float32Array([
+          n.x, n.y, n.z, n.x, n.y, n.z, n.x, n.y, n.z,
+          n.x, n.y, n.z, n.x, n.y, n.z, n.x, n.y, n.z
+        ]);
+        var uv = new Float32Array([
+          0, 0, 1, 0, 1, 1,
+          0, 0, 1, 1, 0, 1
+        ]);
+        geo.setAttribute('position', new AttrCls(pos, 3));
+        geo.setAttribute('normal', new AttrCls(nrm, 3));
+        geo.setAttribute('uv', new AttrCls(uv, 2));
+        return geo;
+      }
+
+      function loadDecalMat(src, roughness, metalness) {
+        var mat = new MatCls({
+          color: 0xffffff,
+          roughness: roughness,
+          metalness: metalness,
+          transparent: true,
+          depthWrite: false,
+          polygonOffset: true,
+          polygonOffsetFactor: -6,
+          polygonOffsetUnits: -6,
+          alphaTest: 0.04
+        });
+        if (standardMat && standardMat.envMapIntensity !== undefined) {
+          mat.envMapIntensity = 1.25;
+        }
+        vgtLogoMats.push(mat);
+        var img = new Image();
+        img.onload = function () {
+          var tex = new TexCls(img);
+          tex.flipY = true;
+          if (standardMat && standardMat.map && standardMat.map.colorSpace) {
+            tex.colorSpace = standardMat.map.colorSpace;
+          }
+          tex.anisotropy = 4;
+          tex.needsUpdate = true;
+          mat.map = tex;
+          if (mat.userData && mat.userData.emissiveBoost) {
+            mat.emissive.setHex(mat.userData.emissiveBoost);
+            mat.emissiveMap = tex;
+          }
+          mat.needsUpdate = true;
+        };
+        img.src = src;
+        return mat;
+      }
+
+      // P1. Front nose 3D "mi" emblem — reuse volumetric Logo001 directly from SU7 (converting quantized Int16 attributes to Float32!)
+      try {
+        var su7Mi = null, su7Fallback = null;
+        var srcRoot = Ne.sm_car || viewer.scene;
+        if (srcRoot) {
+          srcRoot.updateWorldMatrix(true, true);
+          srcRoot.traverse(function (o) {
+            if (!o.isMesh || !o.geometry) return;
+            var nm = o.name || '';
+            var mn = (o.material && o.material.name) || '';
+            if (nm === 'Logo001' || nm === 'Logo.001' || mn === 'M_logo') su7Mi = o;
+            else if (!su7Fallback && /^Logo\.?0*1/i.test(nm)) su7Fallback = o;
+          });
+          if (!su7Mi) su7Mi = su7Fallback;
+        }
+        if (su7Mi && su7Mi.geometry && su7Mi.geometry.attributes && su7Mi.geometry.attributes.position) {
+          var sg = su7Mi.geometry;
+          var sp = sg.attributes.position;
+          var sn = sg.attributes.normal;
+          var suv = sg.attributes.uv;
+          var cnt = sp.count;
+          var relM = new M4();
+          if (Ne.sm_car) {
+            Ne.sm_car.updateWorldMatrix(true, true);
+            relM.copy(Ne.sm_car.matrixWorld).invert().multiply(su7Mi.matrixWorld);
+          } else {
+            relM.copy(su7Mi.matrixWorld);
+          }
+          var tmpV = new V3();
+          var rawPts = new Array(cnt);
+          var minV = new V3(1e9, 1e9, 1e9), maxV = new V3(-1e9, -1e9, -1e9);
+          for (var pi = 0; pi < cnt; pi++) {
+            tmpV.fromBufferAttribute(sp, pi).applyMatrix4(relM);
+            rawPts[pi] = tmpV.clone();
+            if (tmpV.x < minV.x) minV.x = tmpV.x; if (tmpV.y < minV.y) minV.y = tmpV.y; if (tmpV.z < minV.z) minV.z = tmpV.z;
+            if (tmpV.x > maxV.x) maxV.x = tmpV.x; if (tmpV.y > maxV.y) maxV.y = tmpV.y; if (tmpV.z > maxV.z) maxV.z = tmpV.z;
+          }
+          var cMi = new V3().addVectors(minV, maxV).multiplyScalar(0.5);
+          var zSpan = (maxV.z - minV.z) || 0.0625;
+          var miScale = 0.074 / zSpan;
+
+          // Estimate SU7 hood plane slope in (X, Y) via linear regression ry = a * rx + b
+          var sxx = 0, sxy = 0;
+          for (var ri = 0; ri < cnt; ri++) {
+            var rx = rawPts[ri].x - cMi.x, ry = rawPts[ri].y - cMi.y;
+            sxx += rx * rx; sxy += rx * ry;
+          }
+          var slopeYX = sxx > 1e-8 ? (sxy / sxx) : -0.35;
+          var nSrc = new V3(-slopeYX, 1, 0).normalize();
+          var nDest = new V3(0.295, 0.955, 0).normalize();
+          var phiZ = Math.atan2(nSrc.x, nSrc.y) - Math.atan2(nDest.x, nDest.y);
+          var cPhi = Math.cos(phiZ), sPhi = Math.sin(phiZ);
+
+          // Rotate around Z to match VGT hood pitch, scale uniformly, slim height relief to OEM 4.5mm thickness, and align bottom flush onto surface
+          var fPos = new Float32Array(cnt * 3);
+          var minProj = 1e9;
+          var rotPts = new Array(cnt);
+          var reliefScale = 0.42;
+          for (var vi = 0; vi < cnt; vi++) {
+            var dx = (rawPts[vi].x - cMi.x) * miScale;
+            var dy = (rawPts[vi].y - cMi.y) * miScale;
+            var dz = (rawPts[vi].z - cMi.z) * miScale;
+            var rx2 = dx * cPhi - dy * sPhi;
+            var ry2 = dx * sPhi + dy * cPhi;
+            var proj = rx2 * nDest.x + ry2 * nDest.y;
+            // Compress normal relief component cleanly while preserving lateral/longitudinal silhouette
+            rx2 -= nDest.x * proj * (1 - reliefScale);
+            ry2 -= nDest.y * proj * (1 - reliefScale);
+            var scaledProj = proj * reliefScale;
+            rotPts[vi] = [rx2, ry2, dz];
+            if (scaledProj < minProj) minProj = scaledProj;
+          }
+          var liftN = -minProj - 0.0008;
+          for (var wi = 0; wi < cnt; wi++) {
+            fPos[wi * 3] = rotPts[wi][0] + nDest.x * liftN;
+            fPos[wi * 3 + 1] = rotPts[wi][1] + nDest.y * liftN;
+            fPos[wi * 3 + 2] = rotPts[wi][2];
+          }
+
+          var miGeo = new GeoCls();
+          miGeo.setAttribute('position', new AttrCls(fPos, 3));
+          if (suv) {
+            var fUv = new Float32Array(cnt * 2);
+            for (var ui = 0; ui < cnt; ui++) { fUv[ui * 2] = suv.getX(ui); fUv[ui * 2 + 1] = suv.getY(ui); }
+            miGeo.setAttribute('uv', new AttrCls(fUv, 2));
+          }
+          if (sg.index) {
+            var idxArr = new Uint32Array(sg.index.count);
+            for (var ii = 0; ii < sg.index.count; ii++) idxArr[ii] = sg.index.getX(ii);
+            miGeo.setIndex(new AttrCls(idxArr, 1));
+          }
+          if (sn) {
+            var fNrm = new Float32Array(cnt * 3);
+            var nMat = relM;
+            var nv = new V3();
+            for (var ni = 0; ni < cnt; ni++) {
+              nv.fromBufferAttribute(sn, ni).transformDirection(nMat).normalize();
+              var nrx = nv.x * cPhi - nv.y * sPhi;
+              var nry = nv.x * sPhi + nv.y * cPhi;
+              nv.set(nrx, nry, nv.z).normalize();
+              fNrm[ni * 3] = nv.x; fNrm[ni * 3 + 1] = nv.y; fNrm[ni * 3 + 2] = nv.z;
+            }
+            miGeo.setAttribute('normal', new AttrCls(fNrm, 3));
+          } else {
+            miGeo.computeVertexNormals();
+          }
+          miGeo.computeBoundingBox();
+
+          var miMat = new MatCls({
+            color: 0xc2c8d2,
+            metalness: 0.86,
+            roughness: 0.24,
+            map: su7Mi.material && su7Mi.material.map ? su7Mi.material.map : null,
+            roughnessMap: su7Mi.material && su7Mi.material.roughnessMap ? su7Mi.material.roughnessMap : null,
+            metalnessMap: su7Mi.material && su7Mi.material.metalnessMap ? su7Mi.material.metalnessMap : null,
+            side: 2
+          });
+          if (miMat.envMapIntensity !== undefined) miMat.envMapIntensity = 1.2;
+          miMat.userData = { solid: true };
+          vgtLogoMats.push(miMat);
+
+          var miMesh = new MeshCls(miGeo, miMat);
+          miMesh.name = 'vgtLogo_P1_mi';
+          miMesh.position.set(2.265, 0.5163, 0);
+          miMesh.renderOrder = 15;
+          g.add(miMesh);
+          window.__VGT_MI_DIAG = { ok: true, srcName: su7Mi.name, cnt: cnt, zSpan: zSpan, miScale: miScale, phiDeg: phiZ * 180 / Math.PI, liftN: liftN };
+        }
+      } catch (eMi) { window.__VGT_MI_DIAG = { ok: false, err: String(eMi) }; log('P1 mi badge warn', eMi); }
+
+      // P2. Dorsal shark fin "VISION GT" bilateral decals (strictly parallel 3.0° to crest, centered on upper blade)
+      var finMat = loadDecalMat('./1.0.1/texture/t_vgt_fin.png?v=2', 0.22, 0.80);
+      var finL = new MeshCls(
+        makeQuadGeo([-1.35, 0.992, -0.0150], [-0.9986, -0.052, 0], [-0.052, 0.9986, 0], 0.46, 0.088),
+        finMat
+      );
+      finL.name = 'vgtLogo_P2_finL';
+      finL.renderOrder = 15;
+      g.add(finL);
+
+      var finR = new MeshCls(
+        makeQuadGeo([-1.35, 0.992, 0.0150], [0.9986, 0.052, 0], [-0.052, 0.9986, 0], 0.46, 0.088),
+        finMat
+      );
+      finR.name = 'vgtLogo_P2_finR';
+      finR.renderOrder = 15;
+      g.add(finR);
+
+      // Crimson aerodynamic trim along fin upper crest & trailing edge
+      var crestPts = [
+        [-0.45, 1.0931], [-0.60, 1.0908], [-0.75, 1.0872], [-0.90, 1.0829],
+        [-1.05, 1.0767], [-1.20, 1.0699], [-1.35, 1.0623], [-1.50, 1.0544],
+        [-1.63, 1.0450], [-1.671, 1.040], [-1.724, 1.020], [-1.744, 1.000],
+        [-1.763, 0.980], [-1.780, 0.960], [-1.794, 0.940]
+      ];
+      var sPos = [], sNrm = [], sIdx = [];
+      var hz = 0.0152, thick = 0.0055, sink = 0.0020;
+      function pushQuad(a, b, c, d, nx, ny, nz) {
+        var baseIdx = sPos.length / 3;
+        sPos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2], d[0], d[1], d[2]);
+        for (var k = 0; k < 4; k++) sNrm.push(nx, ny, nz);
+        sIdx.push(baseIdx, baseIdx + 1, baseIdx + 2, baseIdx, baseIdx + 2, baseIdx + 3);
+      }
+      var botPts = [], topPts = [];
+      for (var ci = 0; ci < crestPts.length; ci++) {
+        var pPrev = crestPts[Math.max(0, ci - 1)];
+        var pNext = crestPts[Math.min(crestPts.length - 1, ci + 1)];
+        var tx = pNext[0] - pPrev[0], ty = pNext[1] - pPrev[1];
+        var tl = Math.sqrt(tx * tx + ty * ty) || 1;
+        // Normal pointing outward above/behind crest (tangent goes -X -> normal = (-ty, +tx))
+        var nx2 = -ty / tl, ny2 = tx / tl;
+        if (ny2 < 0 && nx2 > 0) { nx2 = -nx2; ny2 = -ny2; }
+        botPts.push([crestPts[ci][0] - nx2 * sink, crestPts[ci][1] - ny2 * sink, nx2, ny2]);
+        topPts.push([crestPts[ci][0] + nx2 * thick, crestPts[ci][1] + ny2 * thick]);
+      }
+      for (var si = 0; si < crestPts.length - 1; si++) {
+        var b0 = botPts[si], b1 = botPts[si + 1];
+        var t0 = topPts[si], t1 = topPts[si + 1];
+        var onx = b0[2], ony = b0[3];
+        // Left face (-Z)
+        pushQuad([b0[0], b0[1], -hz], [b1[0], b1[1], -hz], [t1[0], t1[1], -hz], [t0[0], t0[1], -hz], 0, 0, -1);
+        // Right face (+Z)
+        pushQuad([b1[0], b1[1], hz], [b0[0], b0[1], hz], [t0[0], t0[1], hz], [t1[0], t1[1], hz], 0, 0, 1);
+        // Outer crest face
+        pushQuad([t0[0], t0[1], -hz], [t1[0], t1[1], -hz], [t1[0], t1[1], hz], [t0[0], t0[1], hz], onx, ony, 0);
+      }
+      // Front & trailing end caps
+      pushQuad([botPts[0][0], botPts[0][1], hz], [botPts[0][0], botPts[0][1], -hz], [topPts[0][0], topPts[0][1], -hz], [topPts[0][0], topPts[0][1], hz], 1, 0, 0);
+      var li = crestPts.length - 1;
+      pushQuad([botPts[li][0], botPts[li][1], -hz], [botPts[li][0], botPts[li][1], hz], [topPts[li][0], topPts[li][1], hz], [topPts[li][0], topPts[li][1], -hz], -0.6, -0.8, 0);
+
+      var stripGeo = new GeoCls();
+      stripGeo.setAttribute('position', new AttrCls(new Float32Array(sPos), 3));
+      stripGeo.setAttribute('normal', new AttrCls(new Float32Array(sNrm), 3));
+      stripGeo.setIndex(sIdx);
+      stripGeo.computeVertexNormals();
+      var stripMat = new MatCls({
+        color: 0xd91624,
+        metalness: 0.35,
+        roughness: 0.24,
+        emissive: 0x330306
+      });
+      stripMat.userData = { solid: true };
+      vgtLogoMats.push(stripMat);
+      var stripMesh = new MeshCls(stripGeo, stripMat);
+      stripMesh.name = 'vgtLogo_P2_redStripe';
+      stripMesh.renderOrder = 14;
+      g.add(stripMesh);
+
+      // Shared "xiaomi" brushed metallic wordmark texture for P3 (wheels) & P4 (rear)
+      var xmMat = loadDecalMat('./1.0.1/texture/t_vgt_xiaomi.png?v=2', 0.20, 0.88);
+      var rearXmMat = loadDecalMat('./1.0.1/texture/t_vgt_xiaomi.png?v=2', 0.22, 0.78);
+      rearXmMat.userData = { emissiveBoost: 0x3a3e46 };
+
+      // P3. Stationary aero wheel crossbar "xiaomi" wordmark on all 4 wheels (centered vertically on ridge, crisp right span)
+      var wheelSpecs = [
+        { name: 'FR', orig: [1.488 + 0.140, 0.370, 1.1732], u: [0.9996, 0, -0.028] },
+        { name: 'FL', orig: [1.488 - 0.140, 0.370, -1.1732], u: [-0.9996, 0, -0.028] },
+        { name: 'RR', orig: [-1.310 + 0.140, 0.404, 1.2312], u: [0.9996, 0, -0.028] },
+        { name: 'RL', orig: [-1.310 - 0.140, 0.404, -1.2312], u: [-0.9996, 0, -0.028] }
+      ];
+      for (var wi = 0; wi < wheelSpecs.length; wi++) {
+        var ws = wheelSpecs[wi];
+        var wMesh = new MeshCls(makeQuadGeo(ws.orig, ws.u, [0, 1, 0], 0.106, 0.0195), xmMat);
+        wMesh.name = 'vgtLogo_P3_wheel_' + ws.name;
+        wMesh.renderOrder = 16;
+        g.add(wMesh);
+      }
+
+      // P4. Rear center carbon duct "xiaomi" wordmark inside red halo taillight
+      var rearMesh = new MeshCls(
+        makeQuadGeo([-2.2935, 0.656, 0.0], [0, 0, 1], [0, 1, 0], 0.220, 0.0404),
+        rearXmMat
+      );
+      rearMesh.name = 'vgtLogo_P4_rear';
+      rearMesh.renderOrder = 15;
+      g.add(rearMesh);
+
+      g.visible = false;
+      return g;
+    }
+
     function build() {
       if (built || !root) return;
       window.__VGT_FX_STATUS = { phase: 'building' };
@@ -13880,6 +14196,7 @@ void main() {
       groups.radarDots.visible = false;
       groups.dim = buildDim();
       groups.dim.name = 'vgtFxDim';
+      groups.logos = buildVgtLogos();
 
       groups.wind.name = 'vgtFxWind';
       groups.radarDots.name = 'vgtFxRadarDots';
@@ -13890,6 +14207,7 @@ void main() {
       root.add(groups.radarDots);
       root.add(groups.frame);
       root.add(groups.dim);
+      root.add(groups.logos);
       root.add(groups.radarNet);
 
       built = true;
@@ -14028,6 +14346,7 @@ void main() {
       // 雷达动画直接复用原有车型的 sm_carradar，不再叠加自定义车面特效
       if (groups.radarNet) groups.radarNet.visible = false;
       if (groups.dim) groups.dim.visible = false;
+      if (groups.logos) groups.logos.visible = isVgt;
       if (dimLayer) dimLayer.style.display = 'none';
     }
 
@@ -14040,6 +14359,21 @@ void main() {
         var wt = groups.wind.userData.target || 0;
         wm.opacity += (wt - wm.opacity) * Math.min(1, dt * 3.2);
         if (wt < 0.001 && wm.opacity < 0.012) groups.wind.visible = false;
+      }
+      if (model === 'vgt' && groups.logos) {
+        var logoDisc = (Ne.u_car_discard && typeof Ne.u_car_discard.value === 'number') ? Ne.u_car_discard.value : 1;
+        var logoFade = Math.max(0, Math.min(1, (logoDisc - 0.20) / 0.80));
+        groups.logos.visible = logoFade > 0.02;
+        for (var li = 0; li < vgtLogoMats.length; li++) {
+          var lm = vgtLogoMats[li];
+          lm.opacity = logoFade;
+          if (lm.userData && lm.userData.solid) {
+            var needTrans = logoFade < 0.99;
+            if (lm.transparent !== needTrans) { lm.transparent = needTrans; lm.depthWrite = !needTrans; lm.needsUpdate = true; }
+          }
+        }
+      } else if (groups.logos) {
+        groups.logos.visible = false;
       }
       if (model === 'vgt' && groups.frame) {
         var disc = (Ne.u_car_discard && typeof Ne.u_car_discard.value === 'number') ? Ne.u_car_discard.value : 1;
@@ -14136,3 +14470,4 @@ void main() {
     }, 4000);
   }
 })();
+

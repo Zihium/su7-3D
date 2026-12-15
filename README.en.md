@@ -1,8 +1,8 @@
-# Xiaomi SU7 / SU7 Ultra 3D Web Showroom (with Police Livery)
+# Xiaomi SU7 / SU7 Ultra / Vision GT 3D Web Showroom (with Police Livery)
 
 [**English**](README.en.md) | [简体中文](README.md) | [繁體中文](README.zh-Hant.md) | [Русский](README.ru.md) | [Español](README.es.md) | [한국어](README.ko.md) | [日本語](README.ja.md)
 
-A pure front-end 3D showcase of Xiaomi cars built with Three.js. It began as a rebuild of the [Gamemcu](https://www.bilibili.com/video/BV18x4y1m7Km/?spm_id_from=333.1387.upload.video_card.click) SU7 demo with a Chinese public-security police livery, and has since added the full **Xiaomi SU7 Ultra** model, three body liveries (Lightning Yellow / Space Silver / Police), a side-panel model switcher, a photo mode and mobile gesture controls.
+A pure front-end 3D showcase of Xiaomi cars built with Three.js. It began as a rebuild of the [Gamemcu](https://www.bilibili.com/video/BV18x4y1m7Km/?spm_id_from=333.1387.upload.video_card.click) SU7 demo with a Chinese public-security police livery, and has since grown to include **Xiaomi SU7 Ultra** (Lightning Yellow / Space Silver / Police), the **Xiaomi Vision Gran Turismo** concept hypercar, a 3D city point-cloud radar scene, a three-model sidebar switcher, first-person view (`V`), photo mode (`P`), and mobile gesture controls.
 
 **Live demo**: https://su7-3d.pages.dev/
 
@@ -48,6 +48,30 @@ A full-body texture repainted on top of the Space Silver paint:
 
 ---
 
+## Xiaomi Vision Gran Turismo (Concept Hypercar)
+
+Click **XIAOMI VISION GT** in the sidebar to switch to the electric concept hypercar. The landing title features its wide dual emblem and subtitle alongside four precision exterior badges reconstructed directly onto the 3D bodywork:
+- **Front hood `mi` 3D emblem**: directly reuses the volumetric 3D `Logo001` mesh from Xiaomi SU7 (decoded cleanly from quantized `Int16` attributes to `Float32`, rotated to match the VGT nose pitch, and mounted with sculpted relief above the hood).
+- **Dorsal shark fin `VISION GT` decals**: bilateral brushed metallic `VISION` + red/silver `GT` badges aligned cleanly below a crimson aerodynamic spine strip running along the carbon fin crest and trailing edge.
+- **Aero wheel cover `xiaomi` wordmarks**: placed along the right half of the stationary center crossbar on all four low-drag carbon aero wheel covers.
+- **Rear carbon duct `xiaomi` wordmark**: mounted flush on the central rear vertical carbon bridge inside the red halo taillight outlet.
+
+| Exterior overview & homepage wordmark | Front hood `mi` & wheel crossbar logos | Rear `VISION GT` fin & halo duct wordmark |
+| :---: | :---: | :---: |
+| ![Vision GT overview](docs/screenshots/19_vgt_overview.png) | ![Vision GT front and wheel logos](docs/screenshots/20_vgt_logos_front.png) | ![Vision GT rear and fin logos](docs/screenshots/21_vgt_logos_rear.png) |
+
+### Vision GT Copy & Mode Effects
+
+- **Body / Design**: replaces the copy with the wind-sculpted electric hypercar intro and real Vision GT specs (`4734 mm` length, `2077 mm` width, `1071 mm` height, `1969 kg` weight), with lowered scan angle markers matched to the low-slung roofline.
+- **Aerodynamics**: highlights `4.1` aerodynamic efficiency (`Cd 0.29` / `-1.2` downforce) and the Active Wake Control System. Entering the animation fades out the solid shell into a wireframe airflow silhouette while keeping the red halo taillight trace.
+- **Concept Architecture / 3D City Radar**: showcases `2010 HP` quad-motor power, active wake control, halo tail duct, magnetic aero covers, and Sofa Racer cockpit with Xiaomi MiMo, integrated with the upgraded 3D city point-cloud radar scene.
+
+| Body specs & dimension rulers | Holographic airflow wireframe | Concept Architecture 3D city radar |
+| :---: | :---: | :---: |
+| ![Vision GT body specs](docs/screenshots/22_vgt_body_size.png) | ![Vision GT aerodynamics](docs/screenshots/23_vgt_aero.png) | ![Vision GT 3D city radar](docs/screenshots/24_vgt_radar_city.png) |
+
+---
+
 ## Core Interaction Modes (SU7 Ultra examples)
 
 ### 1. Body Dimensions (Body)
@@ -62,15 +86,18 @@ The `Aero` section now covers the SU7 Ultra's large front splitter and U-shaped 
 
 ![SU7 Ultra aerodynamics streamlines](docs/screenshots/09_ultra_aero.png)
 
-### 3. 3D Radar Detection (3D Radar)
+### 3. 3D City Point-Cloud Radar (3D LiDAR Radar)
 
-The `Radar` section showcases Xiaomi HAD end-to-end full-scenario intelligent driving (dual Orin at 508 TOPS, 1 lidar, 11 cameras, 3 millimeter-wave radars, 12 ultrasonic radars). Once the demo animation starts you can drag with the mouse to adjust the 3D pitch angle, and scroll to zoom in on road markings, surrounding vehicle models and the scanning ripples spreading across the ground.
+The `Radar` section presents Xiaomi HAD end-to-end full-scenario intelligent driving (dual Orin at 508 TOPS, 1 lidar, 11 cameras, 3 millimeter-wave radars, 12 ultrasonic radars; in Vision GT mode it highlights `2010 HP` and the concept architecture). Triggering the animation enters a **3D city point-cloud radar environment**:
+- **3D city point cloud**: multi-story buildings, streetlights, utility poles, trees, and moving/parked vehicles flank the multi-lane road.
+- **Facade-climbing laser pulses & audio**: radial LiDAR scan waves cover the road and climb vertically up building facades upon impact, accompanied by radar pulse sound effects.
+- **Free 360° XY camera drag**: vertical tilt limits and forced auto-centering have been removed across all pages, allowing smooth horizontal/vertical orbiting and scroll zoom anytime.
 
-![SU7 Ultra 3D radar detection view](docs/screenshots/10_ultra_radar_3d.png)
+![SU7 Ultra upgraded 3D city point-cloud radar](docs/screenshots/10_ultra_radar_3d.png)
 
-### 4. Photo Mode
+### 4. Photo Mode (shortcut `P`)
 
-Click "Enter photo mode" in the sidebar and the page's title, right-side navigation, bottom-right buttons and bottom color wheel all hide. You can then rotate the composition freely, zoom with two fingers or the scroll wheel, and press space to play animations. Only a lightweight control bar remains at the bottom: the camera button saves the current WebGL frame as a local image, and the exit button returns to the normal interface.
+Click "Enter photo mode" in the sidebar or press `P` directly to hide all titles, navigation, action buttons, and the color wheel. You can compose freely, zoom with scroll/pinch, and toggle animations with Space; click the camera shutter button to export a PNG or press `P` again to exit.
 
 ![Photo mode, unobstructed composition](docs/screenshots/11_photo_mode.png)
 
@@ -86,9 +113,9 @@ Click "Switch to first-person view" in the sidebar, or press `V` directly. The c
 
 ## Sidebar and Model Switching
 
-Click the round menu button in the top-left corner to expand a translucent frosted-glass sidebar styled to match the bottom color wheel. It holds real-car badge cards for the SU7 and the SU7 Ultra — click either to switch models — with the photo mode entry below.
+Click the round menu button in the top-left corner to expand a translucent frosted-glass sidebar styled to match the bottom color wheel. It holds real-car badge cards for `SU7`, `SU7 Ultra`, and `Vision GT`, followed below by quick toggles for First-Person View (`V`), Enter Animation (`Space / Long-press`), and Photo Mode (`P`).
 
-![Top-left sidebar with two-model switching](docs/screenshots/01_sidebar_menu.png)
+![Top-left sidebar with three-model switching](docs/screenshots/01_sidebar_menu.png)
 
 ## Xiaomi SU7 2024 (Standard and White-Base Police Version)
 
@@ -98,9 +125,9 @@ If you prefer the classic SU7 shape, switch back to `XIAOMI SU7 2024` in the sid
 | :---: | :---: |
 | ![SU7 2024 police overview](docs/screenshots/police-overview.png) | ![SU7 2024 body animation](docs/screenshots/police-body.png) |
 
-| Ghosted aero streamlines | Radar 3D drag view |
+| Ghosted aero streamlines | Upgraded 3D city point-cloud radar |
 | :---: | :---: |
-| ![SU7 2024 aero streamlines](docs/screenshots/police-aero.png) | ![SU7 2024 radar view](docs/screenshots/police-radar.png) |
+| ![SU7 2024 aero streamlines](docs/screenshots/police-aero.png) | ![SU7 2024 police 3D radar](docs/screenshots/police-radar.png) |
 
 ---
 
@@ -108,11 +135,11 @@ If you prefer the classic SU7 shape, switch back to `XIAOMI SU7 2024` in the sid
 
 | Action | Desktop (mouse / keyboard) | Mobile (touchscreen) |
 | :--- | :--- | :--- |
-| **Rotate view** | Left-button drag | One-finger swipe |
+| **Rotate view** | Left-button free horizontal & vertical drag | One-finger free drag |
 | **Zoom camera** | Scroll wheel (in every mode, including during animations) | Two-finger pinch |
 | **Switch scene** | Right-side nav `SU7 / Body / Aero / Radar`, or scroll the wheel | Tap the right-side nav, or swipe up/down |
-| **Trigger / exit a showcase animation** | Press `Space` or long-press the canvas | Long-press the screen or tap the action button in the bottom-right corner |
-| **Switch model / photo mode / first-person view** | Top-left menu button to expand the sidebar (press `V` to toggle first-person view) | Tap the top-left menu button |
+| **Trigger / exit showcase animation** | Press `Space`, long-press canvas, or click the sidebar button | Long-press the screen or tap the action button |
+| **Switch model / FPV / photo mode** | Open top-left sidebar (`V` for first-person view, `P` for photo mode) | Tap top-left menu button (sidebar scrolls vertically) |
 | **Look around / zoom inside first-person view** | Left-button drag to look around the cockpit, scroll wheel to adjust FOV | One-finger drag to look around, two-finger pinch to adjust FOV |
 | **Switch paint / police skin** | Color wheel icons at the bottom (the rightmost police-emblem icon is the police version) | Tap the color wheel icons at the bottom |
 
@@ -120,16 +147,16 @@ If you prefer the classic SU7 shape, switch back to `XIAOMI SU7 2024` in the sid
 
 ## Change Log at a Glance
 
-1. **Instant dual-model switching**: the frosted-glass sidebar in the top-left corner switches between `XIAOMI SU7 2024` and `XIAOMI SU7 Ultra 2025` without a page reload.
-2. **Three SU7 Ultra liveries**:
+1. **Instant three-model switching**: the frosted-glass sidebar switches smoothly between `XIAOMI SU7 2024`, `XIAOMI SU7 Ultra 2025`, and `XIAOMI Vision GT` without reloading, with shortcuts for First-Person (`V`), Animation (`Space / Long-press`), and Photo Mode (`P`).
+2. **Xiaomi Vision GT concept hypercar**: features four precision exterior badges (SU7-reused 3D `mi` hood emblem, bilateral dorsal fin `VISION GT` decals + crimson aero crest strip, `xiaomi` aero wheel crossbars, and `xiaomi` rear halo duct wordmark), dedicated specs (`4734 mm / 2077 mm / 1071 mm / 1969 kg`), holographic airflow wireframe (`4.1` aero efficiency), and concept architecture (`2010 HP`).
+3. **Three SU7 Ultra liveries**:
    - **Lightning Yellow** (prototype package with carbon-fiber rear wing, door decals and yellow calipers)
    - **Space Silver** (production body; compressed as a separate lightweight GLB for static hosting)
    - **Police livery** (hand-aligned UVs based on the Space Silver paint, scaled to the real car proportions, avoiding the dual hood vents; comes with a flashing roof light bar and siren audio)
-3. **SU7 Ultra-specific copy and specs**: the gold homepage badge, the body dimension rulers (`1465 mm / 3000 mm / 5115 mm / 1970 mm`), the aerodynamics display (`285 kg maximum downforce`) and the Xiaomi HAD sensor interface are all replaced with Ultra figures, while the original SU7 copy stays as is.
-4. **Photo mode**: one click in the sidebar hides all UI, titles and navigation, leaving only a clean frame plus the bottom shutter/exit bar; one tap exports a full-resolution PNG.
-5. **Radar 3D view and scroll zoom**: the original radar screen was locked to a rigid top-down angle; it is now a 3D view you can drag to rotate and zoom with the wheel. The body and aero animations likewise support scroll zoom at any time.
-6. **Mobile touch adaptation**: two-finger pinch zoom and long-press animation triggers are fully implemented, so the car displays correctly in portrait, landscape and on foldables.
-7. **First-person driver view (shortcut `V`)**: a new "Switch to first-person view" button in the sidebar (also toggleable with `V`) puts the camera directly in front of the steering wheel, hides the center-screen text, keeps only the four page-switch buttons on the right, and supports dragging to look around the cockpit plus wheel/pinch FOV adjustment.
+4. **SU7 Ultra-specific copy and specs**: the gold homepage badge, body dimension rulers (`1465 mm / 3000 mm / 5115 mm / 1970 mm`), aerodynamics display (`285 kg maximum downforce`), and Xiaomi HAD interface are replaced with Ultra specs while keeping original SU7 copy untouched.
+5. **Upgraded 3D city point-cloud radar & free XY orbit**: rebuilt the radar animation with particle skyscrapers, utility poles, streetlights, scattered vehicles, facade-climbing scan pulses, and sonar audio; unlocked free horizontal/vertical camera drag and zoom across all pages.
+6. **Photo mode (`P`) & First-person driver view (`V`)**: hide all UI for lossless PNG captures (`P`), or enter the driver cockpit (`V`) with drag look-around and scroll/pinch FOV control.
+7. **Mobile touch adaptation**: two-finger pinch zoom, long-press animation trigger, vertical sidebar scrolling, and landscape gesture guidance on load.
 
 ---
 
@@ -181,6 +208,7 @@ All model assets are compressed to under 25 MiB per file, so the project can be 
   - The GLB binary chunk and the `accessor` / `bufferView` index mapping were rebuilt at the same time, removing redundant uncompressed geometry buffers, so the browser can restore high-precision surface detail in real time through the WebAssembly Draco decoder:
     - `sm_car_ultra.glb`: **23.64 MB → 3.68 MB** (a **84.5%** reduction)
     - `sm_car_ultra_silver.glb`: **24.85 MB → 3.15 MB** (a **87.3%** reduction)
+    - `sm_vision_gt.glb`: compressed to **2.61 MB** using the same high-precision Draco quantization pipeline
 
 ---
 
