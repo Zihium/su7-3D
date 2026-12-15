@@ -12213,6 +12213,7 @@ void main() {
     var tirePivots = [];
     var vgtFrameRings = [];
     var vgtFrameMats = [];
+    var aeroUniforms = { time: { value: 0 }, fade: { value: 0 } };
     var sizeLabels = null;
     var curvFixed = false;
     var curvTex = null;
@@ -12903,36 +12904,98 @@ void main() {
       return { profiles: profiles, bins: bins, xMin: xMin, dx: dx };
     }
 
+    function makeHoloBodyMat(isGlass) {
+      var m = new MatCls({
+        color: 0x000000,
+        emissive: 0x8ae8ff,
+        emissiveIntensity: 1.0,
+        roughness: 1.0,
+        metalness: 0.0,
+        transparent: true,
+        opacity: isGlass ? 0.85 : 0.78,
+        depthWrite: false,
+        blending: 2,
+        toneMapped: false,
+        side: 2
+      });
+      var tag = isGlass ? 'vgt_holo_glass_v1' : 'vgt_holo_body_v1';
+      m.customProgramCacheKey = function () { return tag; };
+      m.onBeforeCompile = function (shader) {
+        shader.uniforms.uAeroTime = aeroUniforms.time;
+        shader.uniforms.uAeroFade = aeroUniforms.fade;
+        shader.vertexShader = shader.vertexShader
+          .replace('#include <common>', '#include <common>\nvarying vec3 vAeroWPos;\nvarying vec3 vAeroWNor;')
+          .replace('#include <project_vertex>', '#include <project_vertex>\nvAeroWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvAeroWNor = normalize(mat3(modelMatrix) * objectNormal);');
+        var baseGlow = isGlass ? '0.15' : '0.035';
+        var fresPow = isGlass ? '1.75' : '2.35';
+        shader.fragmentShader =
+          'uniform float uAeroTime;\nuniform float uAeroFade;\n' +
+          'varying vec3 vAeroWPos;\nvarying vec3 vAeroWNor;\n' +
+          'void main() {\n' +
+          '  vec3 N = normalize(vAeroWNor);\n' +
+          '  vec3 V = normalize(cameraPosition - vAeroWPos);\n' +
+          '  float fres = pow(1.0 - clamp(abs(dot(N, V)), 0.0, 1.0), ' + fresPow + ');\n' +
+          '  float streak = pow(0.5 + 0.5 * sin(vAeroWPos.z * 32.0 + sin(vAeroWPos.x * 2.2) * 1.4), 5.0);\n' +
+          '  float wave = 0.55 + 0.45 * sin(vAeroWPos.x * 2.6 + uAeroTime * 4.4 + vAeroWPos.z * 2.2);\n' +
+          '  float ridge = smoothstep(0.22, 0.94, fres) * 0.85 + ' + (isGlass ? '0.09' : '0.015') + ';\n' +
+          '  float glow = ridge * (0.65 + 0.48 * streak * wave) * uAeroFade;\n' +
+          '  vec3 col = mix(vec3(0.07, 0.52, 0.86), vec3(0.70, 0.94, 1.0), clamp(fres * 1.05 + streak * 0.25, 0.0, 1.0));\n' +
+          '  gl_FragColor = vec4(col * glow * 0.62, clamp(glow * 0.82, 0.0, 0.82));\n' +
+          '}';
+      };
+      m.needsUpdate = true;
+      return m;
+    }
+
     function buildVgtFrame(edgePts) {
       var g = new GrpCls();
       vgtFrameMats.length = 0;
       vgtFrameRings.length = 0;
 
-      // 1. 极细微的轮廓流光微粒（高密度微米级柔光粒子，无粗糙黄红块点）
-      var body = makeDots(edgePts, 0x9feaff, 0.20, 0.0014, 0.0028, 4200, 0.95);
+      // 1. 菲涅尔透明气动车身轮廓（直接基于实车网格与水滴座舱玻璃，一眼看出 Vision GT 完整车体轮廓）
+      root.updateWorldMatrix(true, true);
+      var rootInv = new M4().copy(root.matrixWorld).invert();
+      var holoBodyMat = makeHoloBodyMat(false);
+      var holoGlassMat = makeHoloBodyMat(true);
+      root.traverse(function (o) {
+        if (!o.isMesh || !o.geometry || !o.material) return;
+        var nm = o.name || '';
+        if (/tire|interior|metal|chrome|emit/i.test(nm)) return;
+        var mats = Array.isArray(o.material) ? o.material : [o.material];
+        var isRedTail = mats.some(function (m) { return m && (m.name === 'material' || /interior|metal|chrome|emit/i.test(m.name || '')); });
+        if (isRedTail) return;
+        var isGlass = /glass/i.test(nm) || mats.some(function (m) { return m && /glass|window/i.test(m.name || ''); });
+        var cloneMesh = new MeshCls(o.geometry, isGlass ? holoGlassMat : holoBodyMat);
+        var relM = new M4().multiplyMatrices(rootInv, o.matrixWorld);
+        relM.decompose(cloneMesh.position, cloneMesh.quaternion, cloneMesh.scale);
+        cloneMesh.frustumCulled = false;
+        g.add(cloneMesh);
+      });
+
+      // 2. 细腻柔光空气动力微粒薄雾（紧贴车体与尾流散逸，无粗糙块状杂点）
+      var body = makeDots(edgePts, 0xa8eeff, 0.16, 0.0010, 0.0022, 4600, 0.85);
       body.frustumCulled = false;
-      body.material.userData.baseOpacity = 0.20;
+      body.material.userData.baseOpacity = 0.16;
       vgtFrameMats.push(body.material);
       g.add(body);
 
-      // 2. 图2同款平滑空气动力学流线光带（贴合实车纵剖面曲线，鼻锥顺滑拉过水滴座舱至车尾渐隐尾流）
+      // 3. 贴合车顶与车肩向后飘散的细丝尾流（仅贴近顶盖曲线顺滑拉出尾流，不突兀伸出车头前方）
       var silkTex = makeSilkTexture();
       anim.silkTex = silkTex;
       var env = sampleEnvelopeProfiles();
-      var coreMat = makeGlowMaterial(0xdcf8ff, 0.56);
-      coreMat.emissiveIntensity = 1.65;
+      var coreMat = makeGlowMaterial(0xc8f4ff, 0.46);
+      coreMat.emissiveIntensity = 1.45;
       if (silkTex) { coreMat.map = silkTex; coreMat.emissiveMap = silkTex; }
       vgtFrameMats.push(coreMat);
 
-      var wingMat = makeGlowMaterial(0x7be4ff, 0.34);
-      wingMat.emissiveIntensity = 1.35;
+      var wingMat = makeGlowMaterial(0x5ed8ff, 0.30);
+      wingMat.emissiveIntensity = 1.25;
       if (silkTex) { wingMat.map = silkTex; wingMat.emissiveMap = silkTex; }
       vgtFrameMats.push(wingMat);
 
       for (var pi = 0; pi < env.profiles.length; pi++) {
         var prof = env.profiles[pi];
         var ys = prof.ys;
-        // 填补缺失采样、跨越轮拱凹陷取上包络并平滑高度曲线
         for (var b = 0; b < env.bins; b++) {
           if (ys[b] < -100) ys[b] = b > 0 ? ys[b - 1] : dims.H * 0.45;
         }
@@ -12957,35 +13020,30 @@ void main() {
         var z = prof.z;
         var absZf = Math.abs(prof.zf);
         var ctrl = [];
-        // 车头前导引入段
-        var frontY = Math.max(0.14, ys[env.bins - 1] - 0.08);
-        ctrl.push([dims.x1 + 0.55, frontY * 0.72, z * 1.03]);
-        ctrl.push([dims.x1 + 0.16, frontY + 0.02, z * 1.01]);
-        // 从前到后贴合车体轮廓采样
-        for (var b3 = env.bins - 1; b3 >= 0; b3 -= 3) {
+        // 从鼻锥贴面起步，不悬空伸出车头前
+        for (var b3 = env.bins - 2; b3 >= 0; b3 -= 3) {
           var px = env.xMin + (b3 + 0.5) * env.dx;
-          var py = Math.max(0.14, ys[b3]) + 0.016;
+          var py = Math.max(0.14, ys[b3]) + 0.008;
           ctrl.push([px, py, z]);
         }
-        // 车尾收敛尾流拖尾（参考图2尾部平顺聚拢消散）
-        var tailY = Math.max(0.28, ys[0] + 0.02);
-        ctrl.push([dims.x0 - 0.22, tailY * 0.98, z * 0.92]);
-        ctrl.push([dims.x0 - 0.85, dims.H * (0.56 - 0.08 * absZf), z * 0.74]);
-        ctrl.push([dims.x0 - 1.55, dims.H * (0.52 - 0.06 * absZf), z * 0.58]);
+        // 车尾收敛渐隐尾流（类似图2左后方柔和散逸的尾流光丝）
+        ctrl.push([dims.x0 - 0.18, Math.max(0.28, ys[0]) * 0.96, z * 0.88]);
+        ctrl.push([dims.x0 - 0.65, dims.H * (0.56 - 0.06 * absZf), z * 0.68]);
+        ctrl.push([dims.x0 - 1.25, dims.H * (0.53 - 0.04 * absZf), z * 0.50]);
 
         var isCenter = absZf <= 0.12;
-        var ribW = isCenter ? (0.018 - absZf * 0.03) : (0.011 - absZf * 0.008);
-        var rib = new MeshCls(ribbonGeometry(curvePts(ctrl, 8), Math.max(0.006, ribW)), isCenter ? coreMat : wingMat);
+        var ribW = isCenter ? (0.0065 - absZf * 0.01) : (0.0042 - absZf * 0.002);
+        var rib = new MeshCls(ribbonGeometry(curvePts(ctrl, 8), Math.max(0.0025, ribW)), isCenter ? coreMat : wingMat);
         rib.frustumCulled = false;
         g.add(rib);
       }
 
-      // 3. 四个轮圈的旋转光束环（与其他车型一致的光环结构）
-      var ringMat = makeGlowMaterial(0x88e8ff, 0.58);
+      // 4. 四个轮圈的旋转光束环
+      var ringMat = makeGlowMaterial(0x88e8ff, 0.55);
       vgtFrameMats.push(ringMat);
       for (var w = 0; w < wheelPivots.length; w++) {
         var c = wheelPivots[w].position;
-        var ring = new MeshCls(ringGeometry(0.355, 0.018, 190), ringMat);
+        var ring = new MeshCls(ringGeometry(0.355, 0.016, 190), ringMat);
         ring.rotation.x = Math.PI / 2;
         ring.position.set(c.x, c.y, c.z);
         ring.frustumCulled = false;
@@ -12993,9 +13051,7 @@ void main() {
         vgtFrameRings.push(ring);
       }
 
-      // 4. 实体车同款光环尾灯（克隆真实尾灯网格与同色发光材质，不受车身溶解影响）
-      root.updateWorldMatrix(true, true);
-      var rootInv = new M4().copy(root.matrixWorld).invert();
+      // 5. 实体车同款光环尾灯（克隆真实尾灯网格与同色发光材质，不受车身溶解影响）
       root.traverse(function (o) {
         if (!o.isMesh || !o.geometry || !o.material) return;
         var mats = Array.isArray(o.material) ? o.material : [o.material];
@@ -13005,7 +13061,7 @@ void main() {
         var tailMat = new MatCls({
           color: srcMat.color ? srcMat.color.clone() : 0xff0000,
           emissive: srcMat.emissive ? srcMat.emissive.clone() : (srcMat.color ? srcMat.color.clone() : 0xff0000),
-          emissiveIntensity: (typeof srcMat.emissiveIntensity === 'number' && srcMat.emissiveIntensity > 0) ? Math.min(4.0, srcMat.emissiveIntensity) : 2.8,
+          emissiveIntensity: (typeof srcMat.emissiveIntensity === 'number' && srcMat.emissiveIntensity > 0) ? Math.min(4.8, srcMat.emissiveIntensity) : 3.4,
           roughness: 0.2,
           metalness: 0.0,
           transparent: true,
@@ -13199,6 +13255,8 @@ void main() {
       if (model === 'vgt' && groups.frame) {
         var disc = (Ne.u_car_discard && typeof Ne.u_car_discard.value === 'number') ? Ne.u_car_discard.value : 1;
         var frameFade = (state === 4 && fx) ? Math.max(0, Math.min(1, (1 - disc - 0.10) / 0.90)) : (state === 4 ? Math.max(0, Math.min(1, 1 - disc)) : 0);
+        aeroUniforms.time.value = t;
+        aeroUniforms.fade.value = frameFade;
         groups.frame.visible = (state === 4 && (fx || frameFade > 0.015));
         for (var fi = 0; fi < vgtFrameMats.length; fi++) {
           var fm = vgtFrameMats[fi];
